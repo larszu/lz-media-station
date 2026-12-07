@@ -1,0 +1,43 @@
+name: Product screenshots
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/screenshots.yml'
+  release:
+    types: [published]
+permissions:
+  contents: write
+concurrency:
+  group: product-screenshots
+  cancel-in-progress: false
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Capture current application with demo stations
+        run: python scripts/screenshots/aufnehmen.py
+      - name: Archive screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: media-station-screenshots
+          path: docs/screenshot-*.png
+          if-no-files-found: error
+      - name: Publish updated documentation images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshot-*.png
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh product screenshots from running application"
+            git push origin HEAD:main
+          fi
