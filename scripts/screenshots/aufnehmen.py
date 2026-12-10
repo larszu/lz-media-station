@@ -10,7 +10,7 @@ Ausloesern und fotografiert sie mit Headless Chromium (Playwright).
     /tmp/lz-shots/bin/python -m playwright install chromium-headless-shell
     /tmp/lz-shots/bin/python scripts/screenshots/aufnehmen.py
 
-Ergebnis: docs/screenshot-*.png. Immer im hellen Schema — Headless Chrome
+Ergebnis: docs/screenshot-*.png (README und docs/handbuch.md). Immer im hellen Schema — Headless Chrome
 meldet sonst je nach System dunkel.
 """
 
@@ -316,6 +316,38 @@ def karte(seite, selektor, datei, bis=None, vorher=None):
     print("  ", datei)
 
 
+MELDUNG = {"text": "Einlass in Saal 1", "untertext": "Bitte Plätze einnehmen",
+           "farbe": "#B04A3F", "textfarbe": "#FFFFFF", "dauer_s": 120, "ton": False}
+
+
+def handbuch(s, anzeigen, port):
+    """Die Bilder in docs/handbuch.md (nur deutsch)."""
+    # Die Karte erscheint nur auf einer leeren Station; dieselbe Karte hier
+    # sichtbar schalten, statt eine vierte, leere Station zu starten.
+    ansicht(s, "abspielen")
+    # Per Stil statt `hidden = false`: der Statusstrom blendet sie sonst sofort wieder aus.
+    s.add_style_tag(content="#card-einrichtung[hidden] { display: block !important; }")
+    karte(s, "#card-einrichtung", "screenshot-einrichtung.png")
+    karte(s, "#card-medien", "screenshot-medien.png")
+    karte(s, "#card-zonen", "screenshot-zonen.png")
+    karte(s, "#card-meldung", "screenshot-meldung.png", vorher=lambda: (
+        s.locator("#card-meldung button", has_text="Hinweis").first.click(),
+        s.wait_for_timeout(300)))
+    karte(s, "#card-zugang", "screenshot-zugang.png")
+
+    # Sofortmeldung auf einer laufenden Anzeige, danach wieder weg.
+    http(port, "/api/meldung", "POST", MELDUNG)
+    try:
+        p = anzeigen.new_page()
+        p.goto(f"http://127.0.0.1:{port}/display")
+        p.wait_for_timeout(4000)
+        p.screenshot(path=os.path.join(DOCS, "screenshot-anzeige-meldung.png"))
+        print("   screenshot-anzeige-meldung.png")
+        p.close()
+    finally:
+        http(port, "/api/meldung", "DELETE")
+
+
 def main():
     heute = dt.date.today()
     tmp = tempfile.mkdtemp(prefix="lz-shots-")
@@ -413,6 +445,8 @@ def main():
                 karte(s, "#card-layouts", f"screenshot-layout-editor{endung}.png")
                 karte(s, "#card-programm", f"screenshot-programm{endung}.png")
                 karte(s, "#card-ausloeser", f"screenshot-ausloeser{endung}.png")
+                if sprache == "de":
+                    handbuch(s, anzeigen, port)
                 ctx.close()
 
                 # Station Manager
