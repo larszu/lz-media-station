@@ -276,10 +276,10 @@ def ohne_vorschau(ctx):
     beim Monitor als weitere Anzeigen."""
     ctx.route("**/display?*vorschau=1*", lambda route: route.abort())
 
-def admin(browser, port, sprache, breite=1280, hoehe=2600, dpr=1, mobil=False, vorbereiten=None):
+def admin(browser, port, sprache, breite=1280, hoehe=2600, dpr=1, mobil=False, vorbereiten=None, schema="light"):
     ctx = browser.new_context(viewport={"width": breite, "height": hoehe},
                               device_scale_factor=dpr, is_mobile=mobil, has_touch=mobil,
-                              color_scheme="light",
+                              color_scheme=schema,
                               locale="en-US" if sprache == "en" else "de-DE")
     if vorbereiten:
         vorbereiten(ctx)
@@ -448,6 +448,15 @@ def main():
                 if sprache == "de":
                     handbuch(s, anzeigen, port)
                 ctx.close()
+
+                # Dunkle Fassung fuer Seiten, die dem Geraete-Modus folgen (zumpelars.de).
+                if sprache == "de":
+                    ctx, s = admin(browser, port, sprache, schema="dark")
+                    ansicht(s, "zonen")
+                    s.select_option("#le-wahl", "foyer-l-form")
+                    s.wait_for_timeout(1500)
+                    karte(s, "#card-layouts", "screenshot-layout-editor-dark.png")
+                    ctx.close()
 
                 # Station Manager
                 ctx = browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme="light",
