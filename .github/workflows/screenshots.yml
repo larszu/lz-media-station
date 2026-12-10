@@ -27,7 +27,7 @@ jobs:
       - name: Capture current application with demo stations
         run: python scripts/screenshots/aufnehmen.py
       - name: Archive screenshots
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: media-station-screenshots
           path: docs/screenshot-*.png
