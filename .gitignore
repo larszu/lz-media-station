@@ -98,3 +98,5 @@ wiedergabe.sqlite
 wiedergabe.sqlite-*
 zugang.json
 geheim.key
+*.json.tmp
+inhalt.json
