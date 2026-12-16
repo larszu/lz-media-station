@@ -29,6 +29,7 @@ step-by-step [user manual](docs/handbuch.md) — is written in German.
 
 - [Why this and not BrightSign, Crestron, Xibo or Yodeck?](#why-this-and-not-brightsign-crestron-xibo-or-yodeck)
 - [Quick start](#quick-start)
+- [System requirements](#system-requirements)
 - [Features](#features)
 - [Upgrade from 2.x](#upgrade-from-2x)
 - [Running on your own computer](#running-on-your-own-computer--no-pi-needed)
@@ -82,6 +83,19 @@ automatic transcoding, PDF/PowerPoint import — see the
 
 On a Raspberry Pi, `install_pi.sh` sets up the service and the kiosk — see
 [Raspberry Pi quick start](#raspberry-pi-quick-start).
+
+---
+
+## System requirements
+
+| | Station | Station Manager |
+|---|---|---|
+| System | Raspberry Pi OS Bookworm (Wayland/labwc) via `install_pi.sh`; macOS, Windows, Linux with Python 3.10+ (CI: 3.11) | Windows 10/11 x64; macOS 10.15+ Intel and Apple Silicon |
+| Display | Chromium, Chrome or Edge in full screen; other devices with a current browser | — |
+| Hardware | Pi model, RAM, GPU not tested; the media check recommends videos up to Full HD, H.264, 30 fps | RAM, GPU not tested |
+| Optional | HC-SR04 or push button on GPIO, USB webcam with `requirements-camera.txt`, `ffmpeg`, `cec-client` | same LAN as the stations (mDNS) |
+
+Details, licence and edition, third-party licences ([`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)), updates and crash behaviour (in German): [System requirements and operational safety](docs/verkaufsreife.md).
 
 ---
 
@@ -691,6 +705,7 @@ This README is the overview. Topics that need more than a paragraph live in
 | Document | Topic |
 |---|---|
 | [User manual](docs/handbuch.md) | Step by step for operators without technical background: set up, content, programme, messages, everyday operation |
+| [System requirements and operational safety](docs/verkaufsreife.md) | Hardware and operating systems, licence and edition, third-party licences, update path, crash behaviour, installers |
 | [Changes in 3.0](docs/aenderungen-3.0.md) | Everything new in 3.0 and how an existing station is migrated |
 | [Distance sources](docs/sensoren.md) | Ultrasonic, camera, button; calibration; **comparison matrix** of common sensor types with a recommendation per use case |
 | [Zones and playback](docs/zonen.md) | Two or three levels; shuffle, "play once", order, duration per image |

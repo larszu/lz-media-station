@@ -6,6 +6,7 @@ den Überblick; hier steht das Wie und — wichtiger — das **Warum**.
 | Dokument | Worum es geht |
 |---|---|
 | [Handbuch](handbuch.md) | **Für den Betrieb, ohne Technik**: einrichten per Handy, erster Inhalt, Layouts und Vorschau, Wochenprogramm, Sofortmeldung, Auslöser, Überwachung, PIN, Sicherung, Probleme lösen |
+| [Systemanforderungen und Betriebssicherheit](verkaufsreife.md) | Hardware und Betriebssysteme, Lizenz und Edition, Drittlizenzen, Update-Weg, Absturzverhalten, Installer |
 | [Änderungen in 3.0](aenderungen-3.0.md) | Alles Neue in 3.0 und wie eine bestehende Station übernommen wird |
 | [Abstandsquellen](sensoren.md) | Ultraschall, Kamera und Taster einrichten; Kalibrierung der Kamera; **Vergleichsmatrix** aller gängigen Sensortypen mit Empfehlung je Anwendungsfall |
 | [Zonen und Wiedergabe](zonen.md) | Zwei oder drei Stufen (Nah/Mitte/Fern); Shuffle, „einmal abspielen", Reihenfolge, Standzeit je Bild |

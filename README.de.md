@@ -28,6 +28,7 @@ Schritt für Schritt für den Betrieb: das [Handbuch](docs/handbuch.md).
 
 - [Warum nicht BrightSign, Crestron, Xibo oder Yodeck?](#warum-nicht-brightsign-crestron-xibo-oder-yodeck)
 - [Schnellstart](#schnellstart)
+- [Systemanforderungen](#systemanforderungen)
 - [Features](#features)
 - [Upgrade von 2.x](#upgrade-von-2x)
 - [Auf dem eigenen Rechner starten](#auf-dem-eigenen-rechner-starten--ohne-pi)
@@ -81,6 +82,19 @@ Umwandeln von Videos, PDF-/PowerPoint-Import — siehe die
 
 Auf einem Raspberry Pi richtet `install_pi.sh` Dienst und Kiosk ein — siehe
 [Schnellstart Raspberry Pi](#schnellstart-raspberry-pi).
+
+---
+
+## Systemanforderungen
+
+| | Station | Station Manager |
+|---|---|---|
+| System | Raspberry Pi OS Bookworm (Wayland/labwc) über `install_pi.sh`; macOS, Windows, Linux mit Python 3.10+ (CI: 3.11) | Windows 10/11 x64; macOS 10.15+ Intel und Apple Silicon |
+| Anzeige | Chromium, Chrome oder Edge im Vollbild; weitere Geräte mit einem aktuellen Browser | — |
+| Hardware | Pi-Modell, RAM, GPU nicht geprüft; der Medien-Check empfiehlt Videos bis Full HD, H.264, 30 fps | RAM, GPU nicht geprüft |
+| Optional | HC-SR04 oder Taster am GPIO, USB-Webcam mit `requirements-camera.txt`, `ffmpeg`, `cec-client` | dasselbe LAN wie die Stationen (mDNS) |
+
+Einzelheiten, Lizenz und Edition, Drittlizenzen ([`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)), Updates und Absturzverhalten: [Systemanforderungen und Betriebssicherheit](docs/verkaufsreife.md).
 
 ---
 
@@ -705,6 +719,7 @@ stehen in [`docs/`](docs/README.md) — dort steht das Wie und, wichtiger, das
 | Dokument | Worum es geht |
 |---|---|
 | [Handbuch](docs/handbuch.md) | Schritt für Schritt für den Betrieb ohne Technikkenntnisse: einrichten, Inhalte, Programm, Meldungen, Alltag |
+| [Systemanforderungen und Betriebssicherheit](docs/verkaufsreife.md) | Hardware und Betriebssysteme, Lizenz und Edition, Drittlizenzen, Update-Weg, Absturzverhalten, Installer |
 | [Änderungen in 3.0](docs/aenderungen-3.0.md) | Alles Neue in 3.0 und wie eine bestehende Station übernommen wird |
 | [Abstandsquellen](docs/sensoren.md) | Ultraschall, Kamera, Taster; Kalibrierung; **Vergleichsmatrix** aller gängigen Sensortypen mit Empfehlung je Anwendungsfall |
 | [Zonen und Wiedergabe](docs/zonen.md) | Zwei oder drei Stufen; Shuffle, „einmal abspielen", Reihenfolge, Standzeit je Bild |

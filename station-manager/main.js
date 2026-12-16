@@ -7,6 +7,7 @@ const fs = require('fs');
 const http = require('http');
 const { Bonjour } = require('bonjour-service');
 const alarme = require('./alarme');
+const absturz = require('./absturz');
 
 // Bis v2.0.4 hiess die App "LZ Station Manager"; Electron leitet userData
 // vom Produktnamen ab. Ohne den Pin faende eine installierte App ihre
@@ -242,6 +243,14 @@ function createWindow() {
     });
     mainWindow.removeMenu();
     mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+    // Renderer weg: Meldung mit „Neu laden“ statt eines stummen, leeren Fensters.
+    mainWindow.webContents.on('render-process-gone', async (_e, details) => {
+        const m = absturz.meldung(details, app.getLocale());
+        if (!m || !mainWindow || mainWindow.isDestroyed()) return;
+        const { response } = await dialog.showMessageBox(mainWindow, m);
+        if (mainWindow.isDestroyed()) return;
+        if (response === 0) mainWindow.webContents.reload(); else app.quit();
+    });
     // mainWindow.webContents.openDevTools({ mode: 'detach' });
 }
 

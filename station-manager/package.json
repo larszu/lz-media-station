@@ -35,8 +35,19 @@
       "main.js",
       "preload.js",
       "alarme.js",
+      "absturz.js",
       "renderer/**/*",
       "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE-LZ-Media-Station.txt"
+      }
     ],
     "win": {
       "target": [
