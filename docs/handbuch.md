@@ -22,6 +22,8 @@ einsteigen will, findet die Einzelheiten in den übrigen Dokumenten
 11. [Sichern und wiederherstellen](#11-sichern-und-wiederherstellen)
 12. [Mehrere Stationen: der Station Manager](#12-mehrere-stationen-der-station-manager)
 13. [Wenn etwas nicht klappt](#13-wenn-etwas-nicht-klappt)
+14. [Was die Station braucht](#14-was-die-station-braucht)
+15. [Lizenz und Updates](#15-lizenz-und-updates)
 
 ---
 
@@ -369,3 +371,37 @@ Den Manager gibt es auf der
 
 Hilft das nicht weiter, steht in der Karte **Zustand**, was die Station
 selbst für ein Problem hält.
+
+---
+
+## 14. Was die Station braucht
+
+| | |
+|---|---|
+| **Raspberry Pi** | Raspberry Pi OS Bookworm; eingerichtet mit `install_pi.sh` |
+| **Mac, Windows, Linux** | Python 3.10 oder neuer und Chrome, Chromium oder Edge für die Anzeige |
+| **Bildschirme** | Jeder Bildschirm am Gerät; weitere Geräte im selben Netz öffnen die Anzeige im Browser |
+| **Videos** | Am besten MP4 (H.264), Full HD, 25 oder 30 Bilder pro Sekunde |
+| **Netz** | Ein gemeinsames Netz für Handy, Station und Station Manager; Internet nur für Wetter, Nachrichten und Kalender |
+| **Station Manager** | Windows 10 oder 11 (64 Bit), macOS 10.15 oder neuer (Intel und Apple Silicon) |
+| **Zubehör (optional)** | Abstandssensor oder Taster, USB-Webcam, Fernseher mit HDMI-CEC |
+
+Welches Pi-Modell und wie viel Arbeitsspeicher mindestens nötig sind, ist
+nicht geprüft. Einzelheiten: [Systemanforderungen](verkaufsreife.md).
+
+---
+
+## 15. Lizenz und Updates
+
+- Die LZ Media Station ist proprietäre Software von Lars Zumpe (Datei
+  `LICENSE`). Alle Funktionen sind ohne Lizenzdatei freigeschaltet.
+- Die verwendeten Fremdkomponenten und ihre Lizenzen stehen in
+  `THIRD_PARTY_NOTICES.md` im Programmordner der Station und im
+  Ressourcen-Ordner des Station Managers.
+- **Station aktualisieren:** auf der Station `bash ~/lz-media-station/install_pi.sh`
+  ausführen und neu starten. Einstellungen und Medien bleiben erhalten.
+- **Station Manager aktualisieren:** den neuen Installer von der
+  [Release-Seite](https://github.com/larszu/lz-media-station/releases/latest)
+  installieren. Gespeicherte Stationen bleiben erhalten.
+- Stürzt das Fenster des Station Managers ab, erscheint eine Meldung mit
+  **Neu laden**. Die Stationen laufen davon unberührt weiter.
