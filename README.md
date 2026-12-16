@@ -564,6 +564,8 @@ player process.)
 | `api_redaktion.py` | Blueprint: `/api/redaktion/*` (identity from proxy/SAML headers) |
 | `datenquellen.py` | Data sources for dashboards: operator-approved connections, data age and errors, last good rendering, fallback on revoked access — token never leaves the station |
 | `api_datenquellen.py` | Blueprint: `/api/daten/*` |
+| `werbung.py` | Ad slots via SSP connections: priority and fallback per display group, three separate counters, dedup of late deliveries, retention — SQLite |
+| `api_werbung.py` | Blueprint: `/api/werbung/*` |
 | `VERSION` | The one source of the version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Base of all distance sources (averaging, staleness) + HC-SR04 |
 | `camera_sensor.py` | Camera source (OpenCV + YuNet/Haar), cross-platform |
@@ -636,6 +638,12 @@ All endpoints under `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | The whole programme `{eintraege, ausnahmen}` (PUT **rejects** and names the field) |
 | GET | `/api/programm/jetzt` | Per zone: layout, source (`programm` · `ausnahme` · `zone`), entry |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — resolution as segments for the calendar |
+| GET/PUT | `/api/werbung` | SSP connections per display group (priority, fallback) and retention periods |
+| GET | `/api/werbung/waehle/<gruppe>` | `?verfuegbar=a,b` — which connection or fallback plays now |
+| POST | `/api/werbung/nachweis` | `{id, gruppe, anzeige, ssp, art, zeit}` — proof of play (a known id is not counted twice) |
+| GET | `/api/werbung/zaehlung` | Delivered / played / errors, counted separately |
+| GET | `/api/werbung/protokoll` | Change log |
+| POST | `/api/werbung/aufraeumen` | Apply the retention periods now |
 | GET/PUT | `/api/daten` | Connections (operator-approved, token only as an environment variable name) and sources |
 | GET | `/api/daten/status` | Data age and errors per source (for the CMS) |
 | GET | `/api/daten/<qid>` | What a display gets: data, `veraltet`, or the fallback content |
