@@ -562,6 +562,8 @@ player process.)
 | `api_kiosk.py` | Blueprint: `/api/kiosk/*` |
 | `redaktion.py` | Editorial areas: hierarchy, separate draft/approve/publish rights, group mapping, four-eyes approval — pure |
 | `api_redaktion.py` | Blueprint: `/api/redaktion/*` (identity from proxy/SAML headers) |
+| `datenquellen.py` | Data sources for dashboards: operator-approved connections, data age and errors, last good rendering, fallback on revoked access — token never leaves the station |
+| `api_datenquellen.py` | Blueprint: `/api/daten/*` |
 | `VERSION` | The one source of the version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Base of all distance sources (averaging, staleness) + HC-SR04 |
 | `camera_sensor.py` | Camera source (OpenCV + YuNet/Haar), cross-platform |
@@ -634,6 +636,10 @@ All endpoints under `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | The whole programme `{eintraege, ausnahmen}` (PUT **rejects** and names the field) |
 | GET | `/api/programm/jetzt` | Per zone: layout, source (`programm` · `ausnahme` · `zone`), entry |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — resolution as segments for the calendar |
+| GET/PUT | `/api/daten` | Connections (operator-approved, token only as an environment variable name) and sources |
+| GET | `/api/daten/status` | Data age and errors per source (for the CMS) |
+| GET | `/api/daten/<qid>` | What a display gets: data, `veraltet`, or the fallback content |
+| POST | `/api/daten/<qid>/aktualisieren` | Fetch now |
 | GET/PUT | `/api/redaktion` | Areas (tree) and group rights; PUT only from the device itself |
 | GET | `/api/redaktion/vorlagen` | All templates with versions |
 | POST | `/api/redaktion/vorlagen/<vorlage>` | `{bereich, inhalt}` — new draft (needs the draft right in the area) |
