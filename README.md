@@ -560,6 +560,8 @@ player process.)
 | `api_dynliste.py` | Blueprint: `/api/dynliste/*` (lists, media tags/validity/crop/rotation, per-display preview) |
 | `kiosk.py` | Touch kiosk: switch from the running programme into a session that resets after inactivity — pure |
 | `api_kiosk.py` | Blueprint: `/api/kiosk/*` |
+| `redaktion.py` | Editorial areas: hierarchy, separate draft/approve/publish rights, group mapping, four-eyes approval — pure |
+| `api_redaktion.py` | Blueprint: `/api/redaktion/*` (identity from proxy/SAML headers) |
 | `VERSION` | The one source of the version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Base of all distance sources (averaging, staleness) + HC-SR04 |
 | `camera_sensor.py` | Camera source (OpenCV + YuNet/Haar), cross-platform |
@@ -632,6 +634,11 @@ All endpoints under `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | The whole programme `{eintraege, ausnahmen}` (PUT **rejects** and names the field) |
 | GET | `/api/programm/jetzt` | Per zone: layout, source (`programm` · `ausnahme` · `zone`), entry |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — resolution as segments for the calendar |
+| GET/PUT | `/api/redaktion` | Areas (tree) and group rights; PUT only from the device itself |
+| GET | `/api/redaktion/vorlagen` | All templates with versions |
+| POST | `/api/redaktion/vorlagen/<vorlage>` | `{bereich, inhalt}` — new draft (needs the draft right in the area) |
+| POST | `/api/redaktion/vorlagen/<vorlage>/freigabe` | `{nr}` — approve a draft (approve right, never the author) |
+| GET | `/api/redaktion/vorlagen/<vorlage>/verteilen` | The approved version for displays (publish right) |
 | GET | `/api/kiosk` | State (programme or kiosk); resets after inactivity |
 | GET/PUT | `/api/kiosk/einstellung` | Inactivity time and touch target per programme item |
 | POST | `/api/kiosk/beruehrt` | `{beitrag}` — a visitor touches an item, the kiosk starts |

@@ -573,6 +573,8 @@ keinen Player-Prozess.)
 | `api_dynliste.py` | Blueprint: `/api/dynliste/*` (Listen, Medien-Tags/Gültigkeit/Zuschnitt/Rotation, Vorschau je Display) |
 | `kiosk.py` | Touch-Kiosk: aus dem laufenden Programm in eine Sitzung wechseln, die nach Inaktivität zurückgesetzt wird — rein |
 | `api_kiosk.py` | Blueprint: `/api/kiosk/*` |
+| `redaktion.py` | Redaktionsbereiche: Hierarchie, getrennte Rechte für Entwurf/Freigabe/Ausspielung, Gruppenzuordnung, Vier-Augen-Freigabe — rein |
+| `api_redaktion.py` | Blueprint: `/api/redaktion/*` (Identität aus Proxy-/SAML-Köpfen) |
 | `VERSION` | Die eine Quelle der Version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Basis aller Abstandsquellen (Mittelwert, Veralten) + HC-SR04 |
 | `camera_sensor.py` | Kamera-Quelle (OpenCV + YuNet/Haar), plattformübergreifend |
@@ -645,6 +647,11 @@ Alle Endpoints unter `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | Das ganze Programm `{eintraege, ausnahmen}` (PUT **lehnt ab** und nennt das Feld) |
 | GET | `/api/programm/jetzt` | Je Zone: Layout, Quelle (`programm` · `ausnahme` · `zone`), Eintrag |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — Auflösung als Abschnitte für den Kalender |
+| GET/PUT | `/api/redaktion` | Bereiche (Baum) und Gruppenrechte; PUT nur vom Gerät selbst |
+| GET | `/api/redaktion/vorlagen` | Alle Vorlagen mit Versionen |
+| POST | `/api/redaktion/vorlagen/<vorlage>` | `{bereich, inhalt}` — neuer Entwurf (Entwurfsrecht im Bereich) |
+| POST | `/api/redaktion/vorlagen/<vorlage>/freigabe` | `{nr}` — Entwurf freigeben (Freigaberecht, nie der Autor) |
+| GET | `/api/redaktion/vorlagen/<vorlage>/verteilen` | Die freigegebene Fassung für Displays (Ausspielungsrecht) |
 | GET | `/api/kiosk` | Zustand (Programm oder Kiosk); setzt nach Inaktivität zurück |
 | GET/PUT | `/api/kiosk/einstellung` | Inaktivitätszeit und Touchziel je Beitrag |
 | POST | `/api/kiosk/beruehrt` | `{beitrag}` — Besucher berührt einen Beitrag, der Kiosk startet |
