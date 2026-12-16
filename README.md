@@ -566,6 +566,8 @@ player process.)
 | `api_datenquellen.py` | Blueprint: `/api/daten/*` |
 | `werbung.py` | Ad slots via SSP connections: priority and fallback per display group, three separate counters, dedup of late deliveries, retention — SQLite |
 | `api_werbung.py` | Blueprint: `/api/werbung/*` |
+| `seiten.py` | Web pages (zoom, refresh, preload, protected connection), document page count and duration per page, image size check against the target resolution — standard library only |
+| `api_seiten.py` | Blueprint: `/api/seiten/*` |
 | `VERSION` | The one source of the version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Base of all distance sources (averaging, staleness) + HC-SR04 |
 | `camera_sensor.py` | Camera source (OpenCV + YuNet/Haar), cross-platform |
@@ -638,6 +640,10 @@ All endpoints under `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | The whole programme `{eintraege, ausnahmen}` (PUT **rejects** and names the field) |
 | GET | `/api/programm/jetzt` | Per zone: layout, source (`programm` · `ausnahme` · `zone`), entry |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — resolution as segments for the calendar |
+| GET/PUT | `/api/seiten` | Web pages per name: url, zoom, refresh, preload, connection |
+| GET/POST | `/api/seiten/dokument` | Uploaded documents with page count / upload (PDF, DOCX, PPTX) |
+| GET/PUT | `/api/seiten/dokument/<name>/plan` | Duration per page `{standard_dauer_s, dauern: {"2": 30}}` |
+| POST | `/api/seiten/bildpruefung` | `{bild, ziel_breite, ziel_hoehe[, zuschnitt]}` — check before publishing |
 | GET/PUT | `/api/werbung` | SSP connections per display group (priority, fallback) and retention periods |
 | GET | `/api/werbung/waehle/<gruppe>` | `?verfuegbar=a,b` — which connection or fallback plays now |
 | POST | `/api/werbung/nachweis` | `{id, gruppe, anzeige, ssp, art, zeit}` — proof of play (a known id is not counted twice) |

@@ -579,6 +579,8 @@ keinen Player-Prozess.)
 | `api_datenquellen.py` | Blueprint: `/api/daten/*` |
 | `werbung.py` | Werbeplätze über SSP-Anbindungen: Priorität und Ersatz je Displaygruppe, drei getrennte Zähler, Entdoppelung bei Nachlieferung, Aufbewahrung — SQLite |
 | `api_werbung.py` | Blueprint: `/api/werbung/*` |
+| `seiten.py` | Webseiten (Zoom, Aktualisierung, Vorladen, geschützte Verbindung), Seitenzahl und Dauer je Seite bei Dokumenten, Bildprüfung gegen die Zielauflösung — nur Standardbibliothek |
+| `api_seiten.py` | Blueprint: `/api/seiten/*` |
 | `VERSION` | Die eine Quelle der Version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Basis aller Abstandsquellen (Mittelwert, Veralten) + HC-SR04 |
 | `camera_sensor.py` | Kamera-Quelle (OpenCV + YuNet/Haar), plattformübergreifend |
@@ -651,6 +653,10 @@ Alle Endpoints unter `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | Das ganze Programm `{eintraege, ausnahmen}` (PUT **lehnt ab** und nennt das Feld) |
 | GET | `/api/programm/jetzt` | Je Zone: Layout, Quelle (`programm` · `ausnahme` · `zone`), Eintrag |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — Auflösung als Abschnitte für den Kalender |
+| GET/PUT | `/api/seiten` | Webseiten je Name: URL, Zoom, Aktualisierung, Vorladen, Verbindung |
+| GET/POST | `/api/seiten/dokument` | Hochgeladene Dokumente mit Seitenzahl / Hochladen (PDF, DOCX, PPTX) |
+| GET/PUT | `/api/seiten/dokument/<name>/plan` | Dauer je Seite `{standard_dauer_s, dauern: {"2": 30}}` |
+| POST | `/api/seiten/bildpruefung` | `{bild, ziel_breite, ziel_hoehe[, zuschnitt]}` — Prüfung vor der Veröffentlichung |
 | GET/PUT | `/api/werbung` | SSP-Anbindungen je Displaygruppe (Priorität, Ersatz) und Aufbewahrungsfristen |
 | GET | `/api/werbung/waehle/<gruppe>` | `?verfuegbar=a,b` — welche Anbindung oder welcher Ersatz jetzt spielt |
 | POST | `/api/werbung/nachweis` | `{id, gruppe, anzeige, ssp, art, zeit}` — Ausspielnachweis (bekannte Kennung zählt nicht doppelt) |
