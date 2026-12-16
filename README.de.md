@@ -567,6 +567,8 @@ keinen Player-Prozess.)
 | `zustand.py` | Kleiner JSON-Speicher für die Erweiterungen: laden mit Vorgabe, atomar schreiben |
 | `inhalt.py` | Inhalts-Modus für Display 2: Capture-Quellen, die letzte gewinnt, Ruhebild, HDCP-Hinweis — rein |
 | `api_inhalt.py` | Blueprint: `/api/inhalt/*`, Vollbildseite `/api/inhalt/anzeige` |
+| `raumschild.py` | Raumschild: frei/belegt aus einem Kalender, Check-in mit Verfall, spontan buchen — rein |
+| `api_raumschild.py` | Blueprint: `/api/raumschild/*`, Tablet-Seite `/api/raumschild/anzeige` |
 | `VERSION` | Die eine Quelle der Version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Basis aller Abstandsquellen (Mittelwert, Veralten) + HC-SR04 |
 | `camera_sensor.py` | Kamera-Quelle (OpenCV + YuNet/Haar), plattformübergreifend |
@@ -639,6 +641,11 @@ Alle Endpoints unter `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | Das ganze Programm `{eintraege, ausnahmen}` (PUT **lehnt ab** und nennt das Feld) |
 | GET | `/api/programm/jetzt` | Je Zone: Layout, Quelle (`programm` · `ausnahme` · `zone`), Eintrag |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — Auflösung als Abschnitte für den Kalender |
+| GET | `/api/raumschild` | Raumzustand: Farbe (grün/orange/rot), Text, aktueller/nächster Termin |
+| GET/PUT | `/api/raumschild/einstellung` | Raumname, Kalender-(ICS-)Link, Check-in-Frist |
+| POST | `/api/raumschild/checkin` | Den laufenden Termin einchecken |
+| POST | `/api/raumschild/buchen` | `{minuten}` — spontan buchen, wenn frei |
+| GET | `/api/raumschild/anzeige` | Die Tablet-Seite mit Rand in Statusfarbe |
 | GET | `/api/inhalt` | Inhalts-Modus: was der Schirm zeigt (`quelle` · `ruhe` · `geschuetzt`) |
 | PUT | `/api/inhalt/einstellung` | Raumname, Ausgang, Ruhebild-Hinweis |
 | POST | `/api/inhalt/signal` | `{quelle, an[, name, geschuetzt]}` — Signal erkannt / weg |
