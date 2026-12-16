@@ -24,6 +24,10 @@
     "electron": "^31.0.0",
     "electron-builder": "^26.15.3"
   },
+  "overrides": {
+    "tar": "^8.0.2",
+    "node-gyp": "^13.2.0"
+  },
   "build": {
     "appId": "de.zumpelars.station-manager",
     "productName": "LZ Media Station Manager",
