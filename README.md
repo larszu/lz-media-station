@@ -554,6 +554,8 @@ player process.)
 | `zustand.py` | Tiny JSON store for the extensions: load with defaults, atomic write |
 | `inhalt.py` | Content mode for display 2: capture sources, last one wins, idle screen, HDCP notice — pure |
 | `api_inhalt.py` | Blueprint: `/api/inhalt/*`, full-screen page `/api/inhalt/anzeige` |
+| `raumschild.py` | Room sign: free/busy from a calendar, check-in with expiry, spontaneous booking — pure |
+| `api_raumschild.py` | Blueprint: `/api/raumschild/*`, tablet page `/api/raumschild/anzeige` |
 | `VERSION` | The one source of the version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Base of all distance sources (averaging, staleness) + HC-SR04 |
 | `camera_sensor.py` | Camera source (OpenCV + YuNet/Haar), cross-platform |
@@ -626,6 +628,11 @@ All endpoints under `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | The whole programme `{eintraege, ausnahmen}` (PUT **rejects** and names the field) |
 | GET | `/api/programm/jetzt` | Per zone: layout, source (`programm` · `ausnahme` · `zone`), entry |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — resolution as segments for the calendar |
+| GET | `/api/raumschild` | Room state: colour (green/orange/red), text, current/next appointment |
+| GET/PUT | `/api/raumschild/einstellung` | Room name, calendar (ICS) link, check-in deadline |
+| POST | `/api/raumschild/checkin` | Check in the running appointment |
+| POST | `/api/raumschild/buchen` | `{minuten}` — book spontaneously if free |
+| GET | `/api/raumschild/anzeige` | The tablet page with a status-coloured border |
 | GET | `/api/inhalt` | Content mode: what the screen shows (`quelle` · `ruhe` · `geschuetzt`) |
 | PUT | `/api/inhalt/einstellung` | Room name, output, idle hint |
 | POST | `/api/inhalt/signal` | `{quelle, an[, name, geschuetzt]}` — signal detected / lost |
