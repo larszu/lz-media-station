@@ -551,6 +551,9 @@ player process.)
 | `api_programm.py` | Blueprint: `/api/programm`, `/api/meldung`; hooks the programme rule into the controller |
 | `ausloeser.py` | Triggers: sources (webhook, button, time, video ended, zone) and actions; own thread, GPIO buttons, log |
 | `api_ausloeser.py` | Blueprint: `/api/ausloeser`, `/api/trigger/<id>` (webhook) |
+| `zustand.py` | Tiny JSON store for the extensions: load with defaults, atomic write |
+| `inhalt.py` | Content mode for display 2: capture sources, last one wins, idle screen, HDCP notice — pure |
+| `api_inhalt.py` | Blueprint: `/api/inhalt/*`, full-screen page `/api/inhalt/anzeige` |
 | `VERSION` | The one source of the version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Base of all distance sources (averaging, staleness) + HC-SR04 |
 | `camera_sensor.py` | Camera source (OpenCV + YuNet/Haar), cross-platform |
@@ -623,6 +626,11 @@ All endpoints under `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | The whole programme `{eintraege, ausnahmen}` (PUT **rejects** and names the field) |
 | GET | `/api/programm/jetzt` | Per zone: layout, source (`programm` · `ausnahme` · `zone`), entry |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — resolution as segments for the calendar |
+| GET | `/api/inhalt` | Content mode: what the screen shows (`quelle` · `ruhe` · `geschuetzt`) |
+| PUT | `/api/inhalt/einstellung` | Room name, output, idle hint |
+| POST | `/api/inhalt/signal` | `{quelle, an[, name, geschuetzt]}` — signal detected / lost |
+| POST | `/api/inhalt/waehlen` | `{quelle}` pins a source, `null` releases it (Companion/HTTP) |
+| GET | `/api/inhalt/anzeige` | The full-screen page without controls (UVC capture via `getUserMedia`) |
 | GET/POST/DELETE | `/api/meldung` | Instant message: read, set `{text, untertext?, farbe?, textfarbe?, dauer_s?, ton?}`, end |
 | GET/PUT | `/api/ausloeser` | All triggers (PUT **rejects**, also pin collisions) |
 | GET | `/api/ausloeser/protokoll` | The last triggerings |

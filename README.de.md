@@ -564,6 +564,9 @@ keinen Player-Prozess.)
 | `api_programm.py` | Blueprint: `/api/programm`, `/api/meldung`; hängt die Programm-Regel in den Controller |
 | `ausloeser.py` | Auslöser: Quellen (Webhook, Taster, Uhrzeit, Video zu Ende, Zone) und Aktionen; eigener Faden, GPIO-Taster, Protokoll |
 | `api_ausloeser.py` | Blueprint: `/api/ausloeser`, `/api/trigger/<id>` (Webhook) |
+| `zustand.py` | Kleiner JSON-Speicher für die Erweiterungen: laden mit Vorgabe, atomar schreiben |
+| `inhalt.py` | Inhalts-Modus für Display 2: Capture-Quellen, die letzte gewinnt, Ruhebild, HDCP-Hinweis — rein |
+| `api_inhalt.py` | Blueprint: `/api/inhalt/*`, Vollbildseite `/api/inhalt/anzeige` |
 | `VERSION` | Die eine Quelle der Version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Basis aller Abstandsquellen (Mittelwert, Veralten) + HC-SR04 |
 | `camera_sensor.py` | Kamera-Quelle (OpenCV + YuNet/Haar), plattformübergreifend |
@@ -636,6 +639,11 @@ Alle Endpoints unter `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | Das ganze Programm `{eintraege, ausnahmen}` (PUT **lehnt ab** und nennt das Feld) |
 | GET | `/api/programm/jetzt` | Je Zone: Layout, Quelle (`programm` · `ausnahme` · `zone`), Eintrag |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — Auflösung als Abschnitte für den Kalender |
+| GET | `/api/inhalt` | Inhalts-Modus: was der Schirm zeigt (`quelle` · `ruhe` · `geschuetzt`) |
+| PUT | `/api/inhalt/einstellung` | Raumname, Ausgang, Ruhebild-Hinweis |
+| POST | `/api/inhalt/signal` | `{quelle, an[, name, geschuetzt]}` — Signal erkannt / weg |
+| POST | `/api/inhalt/waehlen` | `{quelle}` hält eine Quelle fest, `null` löst sie (Companion/HTTP) |
+| GET | `/api/inhalt/anzeige` | Die Vollbildseite ohne Bedienelemente (UVC-Capture per `getUserMedia`) |
 | GET/POST/DELETE | `/api/meldung` | Sofortmeldung: lesen, setzen `{text, untertext?, farbe?, textfarbe?, dauer_s?, ton?}`, beenden |
 | GET/PUT | `/api/ausloeser` | Alle Auslöser (PUT **lehnt ab**, auch Pin-Kollisionen) |
 | GET | `/api/ausloeser/protokoll` | Die letzten Auslösungen |
