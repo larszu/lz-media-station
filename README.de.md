@@ -575,6 +575,8 @@ keinen Player-Prozess.)
 | `api_kiosk.py` | Blueprint: `/api/kiosk/*` |
 | `redaktion.py` | Redaktionsbereiche: Hierarchie, getrennte Rechte für Entwurf/Freigabe/Ausspielung, Gruppenzuordnung, Vier-Augen-Freigabe — rein |
 | `api_redaktion.py` | Blueprint: `/api/redaktion/*` (Identität aus Proxy-/SAML-Köpfen) |
+| `datenquellen.py` | Datenquellen für Dashboards: vom Betreiber freigegebene Verbindungen, Datenstand und Fehler, letzte gute Darstellung, Ersatz bei Zugangsentzug — das Token verlässt die Station nie |
+| `api_datenquellen.py` | Blueprint: `/api/daten/*` |
 | `VERSION` | Die eine Quelle der Version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Basis aller Abstandsquellen (Mittelwert, Veralten) + HC-SR04 |
 | `camera_sensor.py` | Kamera-Quelle (OpenCV + YuNet/Haar), plattformübergreifend |
@@ -647,6 +649,10 @@ Alle Endpoints unter `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | Das ganze Programm `{eintraege, ausnahmen}` (PUT **lehnt ab** und nennt das Feld) |
 | GET | `/api/programm/jetzt` | Je Zone: Layout, Quelle (`programm` · `ausnahme` · `zone`), Eintrag |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — Auflösung als Abschnitte für den Kalender |
+| GET/PUT | `/api/daten` | Verbindungen (vom Betreiber freigegeben, Token nur als Name einer Umgebungsvariablen) und Quellen |
+| GET | `/api/daten/status` | Datenstand und Fehler je Quelle (fürs CMS) |
+| GET | `/api/daten/<qid>` | Was ein Display bekommt: Daten, `veraltet` oder der Ersatzinhalt |
+| POST | `/api/daten/<qid>/aktualisieren` | Sofort neu holen |
 | GET/PUT | `/api/redaktion` | Bereiche (Baum) und Gruppenrechte; PUT nur vom Gerät selbst |
 | GET | `/api/redaktion/vorlagen` | Alle Vorlagen mit Versionen |
 | POST | `/api/redaktion/vorlagen/<vorlage>` | `{bereich, inhalt}` — neuer Entwurf (Entwurfsrecht im Bereich) |
