@@ -568,6 +568,8 @@ player process.)
 | `api_werbung.py` | Blueprint: `/api/werbung/*` |
 | `seiten.py` | Web pages (zoom, refresh, preload, protected connection), document page count and duration per page, image size check against the target resolution — standard library only |
 | `api_seiten.py` | Blueprint: `/api/seiten/*` |
+| `teilen.py` | Wireless presenting: session with PIN per meeting, one source at a time, meeting end disconnects; AirPlay (UxPlay) command and availability — pure |
+| `api_teilen.py` | Blueprint: `/api/teilen/*` |
 | `VERSION` | The one source of the version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Base of all distance sources (averaging, staleness) + HC-SR04 |
 | `camera_sensor.py` | Camera source (OpenCV + YuNet/Haar), cross-platform |
@@ -640,6 +642,14 @@ All endpoints under `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | The whole programme `{eintraege, ausnahmen}` (PUT **rejects** and names the field) |
 | GET | `/api/programm/jetzt` | Per zone: layout, source (`programm` · `ausnahme` · `zone`), entry |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — resolution as segments for the calendar |
+| GET | `/api/teilen` | Session state (active/waiting source), without PIN |
+| GET | `/api/teilen/ruhebild` | Same with PIN — only from the device itself (idle screen) |
+| GET | `/api/teilen/verfuegbar` | Which ways can run on this device (AirPlay, Miracast, browser) |
+| POST | `/api/teilen/start` | Meeting starts: new PIN (device only) |
+| POST | `/api/teilen/ende` | Meeting ends: disconnect all, PIN void (device only) |
+| POST | `/api/teilen/anmelden` | `{quelle, pin, name}` — a source connects |
+| POST | `/api/teilen/bestaetigen` | `{annehmen}` — switch to the waiting source (device only) |
+| POST | `/api/teilen/trennen` | `{quelle}` (device only) |
 | GET/PUT | `/api/seiten` | Web pages per name: url, zoom, refresh, preload, connection |
 | GET/POST | `/api/seiten/dokument` | Uploaded documents with page count / upload (PDF, DOCX, PPTX) |
 | GET/PUT | `/api/seiten/dokument/<name>/plan` | Duration per page `{standard_dauer_s, dauern: {"2": 30}}` |

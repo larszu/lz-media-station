@@ -581,6 +581,8 @@ keinen Player-Prozess.)
 | `api_werbung.py` | Blueprint: `/api/werbung/*` |
 | `seiten.py` | Webseiten (Zoom, Aktualisierung, Vorladen, geschützte Verbindung), Seitenzahl und Dauer je Seite bei Dokumenten, Bildprüfung gegen die Zielauflösung — nur Standardbibliothek |
 | `api_seiten.py` | Blueprint: `/api/seiten/*` |
+| `teilen.py` | Drahtlos präsentieren: Sitzung mit PIN je Meeting, eine Quelle zur Zeit, Meeting-Ende trennt; AirPlay-Befehl (UxPlay) und Verfügbarkeit — rein |
+| `api_teilen.py` | Blueprint: `/api/teilen/*` |
 | `VERSION` | Die eine Quelle der Version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Basis aller Abstandsquellen (Mittelwert, Veralten) + HC-SR04 |
 | `camera_sensor.py` | Kamera-Quelle (OpenCV + YuNet/Haar), plattformübergreifend |
@@ -653,6 +655,14 @@ Alle Endpoints unter `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | Das ganze Programm `{eintraege, ausnahmen}` (PUT **lehnt ab** und nennt das Feld) |
 | GET | `/api/programm/jetzt` | Je Zone: Layout, Quelle (`programm` · `ausnahme` · `zone`), Eintrag |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — Auflösung als Abschnitte für den Kalender |
+| GET | `/api/teilen` | Sitzungszustand (aktive/wartende Quelle), ohne PIN |
+| GET | `/api/teilen/ruhebild` | Dasselbe mit PIN — nur vom Gerät selbst (Ruhebild) |
+| GET | `/api/teilen/verfuegbar` | Welche Wege auf dem Gerät laufen können (AirPlay, Miracast, Browser) |
+| POST | `/api/teilen/start` | Meeting beginnt: neue PIN (nur Gerät) |
+| POST | `/api/teilen/ende` | Meeting-Ende: alle trennen, PIN ungültig (nur Gerät) |
+| POST | `/api/teilen/anmelden` | `{quelle, pin, name}` — eine Quelle meldet sich |
+| POST | `/api/teilen/bestaetigen` | `{annehmen}` — Wechsel zur wartenden Quelle (nur Gerät) |
+| POST | `/api/teilen/trennen` | `{quelle}` (nur Gerät) |
 | GET/PUT | `/api/seiten` | Webseiten je Name: URL, Zoom, Aktualisierung, Vorladen, Verbindung |
 | GET/POST | `/api/seiten/dokument` | Hochgeladene Dokumente mit Seitenzahl / Hochladen (PDF, DOCX, PPTX) |
 | GET/PUT | `/api/seiten/dokument/<name>/plan` | Dauer je Seite `{standard_dauer_s, dauern: {"2": 30}}` |
