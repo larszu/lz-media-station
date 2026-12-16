@@ -556,6 +556,8 @@ player process.)
 | `api_inhalt.py` | Blueprint: `/api/inhalt/*`, full-screen page `/api/inhalt/anzeige` |
 | `raumschild.py` | Room sign: free/busy from a calendar, check-in with expiry, spontaneous booking — pure |
 | `api_raumschild.py` | Blueprint: `/api/raumschild/*`, tablet page `/api/raumschild/anzeige` |
+| `dynliste.py` | Dynamic playlists from tags and sub-lists: weights, cycle check, fallback, last valid list — pure |
+| `api_dynliste.py` | Blueprint: `/api/dynliste/*` (lists, media tags/validity/crop/rotation, per-display preview) |
 | `VERSION` | The one source of the version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Base of all distance sources (averaging, staleness) + HC-SR04 |
 | `camera_sensor.py` | Camera source (OpenCV + YuNet/Haar), cross-platform |
@@ -628,6 +630,9 @@ All endpoints under `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | The whole programme `{eintraege, ausnahmen}` (PUT **rejects** and names the field) |
 | GET | `/api/programm/jetzt` | Per zone: layout, source (`programm` · `ausnahme` · `zone`), entry |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — resolution as segments for the calendar |
+| GET/PUT | `/api/dynliste` | Dynamic lists `{id: {name, bausteine, ersatz, anzeigen}}` (PUT **rejects** cycles and names the field) |
+| GET/PUT | `/api/dynliste/medien` | Per medium: tags, validity, crop, rotation, preload |
+| GET | `/api/dynliste/<lid>/vorschau` | `?anzeige=` — the resolved order for a display, before it plays |
 | GET | `/api/raumschild` | Room state: colour (green/orange/red), text, current/next appointment |
 | GET/PUT | `/api/raumschild/einstellung` | Room name, calendar (ICS) link, check-in deadline |
 | POST | `/api/raumschild/checkin` | Check in the running appointment |

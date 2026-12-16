@@ -569,6 +569,8 @@ keinen Player-Prozess.)
 | `api_inhalt.py` | Blueprint: `/api/inhalt/*`, Vollbildseite `/api/inhalt/anzeige` |
 | `raumschild.py` | Raumschild: frei/belegt aus einem Kalender, Check-in mit Verfall, spontan buchen — rein |
 | `api_raumschild.py` | Blueprint: `/api/raumschild/*`, Tablet-Seite `/api/raumschild/anzeige` |
+| `dynliste.py` | Dynamische Playlists aus Tags und Unterlisten: Gewichte, Zyklenprüfung, Ersatz, letzte gültige Liste — rein |
+| `api_dynliste.py` | Blueprint: `/api/dynliste/*` (Listen, Medien-Tags/Gültigkeit/Zuschnitt/Rotation, Vorschau je Display) |
 | `VERSION` | Die eine Quelle der Version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Basis aller Abstandsquellen (Mittelwert, Veralten) + HC-SR04 |
 | `camera_sensor.py` | Kamera-Quelle (OpenCV + YuNet/Haar), plattformübergreifend |
@@ -641,6 +643,9 @@ Alle Endpoints unter `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | Das ganze Programm `{eintraege, ausnahmen}` (PUT **lehnt ab** und nennt das Feld) |
 | GET | `/api/programm/jetzt` | Je Zone: Layout, Quelle (`programm` · `ausnahme` · `zone`), Eintrag |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — Auflösung als Abschnitte für den Kalender |
+| GET/PUT | `/api/dynliste` | Dynamische Listen `{id: {name, bausteine, ersatz, anzeigen}}` (PUT **lehnt** Zyklen **ab** und nennt das Feld) |
+| GET/PUT | `/api/dynliste/medien` | Je Medium: Tags, Gültigkeit, Zuschnitt, Rotation, Vorladen |
+| GET | `/api/dynliste/<lid>/vorschau` | `?anzeige=` — die aufgelöste Reihenfolge je Display, vorab |
 | GET | `/api/raumschild` | Raumzustand: Farbe (grün/orange/rot), Text, aktueller/nächster Termin |
 | GET/PUT | `/api/raumschild/einstellung` | Raumname, Kalender-(ICS-)Link, Check-in-Frist |
 | POST | `/api/raumschild/checkin` | Den laufenden Termin einchecken |
