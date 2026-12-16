@@ -558,6 +558,8 @@ player process.)
 | `api_raumschild.py` | Blueprint: `/api/raumschild/*`, tablet page `/api/raumschild/anzeige` |
 | `dynliste.py` | Dynamic playlists from tags and sub-lists: weights, cycle check, fallback, last valid list — pure |
 | `api_dynliste.py` | Blueprint: `/api/dynliste/*` (lists, media tags/validity/crop/rotation, per-display preview) |
+| `kiosk.py` | Touch kiosk: switch from the running programme into a session that resets after inactivity — pure |
+| `api_kiosk.py` | Blueprint: `/api/kiosk/*` |
 | `VERSION` | The one source of the version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Base of all distance sources (averaging, staleness) + HC-SR04 |
 | `camera_sensor.py` | Camera source (OpenCV + YuNet/Haar), cross-platform |
@@ -630,6 +632,12 @@ All endpoints under `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | The whole programme `{eintraege, ausnahmen}` (PUT **rejects** and names the field) |
 | GET | `/api/programm/jetzt` | Per zone: layout, source (`programm` · `ausnahme` · `zone`), entry |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — resolution as segments for the calendar |
+| GET | `/api/kiosk` | State (programme or kiosk); resets after inactivity |
+| GET/PUT | `/api/kiosk/einstellung` | Inactivity time and touch target per programme item |
+| POST | `/api/kiosk/beruehrt` | `{beitrag}` — a visitor touches an item, the kiosk starts |
+| POST | `/api/kiosk/eingabe` | `{[schluessel, wert]}` — touch/input, keeps the session alive |
+| POST | `/api/kiosk/navigiere` | `{seite}` or `{zurueck: true}` |
+| POST | `/api/kiosk/ende` | End the session immediately |
 | GET/PUT | `/api/dynliste` | Dynamic lists `{id: {name, bausteine, ersatz, anzeigen}}` (PUT **rejects** cycles and names the field) |
 | GET/PUT | `/api/dynliste/medien` | Per medium: tags, validity, crop, rotation, preload |
 | GET | `/api/dynliste/<lid>/vorschau` | `?anzeige=` — the resolved order for a display, before it plays |

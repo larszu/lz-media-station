@@ -571,6 +571,8 @@ keinen Player-Prozess.)
 | `api_raumschild.py` | Blueprint: `/api/raumschild/*`, Tablet-Seite `/api/raumschild/anzeige` |
 | `dynliste.py` | Dynamische Playlists aus Tags und Unterlisten: Gewichte, Zyklenprüfung, Ersatz, letzte gültige Liste — rein |
 | `api_dynliste.py` | Blueprint: `/api/dynliste/*` (Listen, Medien-Tags/Gültigkeit/Zuschnitt/Rotation, Vorschau je Display) |
+| `kiosk.py` | Touch-Kiosk: aus dem laufenden Programm in eine Sitzung wechseln, die nach Inaktivität zurückgesetzt wird — rein |
+| `api_kiosk.py` | Blueprint: `/api/kiosk/*` |
 | `VERSION` | Die eine Quelle der Version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Basis aller Abstandsquellen (Mittelwert, Veralten) + HC-SR04 |
 | `camera_sensor.py` | Kamera-Quelle (OpenCV + YuNet/Haar), plattformübergreifend |
@@ -643,6 +645,12 @@ Alle Endpoints unter `http://<pi-ip>:5000`.
 | GET/PUT | `/api/programm` | Das ganze Programm `{eintraege, ausnahmen}` (PUT **lehnt ab** und nennt das Feld) |
 | GET | `/api/programm/jetzt` | Je Zone: Layout, Quelle (`programm` · `ausnahme` · `zone`), Eintrag |
 | GET | `/api/programm/vorschau` | `?von=&bis=&zone=&raster=` — Auflösung als Abschnitte für den Kalender |
+| GET | `/api/kiosk` | Zustand (Programm oder Kiosk); setzt nach Inaktivität zurück |
+| GET/PUT | `/api/kiosk/einstellung` | Inaktivitätszeit und Touchziel je Beitrag |
+| POST | `/api/kiosk/beruehrt` | `{beitrag}` — Besucher berührt einen Beitrag, der Kiosk startet |
+| POST | `/api/kiosk/eingabe` | `{[schluessel, wert]}` — Berührung/Eingabe, hält die Sitzung wach |
+| POST | `/api/kiosk/navigiere` | `{seite}` oder `{zurueck: true}` |
+| POST | `/api/kiosk/ende` | Sitzung sofort beenden |
 | GET/PUT | `/api/dynliste` | Dynamische Listen `{id: {name, bausteine, ersatz, anzeigen}}` (PUT **lehnt** Zyklen **ab** und nennt das Feld) |
 | GET/PUT | `/api/dynliste/medien` | Je Medium: Tags, Gültigkeit, Zuschnitt, Rotation, Vorladen |
 | GET | `/api/dynliste/<lid>/vorschau` | `?anzeige=` — die aufgelöste Reihenfolge je Display, vorab |
