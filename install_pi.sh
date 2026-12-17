@@ -11,7 +11,6 @@ APP_DIR="$HOME/$APP_NAME"
 # Frueherer Installationsort; wird beim naechsten Lauf samt Medien und
 # config.json hierher umgezogen.
 ALT_DIR="$HOME/pi_media_station"
-BRANCH="${BRANCH:-main}"
 
 GREEN='\033[0;32m'; YELLOW='\033[1;33m'; RED='\033[0;31m'; NC='\033[0m'
 log()  { echo -e "${GREEN}[*]${NC} $1"; }
@@ -46,17 +45,62 @@ if systemctl --user list-unit-files pi-media-station.service >/dev/null 2>&1 \
     warn "Schalte alten Dienst pi-media-station.service ab ..."
     systemctl --user disable --now pi-media-station.service || true
 fi
+# Updates kommen nur noch aus Release-Staenden (Tags vX.Y.Z), nicht mehr vom
+# laufenden main (#88). Ein Tag wird nur uebernommen, wenn seine Signatur gegen
+# `update-signers` des BEREITS installierten Standes stimmt (git verify-tag,
+# SSH-Signatur). Schlaegt das fehl, bleibt der alte Stand unveraendert. Steht
+# noch kein Schluessel in `update-signers`, wird mit Warnung ohne Signaturpruefung
+# aktualisiert. `LZ_VERSION=v3.1.1` waehlt einen bestimmten Release, `BRANCH=...`
+# nur fuer Entwicklung (ungeprueft).
+neuester_release() {
+    curl -fsS "https://api.github.com/repos/larszu/lz-media-station/releases/latest" \
+        | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -1
+}
+signatur_pruefen() {   # $1 = Repo mit dem Tag, $2 = Tag, $3 = Datei mit erlaubten Schluesseln
+    if ! grep -qE '^[^#[:space:]]' "$3" 2>/dev/null; then
+        warn "Kein Update-Schluessel hinterlegt - Release wird OHNE Signaturpruefung uebernommen."
+        return 0
+    fi
+    git -C "$1" -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$3" verify-tag "$2" >/dev/null 2>&1
+}
+if [ -n "${BRANCH:-}" ]; then
+    ZIEL="origin/$BRANCH"; TAG=""
+else
+    TAG="${LZ_VERSION:-$(neuester_release)}"
+    [ -n "$TAG" ] || { err "Kein Release gefunden - Stand bleibt unveraendert."; exit 1; }
+    ZIEL="refs/tags/$TAG"
+fi
 if [ -d "$APP_DIR/.git" ]; then
-    log "Update vorhandenes Repo in $APP_DIR ..."
-    git -C "$APP_DIR" fetch --all
-    git -C "$APP_DIR" reset --hard "origin/$BRANCH"
+    log "Update vorhandenes Repo in $APP_DIR (${TAG:-Zweig $BRANCH}) ..."
+    git -C "$APP_DIR" fetch --all --tags --force
+    if [ -n "$TAG" ]; then
+        SIGNERS="$(mktemp)"; cp "$APP_DIR/update-signers" "$SIGNERS" 2>/dev/null || : > "$SIGNERS"
+        if ! signatur_pruefen "$APP_DIR" "$TAG" "$SIGNERS"; then
+            err "Signatur von $TAG ist ungueltig - das alte System bleibt, nichts geaendert."
+            rm -f "$SIGNERS"; exit 1
+        fi
+        rm -f "$SIGNERS"
+    fi
+    git -C "$APP_DIR" reset --hard "$ZIEL"
 else
     if [ -d "$APP_DIR" ]; then
         warn "Verschiebe alte $APP_DIR -> ${APP_DIR}_backup_$(date +%s)"
         mv "$APP_DIR" "${APP_DIR}_backup_$(date +%s)"
     fi
-    log "Clone $REPO_URL nach $APP_DIR ..."
-    git clone --branch "$BRANCH" "$REPO_URL" "$APP_DIR"
+    log "Clone $REPO_URL nach $APP_DIR (${TAG:-Zweig $BRANCH}) ..."
+    git clone "$REPO_URL" "$APP_DIR"
+    git -C "$APP_DIR" fetch --tags --force
+    if [ -n "$TAG" ]; then
+        # Erstinstallation: der Schluessel stammt aus dem Release selbst
+        # (Vertrauen beim ersten Mal); jedes weitere Update prueft gegen den Altstand.
+        git -C "$APP_DIR" checkout -q "$ZIEL"
+        if ! signatur_pruefen "$APP_DIR" "$TAG" "$APP_DIR/update-signers"; then
+            err "Signatur von $TAG ist ungueltig - Installation abgebrochen."
+            rm -rf "$APP_DIR"; exit 1
+        fi
+    else
+        git -C "$APP_DIR" checkout -q "$BRANCH"
+    fi
 fi
 chmod +x "$APP_DIR/start.sh" 2>/dev/null || true
 
