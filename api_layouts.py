@@ -15,6 +15,7 @@ import copy
 from flask import Blueprint, jsonify, request
 
 import layouts as L
+import lizenz
 
 
 def erzeuge_blueprint(controller):
@@ -33,9 +34,13 @@ def erzeuge_blueprint(controller):
     def schreibe(aenderung):
         """Eine Aenderung unter dem Schloss ausfuehren, spiegeln, speichern, melden."""
         with controller.lock:
+            vorher = lizenz.schnappschuss(controller)
             ergebnis = aenderung()
             for zone in L.ZONEN:
                 L.spiegle_zone(controller.config, zone)
+            # Free/Pro: ein neues Layout, eine weitere Region oder ein Widget
+            # ueber den Bestand hinaus braucht Pro (lizenz.py).
+            lizenz.geschuetzt(controller, vorher)
             controller.save_config()
         if hasattr(controller, "melde_config"):
             controller.melde_config()

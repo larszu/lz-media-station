@@ -36,6 +36,7 @@
       "preload.js",
       "alarme.js",
       "absturz.js",
+      "lizenz.js",
       "renderer/**/*",
       "package.json"
     ],

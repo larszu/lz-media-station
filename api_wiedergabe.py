@@ -13,6 +13,7 @@ from datetime import datetime
 from flask import Blueprint, Response, jsonify, request
 from werkzeug.utils import secure_filename
 
+import lizenz
 import wiedergabe_log
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -54,6 +55,13 @@ def erzeuge_blueprint(controller):
         eintraege = daten.get("eintraege")
         if not isinstance(eintraege, list):
             return jsonify({"error": "eintraege: Liste erwartet"}), 400
+        # Free/Pro: Proof of Play ist Pro. Ohne wird angenommen und nicht
+        # erfasst (200, damit die Anzeige ihren Puffer leert). Vorhandene
+        # Nachweise bleiben immer lesbar und exportierbar.
+        lz = lizenz.von(controller)
+        if not lz.darf_nutzen("proof-of-play"):
+            return jsonify({"ok": True, "neu": 0, "erfasst": False})
+        lz.erfasse({"proof-of-play": 1})
         log = log_holen()
         neu = log.eintragen(daten.get("kennung"), eintraege)
         zaehler["n"] += 1

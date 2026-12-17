@@ -17,6 +17,7 @@ so, ob sie schwarz sein soll und ob sie Video-Enden melden muss.
 from flask import Blueprint, jsonify, request
 
 import ausloeser as A
+import lizenz
 
 
 def erzeuge_blueprint(controller):
@@ -60,7 +61,10 @@ def erzeuge_blueprint(controller):
 
     def schreibe(aenderung):
         with controller.lock:
+            vorher = lizenz.schnappschuss(controller)
             ergebnis = aenderung()
+            # Free/Pro: mehr Ausloeser als im Bestand braucht Pro (lizenz.py).
+            lizenz.geschuetzt(controller, vorher)
             controller.save_config()
         if hasattr(controller, "melde_config"):
             controller.melde_config()   # ruft ueber `config_beobachter` auch die Taster-Synchronisation

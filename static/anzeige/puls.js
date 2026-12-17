@@ -107,7 +107,40 @@
             kanal: istKanal,
             regionen: a ? a.regionen() : [],
             fehler: fehler
-        }).catch(function () { /* Station nicht erreichbar — naechster Puls */ });
+        }).then(function (r) { return r.ok ? r.json() : null; })
+          .then(lizenzLage)
+          .catch(function () { /* Station nicht erreichbar — naechster Puls */ });
+    }
+
+    /* ---- Free: ein Bildschirm (lizenz.py) ----
+       Meldet die Station, dass dieser Schirm ueber die Free-Grenze geht,
+       deckt ein ruhiger Hinweis die Buehne ab und kein Medium spielt. Wird
+       der Platz frei (der andere Schirm ist aus), laedt die Seite neu. */
+    var gesperrt = false;
+    document.addEventListener('play', function (e) {
+        if (gesperrt && e.target && e.target.pause) e.target.pause();
+    }, true);
+
+    function lizenzLage(antwort) {
+        var sperre = antwort && antwort.lizenz && antwort.lizenz.gesperrt;
+        var tafel = document.getElementById('lz-lizenz-sperre');
+        if (sperre && !gesperrt) {
+            gesperrt = true;
+            var medien = document.querySelectorAll('video, audio');
+            for (var i = 0; i < medien.length; i++) { try { medien[i].pause(); } catch (e) { /* egal */ } }
+            if (!tafel) {
+                tafel = document.createElement('div');
+                tafel.id = 'lz-lizenz-sperre';
+                tafel.setAttribute('role', 'status');
+                tafel.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;' +
+                    'align-items:center;justify-content:center;padding:8vmin;background:#132040;' +
+                    'color:#E1ECEF;font:500 clamp(16px,2.4vmin,32px)/1.5 system-ui,sans-serif;text-align:center';
+                document.body.appendChild(tafel);
+            }
+            tafel.textContent = antwort.lizenz.text || 'In Pro: Mehrere Bildschirme.';
+        } else if (!sperre && gesperrt) {
+            location.reload();
+        }
     }
 
     function logSenden(beimVerlassen) {

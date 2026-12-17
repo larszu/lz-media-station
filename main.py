@@ -13,6 +13,7 @@ from datetime import datetime
 import displays
 import ereignisse
 import layouts as layouts_modul
+import lizenz
 import statistik as statistik_modul
 import sync as sync_modul
 import tv_cec
@@ -561,6 +562,16 @@ def main():
         os.makedirs(os.path.join(BASE_DIR, d), exist_ok=True)
 
     controller = Controller(config)
+    # Free/Pro: Lizenzdatei und Bestand ausserhalb des Programmordners
+    # (lizenz.py). VOR dem ersten Speichern der Konfiguration: ob es schon
+    # eine gab, entscheidet, ob das hier ein Update einer laufenden
+    # Installation ist (Uebergangsregel) oder eine frische.
+    controller.lizenz = lizenz.Lizenz(ordner=lizenz.lizenz_ordner())
+    controller.lizenz.laden(
+        config, bestehende_installation=os.path.isfile(CONFIG_FILE),
+        weitere={"proof-of-play": 1 if os.path.isfile(os.path.join(BASE_DIR, "wiedergabe.sqlite")) else 0})
+    print(f"[Lizenz] {controller.lizenz.zustand()['edition'].upper()}"
+          f" — {controller.lizenz.datei}")
     controller.ausloeser_faden = True   # der Ausloeser-Faden (api_ausloeser) laeuft nur auf der Station
     # Ein Follower wertet den eigenen Sensor nicht aus — dann ist auch kein
     # Grund, GPIO oder eine Kamera zu belegen. Auf einem Rechner, der nur
@@ -645,7 +656,11 @@ def main():
 
         def anzeigen_oeffnen():
             time.sleep(1.5)
-            gestartet, meldungen = anzeigen.starte(url, auswahl)
+            # Free: ein Bildschirm (lizenz.py). Mehr nur mit Pro oder Bestand.
+            begrenzt, hinweis = lizenz.begrenze_schirme(controller, auswahl)
+            if hinweis:
+                print(f"[Anzeige] {hinweis}")
+            gestartet, meldungen = anzeigen.starte(url, begrenzt)
             if gestartet:
                 print(f"[Anzeige] geoeffnet auf Schirm: "
                       f"{', '.join(str(i) for i in gestartet)}")

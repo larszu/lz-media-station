@@ -18,6 +18,7 @@ import time
 from flask import Blueprint, jsonify, request
 from werkzeug.utils import secure_filename
 
+import lizenz
 import multicast
 from config_schema import DEFAULT_CONFIG, pruefe_multicast
 from api_cast import _aktuelle_datei
@@ -82,6 +83,8 @@ def erzeuge_blueprint(controller):
 
     @bp.route("/api/multicast/start", methods=["POST"])
     def mc_start():
+        # Free/Pro: der IPTV-Kanal ist Pro; ein schon genutzter bleibt.
+        lizenz.von(controller).pruefe_nutzung("iptv")
         antwort, code = starte(dict(request.get_json(silent=True) or {}))
         return jsonify(antwort), code
 

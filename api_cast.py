@@ -20,6 +20,7 @@ from flask import Blueprint, jsonify, request
 from werkzeug.utils import secure_filename
 
 import chromecast
+import lizenz
 from web_ui import lan_adresse
 
 
@@ -105,6 +106,8 @@ def erzeuge_blueprint(controller):
                      braucht `cast.app_id`).
         Ohne `datei`/`url`/`anzeige` wird gecastet, was GERADE laeuft.
         """
+        # Free/Pro: Chromecast ist Pro; wer ihn schon genutzt hat, behaelt ihn.
+        lizenz.von(controller).pruefe_nutzung("chromecast")
         daten = request.get_json(silent=True) or {}
         cast_cfg = controller.config.get("cast") or {}
         ip = (daten.get("ip") or cast_cfg.get("geraet_ip") or "").strip()

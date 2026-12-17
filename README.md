@@ -177,6 +177,7 @@ Details, licence and edition, third-party licences ([`THIRD_PARTY_NOTICES.md`](T
   need the session or the `X-LZ-Pin` header (the Station Manager sends it),
   the display and the kiosk itself stay free — see [`docs/zugang.md`](docs/zugang.md)
 - **Backup**: export and restore the configuration — to clone a station or after an SD card failure; backups from 2.x restore too, see [`docs/betrieb.md`](docs/betrieb.md)
+- **Free and Pro**: Free is one screen with playlist, full screen and preview; Pro adds multiple screens, weekly programme and schedule, the Station Manager, layouts, widgets, triggers, proof of play, groups, IPTV and Chromecast. **The licence requirement is off until sales start** — every feature is free to use, the admin only shows a "Pro" label. Running installations never break later either: what exists keeps running, only creating new is locked. Licence file under **System → Licence**; see [`docs/lizenz.md`](docs/lizenz.md)
 
 ### Web admin (`/admin`)
 - **German and English**: the DE/EN button in the header switches the language; without a choice the browser language decides, `?lang=en` in the address fixes it (also for a kiosk). The Station Manager has the same switch
@@ -547,6 +548,8 @@ player process.)
 | `benachrichtigung.py` | Notifier: reports **changes** (fault, display lost/back, opening hours) via ntfy or webhook; pure decision, sending separate |
 | `zugang.py` | Access protection: PIN hash (PBKDF2), rate limit, the pure decision `entscheide()` — the PIN lives in `zugang.json`, not in the config |
 | `api_zugang.py` | Login page, `/api/zugang/*`, the `before_request` gatekeeper |
+| `lizenz.py` | Free/Pro (lz-lizenz): licence file outside the program folder, inventory (`pro-bestand.json`), `pruefe_wachstum()` before every save — only creating/extending Pro is locked |
+| `api_lizenz.py` | `/api/lizenz`, the 402 answer for locked Pro features, the `X-LZ-Manager` header (feature `verwaltung`) |
 | `programm.py` | Weekly programme (which layout when, priorities, exception days) and instant message — pure, the time is passed in |
 | `api_programm.py` | Blueprint: `/api/programm`, `/api/meldung`; hooks the programme rule into the controller |
 | `ausloeser.py` | Triggers: sources (webhook, button, time, video ended, zone) and actions; own thread, GPIO buttons, log |
@@ -735,6 +738,7 @@ returned as `veraltet: true`, errors come as `{fehler}` with 400/502.
 | POST | `/api/benachrichtigung/test` | Send a test message with the given (or saved) target |
 | GET/POST/DELETE | `/api/zugang` | Is a PIN set / set or change it (`{pin, alt?, sitzungsdauer_h?}`) / remove it |
 | POST | `/api/zugang/login` · `/api/zugang/logout` | Session for `/admin` (the page is `/login`) |
+| GET/POST/DELETE | `/api/lizenz` | Edition, licence requirement, locked features, inventory / install a `.lzlizenz` file (form field `datei` or `{text}`) / remove it |
 
 ### Statistics
 
@@ -785,6 +789,7 @@ This README is the overview. Topics that need more than a paragraph live in
 | [Weekly programme and instant message](docs/programm.md) | Which layout a zone plays when: calendar with priorities, exception days; one message over everything |
 | [Triggers](docs/ausloeser.md) | When … then …: webhook, button, time, video ended, zone change → layout, message, screen off |
 | [Architecture 3.0](docs/architektur-v3.md) | Layouts and regions, validity per item, SSE instead of polling, commands, preview, extension points |
+| [Licence: Free and Pro](docs/lizenz.md) | Free and Pro, licence requirement (off today), transition rule for running installations, licence file and its location |
 | [Widgets](docs/widgets.md) | Clock, text slide, ticker, weather, RSS, calendar, QR, web page, counter, custom HTML widgets; proxies, cache, behaviour without network |
 
 **Two rules apply everywhere:** without a measurement nothing is invented — if
@@ -878,4 +883,4 @@ The Pi's desktop entries (`install_pi.sh`, `LZ_Media_Station.desktop`) use `stat
 
 ## License
 
-Proprietary — © 2026 Lars Zumpe, all rights reserved. Using the published builds is free of charge; redistribution and derivative works are not. See [LICENSE](LICENSE).
+Proprietary — © 2026 Lars Zumpe, all rights reserved. Using the published builds is free of charge; redistribution and derivative works are not. See [LICENSE](LICENSE). Free and Pro editions and the licence file: [`docs/lizenz.md`](docs/lizenz.md).

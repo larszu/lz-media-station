@@ -30,6 +30,7 @@ from datetime import datetime
 from flask import Blueprint, Response, jsonify, request
 
 import benachrichtigung as bn
+import lizenz
 import gesundheit
 
 #: Ohne Puls seit so vielen Sekunden gilt eine Anzeige als offline.
@@ -170,6 +171,18 @@ class Anzeigenregister:
                 "alter_s": (round(jetzt - juengster, 1) if juengster is not None else None),
             }
 
+    def schirme_online(self):
+        """Die echten Bildschirme, die gerade pulsen, in der Reihenfolge ihres
+        ersten Pulses — fuer die Free-Grenze „ein Bildschirm" (lizenz.py).
+        Nicht dabei: die Vorschau im Editor und der IPTV-Kanal (eigene
+        Pro-Funktion)."""
+        jetzt = self.uhr()
+        with self._lock:
+            echte = [p for p in self._pulse.values()
+                     if not p["vorschau"] and p["kennung"] != "kanal"
+                     and jetzt - p["zuletzt_ts"] < OFFLINE_S]
+            return [p["kennung"] for p in sorted(echte, key=lambda p: (p["seit"], p["kennung"]))]
+
     def online(self):
         z = self.zusammenfassung()
         return None if not z["anzahl"] else z["online"] > 0
@@ -288,6 +301,18 @@ def erzeuge_blueprint(controller):
             register.puls(daten.get("kennung"), daten, request.remote_addr or "")
         except ValueError as e:
             return jsonify({"error": str(e)}), 400
+        # Free/Pro: Free spielt auf EINEM Bildschirm. Ein weiterer, der sich
+        # meldet, bekommt den Hinweis statt des Programms — es sei denn, die
+        # Station hatte schon so viele (Bestand) oder hat Pro (lizenz.py).
+        schirme = register.schirme_online()
+        lz = lizenz.von(controller)
+        lz.erfasse({"bildschirme-unbegrenzt": len(schirme)})
+        kennung = daten.get("kennung")
+        if kennung in schirme and schirme.index(kennung) >= lz.erlaubter_umfang("bildschirme-unbegrenzt"):
+            return jsonify({"ok": True, "lizenz": {
+                "gesperrt": "bildschirme-unbegrenzt",
+                "text": lizenz.SCHIRM_TEXT,
+                "kaufen": lizenz.KAUFEN_URL}})
         return jsonify({"ok": True})
 
     @bp.route("/api/anzeige/screenshot", methods=["POST"])

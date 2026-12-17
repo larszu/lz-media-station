@@ -112,6 +112,8 @@ function kachel(s) {
             ${zeile('Gesundheit', esc(health), healthCls)}
             ${zeile('Anzeigen', esc(anz), anzCls)}
             ${zeile('Gruppe', esc(s.gruppe || '–'))}
+            ${s.lizenz ? zeile('Edition', esc(s.lizenz.edition === 'pro' ? 'Pro' : 'Free')
+                + (lizenzVerwaltungGesperrt(s) ? ' · ' + esc(tr('In Pro: Verwaltung')) : '')) : ''}
             <div class="zeile fein"><span>${esc(s.host)}:${s.port}</span><span>v${esc(s.version || '?')} · ${esc(tr(QUELLE[s.source] || s.source || ''))}</span></div>
         </div>
         <div class="tags">${tags}</div>
@@ -294,6 +296,12 @@ function brauchtAuswahl() {
     if (selected.size) return true;
     setFeedback(tr('Keine Auswahl'), 'error');
     return false;
+}
+
+// Free/Pro der Station (wie station-manager/lizenz.js, hier ohne require).
+function lizenzVerwaltungGesperrt(s) {
+    const l = s && s.lizenz;
+    return !!(l && (l.gesperrt || []).includes('verwaltung') && !((l.bestand || {}).verwaltung > 0));
 }
 
 function grund(r) {
@@ -527,7 +535,13 @@ el('meldung-aus').onclick = () => jeStation('Sofortmeldung beenden', async (s) =
 
 async function ordnung(aenderung) {
     if (!brauchtAuswahl()) return;
-    await window.station.setOrdnung(Array.from(selected), aenderung);
+    const r = await window.station.setOrdnung(Array.from(selected), aenderung);
+    const gesperrt = (r && r.gesperrt) || [];
+    if (gesperrt.length) {
+        // Free/Pro: neue Gruppen und Tags braucht Pro auf der Station.
+        setFeedback(`${tr('In Pro: Gruppen und Tags im Station Manager.')} ${gesperrt.join(', ')}`, 'error');
+        return;
+    }
     setFeedback(tr(`${selected.size} geändert`), 'success');
 }
 el('ordnung-gruppe-setzen').onclick = () => ordnung({ gruppe: el('ordnung-gruppe').value });
