@@ -10,6 +10,7 @@ from werkzeug.utils import secure_filename
 import ereignisse
 import gesundheit
 import layouts as layouts_modul
+import lizenz
 import medien_check
 from config_schema import (
     DEFAULT_CONFIG, MEDIENARTEN, ZONEN, ZONEN_NAMEN, aktive_zonen,
@@ -452,7 +453,10 @@ def create_app(controller, anzeigen=None):
         # braucht — in einem Gastnetz mit Client-Isolation faellt das aus.
         port = controller.config.get("web_port", 5000)
         url = f"http://127.0.0.1:{port}/display"
+        auswahl, hinweis = lizenz.begrenze_schirme(controller, auswahl)
         gestartet, meldungen = anzeigen.starte(url, auswahl)
+        if hinweis:
+            meldungen = list(meldungen) + [hinweis]
         return jsonify({"ok": bool(gestartet), "gestartet": gestartet,
                         "meldungen": meldungen})
 
@@ -499,6 +503,9 @@ def create_app(controller, anzeigen=None):
             "state": controller.state,
             "health": stufe,
             "health_anzahl": len([b for b in befunde if b["stufe"] != "hinweis"]),
+            # Free/Pro je Station — der Station Manager liest die Edition hier
+            # und braucht keine eigene Lizenzpruefung (lizenz.py).
+            "lizenz": lizenz.kurz(controller),
         })
 
     @app.route("/api/config", methods=["POST"])
@@ -564,6 +571,9 @@ def create_app(controller, anzeigen=None):
                 }
             zonen_teile[zone] = teil
         with controller.lock:
+            # Free/Pro (lizenz.py): ein Zeitplan, Chromecast oder IPTV, die es
+            # vorher nicht gab, brauchen Pro — dann bleibt alles wie vorher.
+            vorher = lizenz.schnappschuss(controller)
             controller.config.update(geprueft)
             for zone, teil in zonen_teile.items():
                 if not isinstance(controller.config.get(zone), dict):
@@ -572,6 +582,7 @@ def create_app(controller, anzeigen=None):
                 # (layouts.py) — so schicken der Manager und alte Skripte
                 # weiterhin `{"near": {"videos": [...]}}`, und es kommt an.
                 layouts_modul.schreibe_zonen_teil(controller.config, zone, teil)
+            lizenz.geschuetzt(controller, vorher)
             controller.save_config()
         melde_config()
         return jsonify({"ok": True, "config": controller.config})

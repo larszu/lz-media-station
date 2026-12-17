@@ -34,6 +34,12 @@ jobs:
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
+      # Release-Sperre Lizenz (scripts/lizenz_schluessel.py): nur der
+      # Produktivschluessel, kein Testschluessel, VERSION = Tag und
+      # RELEASE_DATUM = Datum dieses Releases. Sonst kein Release.
+      - uses: actions/checkout@v5
+      - name: Lizenzschluessel und Release-Datum pruefen
+        run: python3 scripts/lizenz_schluessel.py --tag "$GITHUB_REF_NAME"
       - name: Release-Entwurf anlegen
         shell: bash
         env:

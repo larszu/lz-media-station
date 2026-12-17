@@ -38,6 +38,8 @@ GLEICH = {
     "Text", "Tag", "Videos", "Audio",
     # Station Manager: Steuerknoepfe als Text statt Symbol (#37)
     "Start", "Stop",
+    # Lizenz: Editionsnamen
+    "Free", "Pro",
 }
 
 

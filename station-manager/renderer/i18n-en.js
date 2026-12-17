@@ -55,6 +55,8 @@ window.LZ_I18N_EN = /*JSON*/{
   "Einblenden": "Show",
   "Farbe": "Colour",
   "Gruppe": "Group",
+  "In Pro: Verwaltung": "In Pro: management",
+  "In Pro: Gruppen und Tags im Station Manager.": "In Pro: groups and tags in the Station Manager.",
   "Gruppe filtern": "Filter by group",
   "Gruppe setzen": "Set group",
   "Gruppe und Tags": "Group and tags",

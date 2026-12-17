@@ -46,9 +46,10 @@ Signier-Secrets signiert und notarisiert der Release-Lauf.
 
 ## Lizenz und Edition
 
-Die LZ Media Station ist proprietär (siehe [LICENSE](../LICENSE)). Alle
-Funktionen sind ohne Lizenzdatei freigeschaltet; eine Lizenzprüfung ist nicht
-eingebaut.
+Die LZ Media Station ist proprietär (siehe [LICENSE](../LICENSE)). Seit 3.2
+prüft sie eine Lizenzdatei (Free/Pro nach lz-lizenz, offline). Die
+Lizenzpflicht ist bis zum Verkaufsstart aus: alle Funktionen sind frei
+nutzbar. Grenzen, Übergangsregel und Ablageort: [Lizenz: Free und Pro](lizenz.md).
 
 ## Drittlizenzen
 

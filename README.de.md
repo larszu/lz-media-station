@@ -181,6 +181,7 @@ Einzelheiten, Lizenz und Edition, Drittlizenzen ([`THIRD_PARTY_NOTICES.md`](THIR
   ihn), die Anzeige und der Kiosk selbst bleiben frei — siehe
   [`docs/zugang.md`](docs/zugang.md)
 - **Sicherung**: Konfiguration exportieren und wiederherstellen — um eine Station zu klonen oder nach einem Kartenausfall; Sicherungen aus 2.x lassen sich ebenfalls einspielen, siehe [`docs/betrieb.md`](docs/betrieb.md)
+- **Free und Pro**: Free ist ein Bildschirm mit Playlist, Vollbild und Vorschau; Pro bringt mehrere Bildschirme, Wochenprogramm und Zeitplan, den Station Manager, Layouts, Widgets, Auslöser, Proof-of-Play, Gruppen, IPTV und Chromecast. **Die Lizenzpflicht ist bis zum Verkaufsstart aus** — alle Funktionen sind frei nutzbar, die Verwaltung zeigt nur ein Etikett „Pro“. Laufende Installationen fallen auch später nie aus: Vorhandenes läuft weiter, gesperrt wird nur Neuanlegen. Lizenzdatei in **System → Lizenz**; siehe [`docs/lizenz.md`](docs/lizenz.md)
 
 ### Web-Admin (`/admin`)
 - **Deutsch und Englisch**: der Knopf DE/EN in der Kopfzeile schaltet um; ohne Wahl entscheidet die Browsersprache, `?lang=en` in der Adresse legt sie fest (auch für einen Kiosk). Der Station Manager hat denselben Schalter
@@ -560,6 +561,8 @@ keinen Player-Prozess.)
 | `benachrichtigung.py` | Melder: meldet **Übergänge** (Störung, Anzeige weg/zurück, Öffnungszeit) per ntfy oder Webhook; reine Entscheidung, Versand getrennt |
 | `zugang.py` | Zugangsschutz: PIN-Hash (PBKDF2), Fehlversuche, die reine Entscheidung `entscheide()` — die PIN liegt in `zugang.json`, nicht in der Konfiguration |
 | `api_zugang.py` | Anmeldeseite, `/api/zugang/*`, der Türsteher (`before_request`) |
+| `lizenz.py` | Free/Pro (lz-lizenz): Lizenzdatei außerhalb des Programmordners, Bestand (`pro-bestand.json`), `pruefe_wachstum()` vor jedem Speichern — gesperrt wird nur Neuanlegen/Erweitern von Pro |
+| `api_lizenz.py` | `/api/lizenz`, die 402-Antwort für gesperrte Pro-Funktionen, der Kopf `X-LZ-Manager` (Funktion `verwaltung`) |
 | `programm.py` | Wochenprogramm (welches Layout wann, Prioritäten, Ausnahmetage) und Sofortmeldung — rein, die Zeit wird hereingereicht |
 | `api_programm.py` | Blueprint: `/api/programm`, `/api/meldung`; hängt die Programm-Regel in den Controller |
 | `ausloeser.py` | Auslöser: Quellen (Webhook, Taster, Uhrzeit, Video zu Ende, Zone) und Aktionen; eigener Faden, GPIO-Taster, Protokoll |
@@ -749,6 +752,7 @@ Abruf, kommt der letzte Stand als `veraltet: true`, Fehler als `{fehler}` mit
 | POST | `/api/benachrichtigung/test` | Probenachricht mit dem übergebenen (oder gespeicherten) Ziel |
 | GET/POST/DELETE | `/api/zugang` | PIN gesetzt? / setzen oder ändern (`{pin, alt?, sitzungsdauer_h?}`) / aufheben |
 | POST | `/api/zugang/login` · `/api/zugang/logout` | Sitzung für `/admin` (die Seite ist `/login`) |
+| GET/POST/DELETE | `/api/lizenz` | Edition, Lizenzpflicht, gesperrte Funktionen, Bestand / `.lzlizenz`-Datei einspielen (Formularfeld `datei` oder `{text}`) / entfernen |
 
 ### Statistik
 
@@ -799,6 +803,7 @@ stehen in [`docs/`](docs/README.md) — dort steht das Wie und, wichtiger, das
 | [Wochenprogramm und Sofortmeldung](docs/programm.md) | Welches Layout eine Zone wann spielt: Kalender mit Prioritäten, Ausnahmetage; eine Meldung über allem |
 | [Auslöser](docs/ausloeser.md) | Wenn … dann …: Webhook, Taster, Uhrzeit, Video zu Ende, Zonenwechsel → Layout, Meldung, Schirm aus |
 | [Architektur 3.0](docs/architektur-v3.md) | Layouts und Regionen, Gültigkeit je Eintrag, SSE statt Polling, Befehle, Vorschau, Erweiterungspunkte |
+| [Lizenz: Free und Pro](docs/lizenz.md) | Free und Pro, Lizenzpflicht (heute aus), Übergangsregel für laufende Installationen, Lizenzdatei und Ablageort |
 | [Widgets](docs/widgets.md) | Uhr, Text-Folie, Laufschrift, Wetter, RSS, Kalender, QR, Webseite, Zähler, eigene HTML-Widgets; Proxys, Zwischenspeicher, Verhalten ohne Netz |
 
 **Zwei Regeln gelten überall:** Ohne Messung wird nichts erfunden — fehlt der
@@ -892,4 +897,4 @@ Die Desktop-Einträge des Pi (`install_pi.sh`, `LZ_Media_Station.desktop`) zeige
 
 ## Lizenz
 
-Proprietär — © 2026 Lars Zumpe, alle Rechte vorbehalten. Nutzung der veröffentlichten Builds ist kostenlos; Weiterverbreitung und abgeleitete Werke sind es nicht. Siehe [LICENSE](LICENSE).
+Proprietär — © 2026 Lars Zumpe, alle Rechte vorbehalten. Nutzung der veröffentlichten Builds ist kostenlos; Weiterverbreitung und abgeleitete Werke sind es nicht. Siehe [LICENSE](LICENSE). Free- und Pro-Edition und die Lizenzdatei: [`docs/lizenz.md`](docs/lizenz.md).

@@ -16,6 +16,7 @@ from datetime import datetime, timedelta
 
 from flask import Blueprint, jsonify, request
 
+import lizenz
 import programm as P
 from config_schema import aktive_zonen
 
@@ -42,7 +43,10 @@ def erzeuge_blueprint(controller):
 
     def schreibe(aenderung):
         with controller.lock:
+            vorher = lizenz.schnappschuss(controller)
             ergebnis = aenderung()
+            # Free/Pro: mehr Programmeintraege als im Bestand braucht Pro (lizenz.py).
+            lizenz.geschuetzt(controller, vorher)
             controller.save_config()
         if hasattr(controller, "melde_config"):
             controller.melde_config()

@@ -394,7 +394,21 @@ nicht geprüft. Einzelheiten: [Systemanforderungen](verkaufsreife.md).
 ## 15. Lizenz und Updates
 
 - Die LZ Media Station ist proprietäre Software von Lars Zumpe (Datei
-  `LICENSE`). Alle Funktionen sind ohne Lizenzdatei freigeschaltet.
+  `LICENSE`).
+- **Free und Pro:** Free ist ein Bildschirm mit Playlist, Vollbild und
+  Vorschau. Pro bringt mehrere Bildschirme, Wochenprogramm und Zeitplan, den
+  Station Manager für mehrere Stationen, eigene Layouts, Widgets, Auslöser,
+  Proof of Play, Gruppen, IPTV und Chromecast. In der Verwaltung tragen diese
+  Karten ein Etikett **Pro**.
+- **Bis zum Verkaufsstart sind alle Funktionen frei nutzbar.** Die Karte
+  **System → Lizenz** sagt das so.
+- **Lizenz einspielen:** **System → Lizenz → Lizenzdatei wählen → Lizenz
+  einspielen**. Die Karte zeigt danach „Pro ist aktiv“ und bis wann Updates
+  enthalten sind. Die Datei bleibt bei Updates erhalten.
+- **Was schon läuft, läuft weiter.** Nutzt eine Station Pro-Funktionen aus
+  der Zeit, in der sie frei waren, bleiben sie auch ohne Lizenz in Betrieb und
+  bearbeitbar; nur Neues anlegen braucht Pro. Die Karte **Lizenz** nennt diese
+  Funktionen. Einzelheiten: [Lizenz: Free und Pro](lizenz.md).
 - Die verwendeten Fremdkomponenten und ihre Lizenzen stehen in
   `THIRD_PARTY_NOTICES.md` im Programmordner der Station und im
   Ressourcen-Ordner des Station Managers.

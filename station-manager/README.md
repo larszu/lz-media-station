@@ -17,6 +17,7 @@ Verwaltet mehrere LZ Media Stations (Raspberry Pi) im LAN über eine Electron-Ob
 - **Alarme**: Abfrage alle 10 s; gemeldet wird nur ein Übergang (offline, Gesundheit *Fehler*, Anzeige weg) — als Systembenachrichtigung und in der Alarmliste, je Station stummschaltbar. Die Logik steht in `alarme.js` und wird mit `npm test` (`node --test`) geprüft.
 - **Verwaltung eingebettet** im `webview`; „Im Browser öffnen" bleibt
 - **PIN** je Station (`pins.json`, Datei 0600), gesendet als `X-LZ-Pin`
+- **Free/Pro je Station**: der Manager zeigt die Edition aus `/api/identity` und prüft selbst keine Lizenzdatei (`lizenz.js`). Er sendet `X-LZ-Manager`; die Lizenzpflicht ist bis zum Verkaufsstart aus. Gilt sie, ändert er nur Stationen mit Pro (oder solche, die er schon vorher verwaltet hat), und neue Gruppen/Tags vergibt er nur dort — vorhandene bleiben. Siehe [`docs/lizenz.md`](../docs/lizenz.md)
 
 ## Voraussetzung auf jedem Pi
 

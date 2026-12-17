@@ -109,3 +109,7 @@ werbung.json
 werbung.sqlite
 seiten.json
 dokumente/
+
+# Lizenz (liegt normal in ~/.config/lz-media-station, siehe lizenz.py)
+*.lzlizenz
+pro-bestand.json

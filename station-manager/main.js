@@ -8,6 +8,7 @@ const http = require('http');
 const { Bonjour } = require('bonjour-service');
 const alarme = require('./alarme');
 const absturz = require('./absturz');
+const lizenz = require('./lizenz');
 
 // Bis v2.0.4 hiess die App "LZ Station Manager"; Electron leitet userData
 // vom Produktnamen ab. Ohne den Pin faende eine installierte App ihre
@@ -97,7 +98,10 @@ function httpJson(url, opts = {}, body = null) {
         const req = http.request({
             hostname: u.hostname, port: u.port || 80, path: u.pathname + u.search,
             method: opts.method || 'GET',
-            headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+            // X-LZ-Manager: die Station zaehlt das als Funktion `verwaltung`
+            // (Free/Pro, lizenz.py der Station) und antwortet ohne Pro auf
+            // Schreibzugriffe mit 402. Lesen bleibt frei.
+            headers: { 'Content-Type': 'application/json', 'X-LZ-Manager': app.getVersion(), ...(opts.headers || {}) },
             timeout: opts.timeout || 4000,
         }, (res) => {
             let chunks = '';
@@ -145,6 +149,7 @@ async function probeHost(host, port = 5000) {
                 host, port,
                 version: r.body.version,
                 hostname: r.body.hostname,
+                lizenz: r.body.lizenz || null,
                 source: 'manual',
             });
             return true;
@@ -193,6 +198,7 @@ async function pollStation(s) {
             s.healthAnzahl = r.body.health_anzahl || 0;
             s.version = r.body.version || s.version;
             s.name = r.body.name || s.name;
+            s.lizenz = r.body.lizenz || null;
         }
     } catch { /* bleibt beim letzten Stand */ }
 }
@@ -309,9 +315,13 @@ ipcMain.handle('station:accessInfo', async (_e, id) => {
 });
 ipcMain.handle('ordnung:setzen', (_e, ids, aenderung) => {
     // {gruppe?: string, tagDazu?: string, tagWeg?: string}
+    // Gruppen sind Pro (je Station): vorhandene Ordnung bleibt und laesst sich
+    // aendern; NEU vergeben nur, wenn die Station es erlaubt (lizenz.js).
+    const gesperrt = [];
     for (const id of ids) {
         const s = stations.get(id);
         if (!s) continue;
+        if (!lizenz.gruppenErlaubt(s, ordnungFuer(s), aenderung)) { gesperrt.push(s.name || s.host); continue; }
         const k = schluessel(s);
         if (typeof aenderung.gruppe === 'string') {
             const g = aenderung.gruppe.trim().slice(0, 40);
@@ -325,7 +335,7 @@ ipcMain.handle('ordnung:setzen', (_e, ids, aenderung) => {
     }
     persistOrdnung();
     emitStations();
-    return true;
+    return { ok: true, gesperrt };
 });
 ipcMain.handle('station:setStumm', (_e, id, stumm) => {
     const s = stations.get(id);
@@ -408,7 +418,8 @@ ipcMain.handle('config:pushToStations', async (_e, ids, partialConfig) => {
         if (!s) { results.push({ id, ok: false, error: 'unknown' }); continue; }
         try {
             const r = await httpJson(`http://${s.host}:${s.port}/api/config`, { method: 'POST', headers: pinHeaders(s) }, partialConfig);
-            results.push({ id, ok: r.status === 200, status: r.status, needsPin: r.status === 401 });
+            results.push({ id, ok: r.status === 200, status: r.status, needsPin: r.status === 401,
+                           error: r.status === 200 ? undefined : (r.body && r.body.error) || `HTTP ${r.status}` });
         } catch (e) { results.push({ id, ok: false, error: e.message }); }
     }
     return results;
@@ -431,6 +442,7 @@ function uploadFile(host, port, type, filePath, extraHeaders = {}) {
             headers: {
                 'Content-Type': `multipart/form-data; boundary=${boundary}`,
                 'Content-Length': total,
+                'X-LZ-Manager': app.getVersion(),
                 ...extraHeaders,
             },
             timeout: 600000,

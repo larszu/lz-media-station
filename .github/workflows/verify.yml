@@ -42,6 +42,8 @@ jobs:
       # Warnung steht am Ende jedes Laufs, und genau deshalb liest sie keiner.
       - name: Actions laufen auf einer unterstuetzten Node-Version
         run: python scripts/actions_node_runtime.py
+      - name: Lizenzschluessel (kein Testschluessel im Stand)
+        run: python scripts/lizenz_schluessel.py
       - name: Tests (Config-Heilung, Sensor-Filter)
         run: python -m unittest discover -s tests -v
       # Die reine Logik des Station Managers (Alarm-Uebergaenge) — Node liegt

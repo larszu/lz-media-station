@@ -1,0 +1,25 @@
+<!-- Lizenz (Free/Pro, lz-lizenz). Skript: static/module/lizenz.js -->
+<section class="card" id="card-lizenz">
+    <h2>Lizenz</h2>
+    <div class="lizenz-kopf">
+        <span class="badge" id="lizenz-edition">Free</span>
+        <span id="lizenz-meldung" class="stat-name"></span>
+    </div>
+    <p class="karten-hinweis" id="lizenz-frei" hidden>Alle Funktionen sind bis zum Verkaufsstart frei nutzbar.</p>
+    <p class="karten-hinweis" data-i18n="lizenz-grenze">
+        <strong>Free</strong>: ein Bildschirm mit Playlist, Vollbild und Vorschau.
+        <strong>Pro</strong>: mehrere Bildschirme, Wochenprogramm und Zeitplan, Verwaltung mit dem
+        Station Manager, eigene Layouts, Widgets, Ausl&ouml;ser, Proof of Play, Gruppen, IPTV und Chromecast.
+    </p>
+    <p class="karten-hinweis lizenz-bestand" id="lizenz-bestand" hidden></p>
+    <div class="form-group">
+        <label for="lizenz-datei">Lizenzdatei (.lzlizenz)</label>
+        <input type="file" id="lizenz-datei" accept=".lzlizenz,application/json,text/plain">
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px">
+        <button class="btn btn-save" style="width:auto; margin-top:0" onclick="lizenzEinspielen()">Lizenz einspielen</button>
+        <button class="btn btn-stop" id="lizenz-entfernen" hidden onclick="lizenzEntfernen()">Lizenz entfernen</button>
+        <a class="btn" style="width:auto; margin-top:0" id="lizenz-kaufen" href="https://lizenz.zumpelars.de/kaufen/lz-media-station" target="_blank" rel="noopener">Pro kaufen</a>
+    </div>
+    <div id="lizenz-feedback" class="feedback"></div>
+</section>

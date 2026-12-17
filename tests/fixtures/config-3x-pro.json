@@ -1,0 +1,360 @@
+{
+  "system_name": "Foyer Museum (3.1.2)",
+  "threshold_m": 1.0,
+  "zonen_stufen": 2,
+  "threshold_mid_m": 2.5,
+  "delay_s": 1.5,
+  "sensor_type": "auto",
+  "gpio_trigger": 23,
+  "gpio_echo": 24,
+  "camera_index": 0,
+  "camera_focal_px": 700.0,
+  "button_pin": 17,
+  "button_haltezeit_s": 30.0,
+  "web_port": 5000,
+  "image_interval_s": 5,
+  "master_volume": 100,
+  "video_volume": 100,
+  "audio_volume": 80,
+  "video_resume": false,
+  "zeitplan": {
+    "aktiv": true,
+    "tage": {
+      "mo": {
+        "an": true,
+        "von": "00:00",
+        "bis": "24:00"
+      },
+      "di": {
+        "an": true,
+        "von": "00:00",
+        "bis": "24:00"
+      },
+      "mi": {
+        "an": true,
+        "von": "00:00",
+        "bis": "24:00"
+      },
+      "do": {
+        "an": true,
+        "von": "00:00",
+        "bis": "24:00"
+      },
+      "fr": {
+        "an": true,
+        "von": "00:00",
+        "bis": "24:00"
+      },
+      "sa": {
+        "an": true,
+        "von": "00:00",
+        "bis": "24:00"
+      },
+      "so": {
+        "an": false,
+        "von": "00:00",
+        "bis": "24:00"
+      }
+    }
+  },
+  "cec_aktiv": false,
+  "display_ip": "",
+  "cast": {
+    "aktiv": false,
+    "geraet_ip": "",
+    "modus": "medien",
+    "app_id": ""
+  },
+  "multicast": {
+    "aktiv": false,
+    "modus": "anzeige",
+    "gruppe": "239.10.10.211",
+    "port": 1000,
+    "name": "LZ Media Station",
+    "sap": true,
+    "ttl": 16,
+    "breite": 1920,
+    "hoehe": 1080,
+    "fps": 25,
+    "bitrate_k": 8000,
+    "sprache": "de",
+    "tsid": 1234,
+    "pid_video": 168,
+    "pid_audio": 170
+  },
+  "sprachen": [],
+  "untertitel": {},
+  "benachrichtigung": {
+    "aktiv": false,
+    "ziel_typ": "ntfy",
+    "url": "https://ntfy.sh",
+    "topic": "",
+    "ereignisse": [
+      "gesundheit_fehler",
+      "gesundheit_ok",
+      "anzeige_verloren",
+      "anzeige_zurueck",
+      "offline_ende"
+    ]
+  },
+  "wiedergabe_aufbewahrung_tage": 90,
+  "sync_rolle": "aus",
+  "sync_master": "",
+  "sync_port": 5000,
+  "near": {
+    "videos": [],
+    "images": [],
+    "audio": [],
+    "shuffle": false,
+    "einmal": false,
+    "bildzeiten": {},
+    "layout": "foyer"
+  },
+  "mid": {
+    "videos": [],
+    "images": [],
+    "audio": [],
+    "shuffle": false,
+    "einmal": false,
+    "bildzeiten": {},
+    "layout": ""
+  },
+  "far": {
+    "videos": [],
+    "images": [],
+    "audio": [],
+    "shuffle": false,
+    "einmal": false,
+    "bildzeiten": {},
+    "layout": ""
+  },
+  "layouts": {
+    "zone-near": {
+      "name": "Nah – Vollbild",
+      "vorlage": "vollbild",
+      "hintergrund": "#000000",
+      "regionen": [
+        {
+          "id": "haupt",
+          "name": "Hauptbild",
+          "x": 0.0,
+          "y": 0.0,
+          "w": 100.0,
+          "h": 100.0,
+          "z": 0,
+          "typ": "medien",
+          "ton": true,
+          "playlist": [],
+          "shuffle": false,
+          "einmal": false,
+          "uebergang": "blende",
+          "widget": {}
+        }
+      ]
+    },
+    "zone-mid": {
+      "name": "Mitte – Vollbild",
+      "vorlage": "vollbild",
+      "hintergrund": "#000000",
+      "regionen": [
+        {
+          "id": "haupt",
+          "name": "Hauptbild",
+          "x": 0.0,
+          "y": 0.0,
+          "w": 100.0,
+          "h": 100.0,
+          "z": 0,
+          "typ": "medien",
+          "ton": true,
+          "playlist": [],
+          "shuffle": false,
+          "einmal": false,
+          "uebergang": "blende",
+          "widget": {}
+        }
+      ]
+    },
+    "zone-far": {
+      "name": "Fern – Vollbild",
+      "vorlage": "vollbild",
+      "hintergrund": "#000000",
+      "regionen": [
+        {
+          "id": "haupt",
+          "name": "Hauptbild",
+          "x": 0.0,
+          "y": 0.0,
+          "w": 100.0,
+          "h": 100.0,
+          "z": 0,
+          "typ": "medien",
+          "ton": true,
+          "playlist": [],
+          "shuffle": false,
+          "einmal": false,
+          "uebergang": "blende",
+          "widget": {}
+        }
+      ]
+    },
+    "foyer": {
+      "name": "Foyer",
+      "vorlage": "l-form",
+      "hintergrund": "#000000",
+      "regionen": [
+        {
+          "id": "haupt",
+          "name": "Hauptbild",
+          "x": 0.0,
+          "y": 0.0,
+          "w": 70.0,
+          "h": 80.0,
+          "z": 0,
+          "typ": "medien",
+          "ton": true,
+          "playlist": [],
+          "shuffle": false,
+          "einmal": false,
+          "uebergang": "blende",
+          "widget": {}
+        },
+        {
+          "id": "seite",
+          "name": "Seitenleiste",
+          "x": 70.0,
+          "y": 0.0,
+          "w": 30.0,
+          "h": 80.0,
+          "z": 0,
+          "typ": "medien",
+          "ton": false,
+          "playlist": [],
+          "shuffle": false,
+          "einmal": false,
+          "uebergang": "blende",
+          "widget": {}
+        },
+        {
+          "id": "ticker",
+          "name": "Laufschrift",
+          "x": 0.0,
+          "y": 80.0,
+          "w": 100.0,
+          "h": 20.0,
+          "z": 1,
+          "typ": "widget",
+          "ton": false,
+          "playlist": [],
+          "shuffle": false,
+          "einmal": false,
+          "uebergang": "blende",
+          "widget": {
+            "typ": "ticker",
+            "text": ""
+          }
+        }
+      ]
+    },
+    "abend": {
+      "name": "Abend",
+      "vorlage": "ticker",
+      "hintergrund": "#000000",
+      "regionen": [
+        {
+          "id": "haupt",
+          "name": "Hauptbild",
+          "x": 0.0,
+          "y": 0.0,
+          "w": 100.0,
+          "h": 85.0,
+          "z": 0,
+          "typ": "medien",
+          "ton": true,
+          "playlist": [],
+          "shuffle": false,
+          "einmal": false,
+          "uebergang": "blende",
+          "widget": {}
+        },
+        {
+          "id": "ticker",
+          "name": "Laufschrift",
+          "x": 0.0,
+          "y": 85.0,
+          "w": 100.0,
+          "h": 15.0,
+          "z": 1,
+          "typ": "widget",
+          "ton": false,
+          "playlist": [],
+          "shuffle": false,
+          "einmal": false,
+          "uebergang": "blende",
+          "widget": {
+            "typ": "ticker",
+            "text": ""
+          }
+        }
+      ]
+    }
+  },
+  "programm": {
+    "eintraege": [
+      {
+        "id": "abend",
+        "name": "Abend",
+        "layout_id": "abend",
+        "zonen": [],
+        "tage": [
+          "mo",
+          "di",
+          "mi",
+          "do",
+          "fr",
+          "sa",
+          "so"
+        ],
+        "von": "18:00",
+        "bis": "24:00",
+        "prioritaet": 5,
+        "gueltig_von": null,
+        "gueltig_bis": null,
+        "aktiv": true
+      },
+      {
+        "id": "mittag",
+        "name": "Mittag",
+        "layout_id": "foyer",
+        "zonen": [],
+        "tage": [
+          "mo",
+          "di",
+          "mi",
+          "do",
+          "fr",
+          "sa",
+          "so"
+        ],
+        "von": "11:00",
+        "bis": "14:00",
+        "prioritaet": 5,
+        "gueltig_von": null,
+        "gueltig_bis": null,
+        "aktiv": true
+      }
+    ],
+    "ausnahmen": []
+  },
+  "meldung": {
+    "aktiv": false,
+    "text": "",
+    "untertext": "",
+    "farbe": "#B04A3F",
+    "textfarbe": "#FFFFFF",
+    "dauer_s": null,
+    "bis": null,
+    "ton": false
+  },
+  "ausloeser": []
+}
