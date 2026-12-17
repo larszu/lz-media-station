@@ -1,0 +1,4 @@
+# Erlaubte Signaturschluessel fuer Release-Tags (SSH, Format von git allowed_signers):
+#   lizenz@zumpelars.de ssh-ed25519 AAAA...
+# Solange hier keine Zeile steht, wird ohne Signaturpruefung aktualisiert (mit Warnung).
+# Tags signieren: git tag -s vX.Y.Z  (gpg.format=ssh, user.signingkey=<Schluessel>)

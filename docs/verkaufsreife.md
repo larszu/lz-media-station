@@ -85,13 +85,14 @@ der Datei fehlt oder die Datei nicht mehr im Installer steckt.
 bash ~/lz-media-station/install_pi.sh
 ```
 
-Das Skript holt den aktuellen Stand des Zweigs `main` von GitHub
-(`git fetch` und `git reset --hard origin/main`; ein anderer Zweig über die
-Umgebungsvariable `BRANCH`) und schreibt Autostart und Systemeinstellungen neu.
+Das Skript holt den neuesten Release (Tag `vX.Y.Z`, nicht `main`) von GitHub
+und prüft die Tag-Signatur gegen `update-signers` des installierten Standes;
+bei ungültiger Signatur bleibt der alte Stand. `LZ_VERSION=v3.1.1` wählt einen
+bestimmten Release, `BRANCH` holt ungeprüft einen Entwicklungszweig und schreibt Autostart und Systemeinstellungen neu.
 Konfiguration (`config.json`), Medien, Statistik und Proof-of-Play bleiben
 erhalten, weil sie nicht im Repo liegen. Danach die Station neu starten. Der
-Stand wird über HTTPS von GitHub geladen; eine eigene Signaturprüfung der
-Updates gibt es nicht. Von Hand geht es auch mit `git pull` im
+Stand wird über HTTPS von GitHub geladen; die Signaturprüfung wirkt, sobald in
+`update-signers` ein Schlüssel steht. Von Hand geht es auch mit `git pull` im
 Programmordner und einem Neustart.
 
 **Station Manager.** Kein automatischer Updater. Neue Fassungen gibt es auf der
