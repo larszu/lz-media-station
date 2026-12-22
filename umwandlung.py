@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Videos im Hintergrund in ein Format wandeln, das der Pi fluessig spielt (#32).
 
-Ziel: H.264 High, hoechstens 1920x1080, hoechstens 30 Bilder/s, AAC, MP4 mit
+Ziel: H.264 High, hoechstens 1920x1080 (hochkant 1080x1920), hoechstens 30 Bilder/s, AAC, MP4 mit
 `+faststart` — dieselben Grenzen, vor denen `medien_check.py` warnt.
 
 EINE ZUR ZEIT. Der Pi 5 hat keinen H.264-Encoder in Hardware; es rechnet die
@@ -48,7 +48,7 @@ def befehl(quelle, ziel, bildrate=None):
     zeile = ["ffmpeg", "-nostdin", "-hide_banner", "-v", "error", "-y",
              "-progress", "pipe:1", "-nostats", "-i", quelle,
              "-map", "0:v:0", "-map", "0:a?", "-sn", "-dn",
-             "-vf", f"scale=w='min({b},iw)':h='min({h},ih)':"
+             "-vf", f"scale=w='min(if(gt(ih,iw),{h},{b}),iw)':h='min(if(gt(ih,iw),{b},{h}),ih)':"
                     "force_original_aspect_ratio=decrease:force_divisible_by=2,format=yuv420p"]
     rate = zielrate(bildrate)
     if rate:
@@ -146,9 +146,12 @@ class Warteschlange:
     """Auftraege `{name, stand, prozent, neu, fehler}` mit
     `stand` = wartet | laeuft | fertig | fehler."""
 
-    def __init__(self, ordner, melde=lambda: None, offene=()):
+    def __init__(self, ordner, melde=lambda: None, offene=(), umbenannt=lambda alt, neu: None):
         self.ordner = ordner
         self.melde = melde
+        #: Ein fertiges Ergebnis steht wie jedes Video in der Bibliothek und kann
+        #: schon in einem Layout liegen. Verschwindet sein Name, erfaehrt es der Aufrufer.
+        self.umbenannt = umbenannt
         self._sperre = threading.RLock()
         self._prozess = None
         self._faden = None
@@ -209,6 +212,7 @@ class Warteschlange:
             if a["stand"] == "laeuft" and self._prozess:
                 self._prozess.kill()
             if a["stand"] == "fertig":
+                self.umbenannt(a["neu"], name)
                 self._loesche(self._pfad(a["neu"]))
         self.melde()
         return True
@@ -224,6 +228,7 @@ class Warteschlange:
                 raise ValueError("Die Datei wurde inzwischen geändert. Bitte neu umwandeln.")
             ziel = endname(name, set(os.listdir(self.ordner)))
             os.replace(neu, self._pfad(ziel))
+            self.umbenannt(a["neu"], ziel)
             self.auftraege.remove(a)
         self.melde()
         return ziel

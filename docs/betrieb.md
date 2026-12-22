@@ -13,7 +13,7 @@ Medienbibliothek:
 
 | Befund | Schwelle |
 |---|---|
-| Auflösung zu hoch | über 1920×1080 |
+| Auflösung zu hoch | über 1920×1080, hochkant über 1080×1920 |
 | Codec ohne Hardware-Dekodierung | alles außer H.264 |
 | Bildrate zu hoch | über 31 fps |
 | Bitrate sehr hoch | über 20 Mbit/s |
@@ -34,8 +34,8 @@ sudo apt install ffmpeg     # falls die Prüfung genutzt werden soll
 ## Videos für den Pi umwandeln
 
 Unter **Medienbibliothek → Videos → Für den Pi umwandeln** macht die Station
-aus einem Video H.264 (High) mit höchstens 1920×1080 und 30 Bildern/s, Ton als
-AAC, in einer MP4-Datei. Das Seitenverhältnis bleibt, kleinere Videos werden
+aus einem Video H.264 (High) mit höchstens 1920×1080 (hochkant 1080×1920) und
+30 Bildern/s, Ton als AAC, in einer MP4-Datei. Das Seitenverhältnis bleibt, kleinere Videos werden
 nicht vergrößert, aus 50 und 60 fps wird genau jedes zweite Bild.
 
 - **Von Hand**: Video wählen, „Umwandeln“.
@@ -49,7 +49,8 @@ Hardware, es rechnet die CPU: Ein langes Video wandelt ein Rechner schneller um.
 **Das Original bleibt**, bis du „Original ersetzen“ drückst. Dann tritt das
 neue Video in allen Layouts, Listen und Untertiteln an seine Stelle, und das
 Original wird gelöscht. `film.mp4` behält den Namen, aus `film.mov` wird
-`film.mp4`. „Verwerfen“ löscht nur das Ergebnis.
+`film.mp4`. „Verwerfen“ löscht nur das Ergebnis; ein Layout, das es schon zeigt,
+zeigt danach wieder das Original.
 
 Fertige Ergebnisse überstehen einen Neustart der Station, eine laufende
 Umwandlung nicht. Sie beginnt nur, wenn so viel Platz frei ist, wie das

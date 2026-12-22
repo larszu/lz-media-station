@@ -271,8 +271,9 @@ Neustart der Station. Steuern lässt sich nur, was in einem Layout steht.
   unbrauchbaren mit Grund.
 - Die Verwaltung zeigt die einfachen Felder (Text, Zahl, Ja/Nein). Listen und
   verschachtelte Daten gehen nur über HTTP.
-- Eine Grafik läuft in einem abgeschotteten Rahmen. `localStorage` und Anfragen
-  an die Station gehen darin nicht.
+- Eine Grafik läuft in einem abgeschotteten Rahmen ohne `localStorage`. Lesen
+  kann sie von der Station nur Dateien unter `/grafiken/`, und was sie an die
+  Station schickt, lehnt diese mit `403` ab, mit oder ohne PIN.
 - Nur Grafiken für Livebetrieb (`supportsRealTime`). `renderRequirements` wertet
   die Station nicht aus.
 

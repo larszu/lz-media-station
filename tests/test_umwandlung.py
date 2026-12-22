@@ -65,7 +65,11 @@ class Echt(unittest.TestCase):
         self.addCleanup(web_ui.MEDIA_DIRS.__setitem__, "videos", alt)
         self.c = main.Controller(json.loads(json.dumps(main.DEFAULT_CONFIG)))
         self.c.save_config = lambda: None
-        self.c.umwandlung_pfad = os.path.join(self.ordner, "umwandlung.json")
+        # Eigener Ordner wie im Betrieb: sonst zaehlt `dateien` die gerade
+        # geschriebene Zustandsdatei mit.
+        zustand = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, zustand, True)
+        self.c.umwandlung_pfad = os.path.join(zustand, "umwandlung.json")
         self.app = web_ui.create_app(self.c).test_client()
 
     def video(self, name="film.mov", dauer="1", groesse="2560x1440"):
@@ -84,7 +88,7 @@ class Echt(unittest.TestCase):
         self.fail(f"Frist abgelaufen: {d}")
 
     def dateien(self):
-        return sorted(f for f in os.listdir(self.ordner) if not f.endswith(".json"))
+        return sorted(os.listdir(self.ordner))
 
     def test_wandelt_und_ersetzt_ueberall(self):
         self.video()
@@ -98,6 +102,39 @@ class Echt(unittest.TestCase):
         self.assertEqual((d["name"], d["auftraege"]), ("film.mp4", []))
         self.assertEqual(self.dateien(), ["film.mp4"])
         self.assertEqual(list(self.c.config["untertitel"]), ["film.mp4"])
+
+    def fertig(self, name):
+        self.app.post(f"/api/umwandlung/{name}")
+        a = self.warte(lambda x: x and x[0]["stand"] in ("fertig", "fehler"))[0]
+        self.assertEqual(a["stand"], "fertig", a)
+        return a["neu"]
+
+    def test_hochkant_behaelt_seine_pixel(self):
+        for quelle, ziel in (("1080x1920", (1080, 1920)), ("2160x3840", (1080, 1920)), ("1440x1440", (1080, 1080))):
+            self.video("h.mp4", "0.2", quelle)
+            pfad = os.path.join(self.ordner, self.fertig("h.mp4"))
+            aus = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                  "stream=width,height", "-of", "json", pfad], stdout=subprocess.PIPE, check=True).stdout
+            s = json.loads(aus)["streams"][0]
+            self.assertEqual((s["width"], s["height"]), ziel, quelle)
+            self.app.delete("/api/umwandlung/h.mp4")
+
+    def test_ein_schon_benutztes_ergebnis_bleibt_beim_uebernehmen_sichtbar(self):
+        for name in ("film.mov", "a.mp4"):
+            self.video(name, "0.2")
+            self.assertEqual(self.app.post("/api/config", json={"near": {"videos": [self.fertig(name)]}}).status_code, 200)
+            neu = self.app.post(f"/api/umwandlung/{name}/uebernehmen").get_json()["name"]
+            self.assertEqual(self.c.config["near"]["videos"], [neu])
+            self.assertIn(neu, self.dateien())
+
+    def test_verwerfen_und_neu_hochladen_fuehren_zum_original_zurueck(self):
+        pfad = self.video("a.mp4", "0.2")
+        inhalt = Path(pfad).read_bytes()
+        for weg in (lambda: self.app.delete("/api/umwandlung/a.mp4"),
+                    lambda: self.app.post("/api/upload/videos", data={"file": (io.BytesIO(inhalt), "a.mp4")})):
+            self.app.post("/api/config", json={"near": {"videos": [self.fertig("a.mp4")]}})
+            self.assertEqual(weg().status_code, 200)
+            self.assertEqual((self.c.config["near"]["videos"], self.dateien()), (["a.mp4"], ["a.mp4"]))
 
     def test_mp4_behaelt_den_namen_und_verwerfen_laesst_das_original(self):
         pfad = self.video("a.mp4")

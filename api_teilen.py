@@ -18,6 +18,7 @@ import time
 
 from flask import Blueprint, jsonify, request
 
+import api_zugang
 import teilen as T
 
 
@@ -26,7 +27,7 @@ def erzeuge_blueprint(controller):
     t = T.Teilen()
 
     def lokal():
-        return (request.remote_addr or "") in ("127.0.0.1", "::1")
+        return api_zugang.vom_geraet()
 
     @bp.route("/api/teilen")
     def api_teilen():

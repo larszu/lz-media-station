@@ -38,7 +38,18 @@ def erzeuge_blueprint(controller):
             zustand.speichere(pfad, daten)
         controller.bus.senden("umwandlung", stand())
 
-    schlange = U.Warteschlange(MEDIA_DIRS["videos"], melde, daten["fertig"])
+    def umbenannt(alt, neu):
+        """Layouts, Listen und Untertitel von `alt` auf `neu` umstellen."""
+        with controller.lock:
+            getroffen = U.ersetze_name(controller.config, alt, neu)
+            if getroffen:
+                controller.save_config()
+        for fn in controller.medien_umbenannt:
+            fn(alt, neu)
+        if getroffen:
+            controller.melde_config()
+
+    schlange = U.Warteschlange(MEDIA_DIRS["videos"], melde, daten["fertig"], umbenannt)
     controller.umwandlung = schlange
 
     def nach_upload(media_type, name, hinweise):
@@ -86,11 +97,7 @@ def erzeuge_blueprint(controller):
         except ValueError as e:
             return jsonify({"error": str(e)}), 409
         if neu != alt:
-            with controller.lock:
-                if U.ersetze_name(controller.config, alt, neu):
-                    controller.save_config()
-            for fn in controller.medien_umbenannt:
-                fn(alt, neu)
+            umbenannt(alt, neu)
             schlange.loesche_original(alt)   # erst jetzt: vorher zeigt noch jemand darauf
         controller.melde_config()
         return jsonify({**stand(), "name": neu})

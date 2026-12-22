@@ -28,6 +28,11 @@ def _zugang(controller):
     return z
 
 
+def vom_geraet():
+    """Der laufende Aufruf kommt vom Geraet selbst, nicht von einer fremden Seite im Kiosk."""
+    return Z.vom_geraet(request.remote_addr or "", request.headers.get("Origin"), request.host)
+
+
 def _anmelden(z):
     session["zugang_bis"] = time.time() + z.sitzungsdauer_h * 3600
     session["zugang_gen"] = z.generation
@@ -66,7 +71,7 @@ def erzeuge_blueprint(controller):
         dass sie vergessen wurde: dann per SSH `curl` an localhost."""
         daten = request.get_json(silent=True) or {}
         adresse = request.remote_addr or ""
-        if z.gesetzt and not Z.ist_lokal(adresse) and not _angemeldet(z):
+        if z.gesetzt and not vom_geraet() and not _angemeldet(z):
             if z.gesperrt(adresse):
                 return jsonify({"error": "Zu viele Fehlversuche — eine Minute warten"}), 429
             if not z.stimmt(daten.get("alt")):
@@ -132,10 +137,13 @@ def init(app, controller):
 
     @app.before_request
     def tuersteher():
+        # Auch ohne PIN: eine Grafik zeigt etwas, sie bedient die Station nicht.
+        if Z.aus_rahmen(request.method, request.path, request.headers.get("Origin")):
+            return jsonify({"error": "Eine eingebettete Seite darf die Station nicht bedienen"}), 403
         grund = Z.entscheide(
             z, request.method, request.path, request.remote_addr or "",
             session.get("zugang_bis"), request.headers.get("X-LZ-Pin"), time.time(),
-            sitzung_gen=session.get("zugang_gen"))
+            sitzung_gen=session.get("zugang_gen"), lokal=vom_geraet())
         if grund is None:
             return None
         if grund == "anmelden":

@@ -16,7 +16,7 @@ falsch, sobald ein Tablet im Foyer die Anzeige über das WLAN des Hauses holt.
 |---|---|---|
 | `/admin` | offen | Anmeldung (`/login`), Cookie-Sitzung, Vorgabe 24 h |
 | Lesen (`GET /api/scene`, `/api/status`, `/api/identity`, `/display`, …) | offen | **offen** — die Anzeige und die Discovery des Managers brauchen es |
-| Schreiben (`POST`/`PUT`/`DELETE` unter `/api/…`) | offen | Sitzung, **oder** Kopf `X-LZ-Pin: <PIN>`, **oder** Aufruf von `127.0.0.1` (der Kiosk auf dem Pi selbst) — sonst `401 {"zugang": "pin"}` |
+| Schreiben (`POST`/`PUT`/`DELETE` unter `/api/…`) | offen | Sitzung, **oder** Kopf `X-LZ-Pin: <PIN>`, **oder** Aufruf von `127.0.0.1` (der Kiosk auf dem Pi selbst, nicht aber eine fremde Webseite, die er in einer Region zeigt) — sonst `401 {"zugang": "pin"}` |
 | Meldewege der Anzeige (`/api/anzeige/puls`, `/api/anzeige/screenshot`, `/api/wiedergabe`, `/api/start`) | offen | **offen** — ein Tablet im Foyer soll sich melden können, ohne die PIN zu kennen; ändern kann es damit nichts |
 | `/api/trigger/…` (Auslöser, Paket B) | — | eigenes Token, nicht die PIN |
 

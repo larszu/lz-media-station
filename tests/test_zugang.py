@@ -181,6 +181,27 @@ class UeberDieApi(unittest.TestCase):
         r = lokal.post("/api/config", json={"system_name": "Kiosk"}, environ_base={"REMOTE_ADDR": "127.0.0.1"})
         self.assertEqual(r.status_code, 200)
 
+    def test_eine_grafik_im_rahmen_bedient_die_station_nicht(self):
+        c = self.app.test_client()
+        for pin in (False, True):   # die Zusage gilt mit und ohne PIN
+            if pin:
+                self.controller.zugang.setzen("1234")
+            for pfad in ("/api/stop", "/api/start", "/api/upload/videos"):
+                self.assertEqual(c.post(pfad, headers={"Origin": "null"}).status_code, 403, pfad)
+        self.assertEqual(c.get("/api/scene", headers={"Origin": "null"}).status_code, 200)
+        self.assertNotEqual(c.post("/api/trigger/x", headers={"Origin": "null"}).status_code, 403)
+
+    def test_fremde_seite_im_kiosk_ist_nicht_der_kiosk(self):
+        c = self.app.test_client()
+        fremd, eigen = {"Origin": "https://fremd.example"}, {"Origin": "http://localhost"}
+        self.assertEqual(c.post("/api/stop", headers=fremd).status_code, 200, "ohne PIN offen wie bisher")
+        self.controller.zugang.setzen("1234")
+        self.assertEqual(c.post("/api/stop", headers=fremd).status_code, 401)
+        self.assertEqual(c.post("/api/zugang", json={"pin": "9999"}, headers=fremd).status_code, 401)
+        self.assertEqual(c.post("/api/teilen/ende", headers=fremd).status_code, 401)
+        self.assertEqual(c.post("/api/stop", headers=eigen).status_code, 200)
+        self.assertEqual(c.post("/api/stop").status_code, 200, "curl auf dem Pi")
+
     def test_login_logout_und_rate_limit(self):
         c, env = self.client()
         c.post("/api/zugang", json={"pin": "1234"}, environ_base=env)
