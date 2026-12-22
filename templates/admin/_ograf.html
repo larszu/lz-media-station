@@ -1,0 +1,13 @@
+<!-- OGraf-Grafiken bedienen (#54). Skript: static/module/ograf.js, englische
+     Texte: static/i18n/ograf.en.js. Erscheint, sobald ein Layout eine Grafik hat. -->
+<style>
+.ograf-grafik { padding: 12px 0; border-top: 1px solid var(--border); }
+.ograf-grafik h3 { margin: 0 0 8px; }
+.ograf-felder { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.ograf-knoepfe { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+</style>
+<section class="card" id="card-ograf" hidden>
+    <h2>Grafiken bedienen</h2>
+    <div id="ograf-liste"></div>
+    <div id="ograf-feedback" class="feedback" aria-live="polite"></div>
+</section>

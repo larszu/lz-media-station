@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- Der Rahmen, in dem eine OGraf-Grafik laeuft (#54). Das Widget `ograf`
+     (static/anzeige/widgets.js) legt ihn mit sandbox="allow-scripts" an: die
+     Grafik hat ihr eigenes Dokument und kommt nicht an die Anzeige heran.
+
+     Vom Widget: {typ:'laden', main, daten, spielen} und {typ:'aufrufe', aufrufe}.
+     Ans Widget: 'ograf-bereit' und {typ:'ograf-meldung', text} ('' = in Ordnung). -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>OGraf-Rahmen</title>
+<style>
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+ograf-grafik { position: absolute; inset: 0; display: block; }
+</style>
+</head>
+<body>
+<script type="module">
+let grafik = null, bereit = null;
+const melde = text => parent.postMessage({ typ: 'ograf-meldung', text: String(text).slice(0, 200) }, '*');
+
+function pruefe(antwort) {
+    if (antwort && antwort.statusCode >= 400) throw new Error(antwort.statusMessage || 'Status ' + antwort.statusCode);
+}
+
+async function lade(b) {
+    const modul = await import(b.main);
+    customElements.define('ograf-grafik', modul.default);
+    grafik = document.createElement('ograf-grafik');
+    document.body.appendChild(grafik);
+    pruefe(await grafik.load({
+        data: b.daten, renderType: 'realtime',
+        renderCharacteristics: { resolution: { width: innerWidth, height: innerHeight } }
+    }));
+    melde('');
+}
+
+// OGraf verlangt, dass eine Grafik Aufrufe jederzeit annimmt: gewartet wird nur
+// auf load(), nicht auf das Ende einer laufenden Animation.
+function rufe(aufrufe) {
+    bereit.then(() => aufrufe.forEach(async a => {
+        try { pruefe(await grafik[a.methode](a.params)); } catch (e) { melde(a.methode + ': ' + (e && e.message || e)); }
+    })).catch(() => {});
+}
+
+addEventListener('message', e => {
+    if (e.source !== parent || !e.data) return;
+    if (e.data.typ === 'laden' && !bereit) {
+        bereit = lade(e.data);
+        bereit.catch(f => melde(f && f.message || f));
+        if (e.data.spielen !== null) rufe([{ methode: 'playAction', params: { goto: e.data.spielen } }]);
+    } else if (e.data.typ === 'aufrufe' && bereit) {
+        rufe(e.data.aufrufe);
+    }
+});
+// Die Region wird abgebaut: der Rahmen verschwindet sofort, warten geht nicht.
+addEventListener('pagehide', () => { if (grafik) grafik.dispose({}); });
+parent.postMessage('ograf-bereit', '*');
+</script>
+</body>
+</html>

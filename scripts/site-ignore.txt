@@ -11,3 +11,4 @@ templates/launch.html   # Jinja-Vorlage der Startseite, siehe admin.html.
 templates/login.html    # Jinja-Vorlage der Anmeldung, siehe admin.html.
 templates/fehler.html   # Jinja-Vorlage der Fehlerseite, siehe admin.html.
 station-manager/renderer/index.html  # Die Electron-Oberflaeche des Station-Managers. Sie erwartet ihren eigenen Hauptprozess; im Browser ohne ihn ist sie ein leeres Fenster, das aussieht wie das Werkzeug.
+static/ograf.html       # Der leere Rahmen, in dem eine OGraf-Grafik laeuft. Ohne das Widget, das ihm die Grafik nennt, bleibt er schwarz.

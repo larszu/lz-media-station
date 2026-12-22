@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+  "id": "bauchbinde",
+  "version": "1.0.0",
+  "name": "Bauchbinde",
+  "description": "Name und Funktion unten links. Vorlage für eigene Grafiken.",
+  "main": "bauchbinde.mjs",
+  "stepCount": 1,
+  "supportsRealTime": true,
+  "supportsNonRealTime": false,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": { "type": "string", "title": "Name", "default": "Vorname Nachname" },
+      "funktion": { "type": "string", "title": "Funktion", "default": "Funktion, Organisation" }
+    }
+  }
+}

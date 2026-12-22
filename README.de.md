@@ -116,7 +116,8 @@ Einzelheiten, Lizenz und Edition, Drittlizenzen ([`THIRD_PARTY_NOTICES.md`](THIR
   18 Uhr"), und **„Was läuft gerade?"** zeigt die echte Szene stumm
 - **Widgets** in jeder Region: Uhr (digital/analog), Text-Folie mit Vorlagen
   (Willkommen, Wegweiser, Speisekarte, Hinweis, Öffnungszeiten aus der
-  Zeitsteuerung), Laufschrift, Wetter (Open-Meteo, ohne Schlüssel),
+  Zeitsteuerung), Laufschrift, **OGraf-Grafiken** (EBU-Format: Bauchbinden,
+  Spielstände, Tafeln) aus `grafiken/`, Wetter (Open-Meteo, ohne Schlüssel),
   Nachrichten (RSS/Atom), Kalender (ICS, auch als Raumbelegung),
   **Speiseplan aus Excel, CSV oder Text** (heute oder die Woche), QR-Code
   (eingebaut, offline), Webseite mit Einbettungsprüfung, Zähler, **Timer** zum Starten, Anhalten und Verlängern aus Verwaltung oder Companion, Live-Bild eines USB-Capture-Sticks, **Videowand** (ein Video über mehrere Schirme im selben Takt) und **eigene
@@ -556,6 +557,8 @@ keinen Player-Prozess.)
 | `api_layouts.py` | Blueprint für die Layout-Routen (`/api/layouts`) — das Muster für jede `api_*.py`-Erweiterung |
 | `widgets.py` | Widget-Kern (3.0): Abruf mit Zwischenspeicher, RSS/Atom- und ICS-Parser (nur Standardbibliothek), Open-Meteo, Einbettungs-Prüfung, eigene Widget-Ordner |
 | `api_widgets.py` | Blueprint für die Widget-Proxys (`/api/widgets/*`) und die Dateien eigener Widgets (`/widgets/<name>/<path>`) |
+| `ograf.py` | OGraf-Grafiken: Manifeste lesen, Vorgaben, was gerade zu sehen ist, welche Aufrufe eine Aktion bedeutet — rein |
+| `api_ograf.py` | Blueprint: `/api/ograf/*`, liefert die Dateien einer Grafik aus |
 | `ereignisse.py` | Ereignisbus für Server-Sent Events (rein, ohne Flask) |
 | `api_anzeige.py` | Puls der Anzeigeseiten, Screenshot auf Abruf, Einstellungen der Benachrichtigung (`/api/anzeige/*`, `/api/benachrichtigung/*`) |
 | `wiedergabe_log.py` | Proof-of-Play: SQLite-Protokoll jedes gestarteten Eintrags, Deduplizierung, Aufbewahrung, CSV |
@@ -739,6 +742,9 @@ Alle Endpoints unter `http://<pi-ip>:5000`.
 | GET | `/api/widgets/einbettbar` | `?url=` — darf die Seite in einen Rahmen? (`X-Frame-Options`, `frame-ancestors`) |
 | GET | `/api/widgets/eigene` | Eigene HTML-Widgets unter `widgets/` |
 | GET | `/widgets/<name>/` · `/widgets/<name>/<path>` | Dateien eines eigenen Widgets — nur aus seinem Ordner |
+| GET | `/api/ograf` · `/api/ograf/<id>` | OGraf-Grafiken unter `grafiken/` mit Feldern, Aktionen und Stand; unbrauchbare mit Grund |
+| POST | `/api/ograf/<id>/<aktion>` | `play` `stop` `update` `aktion` — [`docs/widgets.md`](docs/widgets.md) |
+| GET | `/grafiken/<ordner>/<pfad>` | Dateien einer Grafik — nur aus ihrem Ordner |
 
 Alle Proxys: nur GET, nur `http(s)`, höchstens 1 MB und 5 s, keine Cookies,
 Zwischenspeicher je Adresse (Vorgabe 300 s, `LZ_WIDGET_CACHE_S`); scheitert der

@@ -1000,6 +1000,75 @@
         }
     };
 
+    /* ---- OGraf-Grafik (#54) ----
+       Die Grafik laeuft in static/ograf.html, einem Rahmen ohne eigene
+       Herkunft. Was gezeigt wird, entscheidet die Station (ograf.py); das
+       Widget reicht ihre Aufrufe nur weiter. */
+    WIDGETS.ograf = {
+        name: 'Grafik (OGraf)',
+        beschreibung: 'Eine OGraf-Grafik aus grafiken/, etwa eine Bauchbinde. Zeigen, ausblenden und ändern in der Verwaltung oder per Companion.',
+        felder: [
+            { key: 'grafik', label: 'Grafik', typ: 'grafik', default: '' },
+            { key: 'sofort', label: 'Gleich zeigen (sonst erst auf Befehl)', typ: 'bool', default: true },
+        ],
+        render: function (el, w) {
+            var box = huelle(el, w, 'wg-html');
+            if (!w.grafik) { dezent(box, 'Keine Grafik gewählt'); return { stop: function () {} }; }
+            var rahmen = null, nr = null, befehle = 0, zu = false;
+
+            function sende(n) { rahmen.contentWindow.postMessage(n, '*'); }
+            function starte(g) {
+                nr = g.nr;
+                rahmen = document.createElement('iframe');
+                rahmen.className = 'wg-web-rahmen';
+                rahmen.setAttribute('sandbox', 'allow-scripts');
+                rahmen.style.pointerEvents = 'none';
+                rahmen.laden = { typ: 'laden', main: new URL(g.main, location.href).href, daten: g.daten, spielen: g.an ? g.schritt : null };
+                rahmen.src = '/static/ograf.html';
+                box.appendChild(rahmen);
+            }
+            function nachricht(e) {
+                if (!rahmen || e.source !== rahmen.contentWindow) return;
+                if (e.data === 'ograf-bereit') {
+                    sende(rahmen.laden);
+                    // Befehle, die vor dem Rahmen da waren, holt der Abgleich nach.
+                    rahmen.bereit = true;
+                } else if (e.data && e.data.typ === 'ograf-meldung') {
+                    dezent(box, e.data.text ? 'Grafik: ' + e.data.text : '');
+                }
+            }
+            function befehl(e) {
+                var b = e.detail;
+                if (!b || b.typ !== 'ograf' || b.id !== w.grafik || !rahmen || !rahmen.bereit) return;
+                befehle++;
+                nr = b.nr;
+                sende({ typ: 'aufrufe', aufrufe: b.aufrufe });
+            }
+            function hole() {
+                var vorher = befehle;
+                fetch('/api/ograf/' + encodeURIComponent(w.grafik)).then(function (r) {
+                    return r.json().then(function (g) {
+                        if (zu || vorher !== befehle) return;
+                        if (!r.ok) { dezent(box, g.error); return; }
+                        if (!rahmen) { dezent(box, ''); starte(g); return; }
+                        if (g.nr !== nr && rahmen.bereit) { nr = g.nr; sende({ typ: 'aufrufe', aufrufe: g.abgleich }); }
+                    });
+                }).catch(function () { if (!zu && !rahmen) dezent(box, 'Station nicht erreichbar'); });
+            }
+            window.addEventListener('message', nachricht);
+            document.addEventListener('lz-befehl', befehl);
+            hole();
+            var abgleich = setInterval(hole, 5000);
+            return { stop: function () {
+                zu = true;
+                clearInterval(abgleich);
+                window.removeEventListener('message', nachricht);
+                document.removeEventListener('lz-befehl', befehl);
+                if (rahmen) rahmen.remove();
+            } };
+        }
+    };
+
     /* ---- Zaehler ---- */
     WIDGETS.zaehler = {
         name: 'Zähler',

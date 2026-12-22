@@ -53,7 +53,7 @@ def pfade_aus_readme(text=None):
     Mal angepasst statt gelesen.
     """
     # `/widgets/…` (3.0): die Dateien eigener Widgets sind ebenfalls Routen.
-    treffer = re.findall(r"`(/(?:api|media|widgets)[^`]*)`", README if text is None else text)
+    treffer = re.findall(r"`(/(?:api|media|widgets|grafiken)[^`]*)`", README if text is None else text)
     return {platzhalter_vereinheitlichen(p.strip())
             for p in treffer if "*" not in p}
 

@@ -68,7 +68,11 @@ class DerEditorSchreibtNurGanz(unittest.TestCase):
         # Zonen-Uebersicht, der Editor kuemmert sich nur um das Layout.
         # Einzige Ausnahme: eine Datei fuer ein Widget-Feld hochladen.
         self.assertNotIn("/api/config", MODUL)
-        for pfad in re.findall(r"fetch\('(/api/[^']+)", MODUL):
+        # Die Liste der OGraf-Grafiken wird nur gelesen: genau dieser Aufruf,
+        # ohne Methode und Inhalt.
+        self.assertEqual(MODUL.count("/api/ograf"), 1)
+        self.assertIn("fetch('/api/ograf'))", MODUL)
+        for pfad in re.findall(r"fetch\('(/api/[^']+)", MODUL.replace("fetch('/api/ograf')", "")):
             self.assertTrue(pfad.startswith(("/api/layouts", "/api/upload/")), pfad)
 
     def test_dialoge_werden_uebersetzt_und_es_gibt_keine_prompts(self):

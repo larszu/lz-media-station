@@ -47,6 +47,7 @@ config.json
 
 # Erfasste Besuchszahlen (Betriebsdaten der einzelnen Station)
 statistik.json
+ograf.json
 
 # Temporary files
 *.tmp
