@@ -833,7 +833,7 @@ async function saveConfig() {
 /* ---- Upload ---- */
 
 function setupUploads() {
-    document.querySelectorAll('.upload-area').forEach(function (area) {
+    document.querySelectorAll('.upload-area[data-type]').forEach(function (area) {
         var type = area.dataset.type;
         var input = area.querySelector('input[type="file"]');
         area.addEventListener('click', function (e) { if (e.target !== input) input.click(); });

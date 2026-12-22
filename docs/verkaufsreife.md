@@ -26,6 +26,7 @@ Optionale Hardware und Programme:
 | Taster am GPIO | Auslöser statt Messung |
 | USB-Webcam (UVC) oder Pi-Kamera als V4L2-Gerät, dazu `requirements-camera.txt` | Kamera-Abstandsquelle |
 | `ffmpeg` / `ffprobe` | Medien-Check beim Upload, Umwandeln für den Pi, Multicast-Kanal |
+| `pdftoppm` (poppler), LibreOffice | PDF und Präsentationen als Bilder; beide freiwillig |
 | `cec-client` (libCEC) | Fernseher per HDMI-CEC ein- und ausschalten |
 | `avahi-daemon` | Station Manager findet die Station von selbst |
 
