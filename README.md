@@ -121,7 +121,7 @@ Details, licence and edition, third-party licences ([`THIRD_PARTY_NOTICES.md`](T
   boards) from `grafiken/`, weather (Open-Meteo, no key), news (RSS/Atom), calendar
   (ICS, also as room occupancy), **menu from Excel, CSV or text** (today or
   the week), QR code (built in, offline), web page with
-  embed check, countdown, live picture of a USB capture stick, **video wall** (one video across several screens in step), and **your own HTML widgets** from `widgets/<name>/`.
+  embed check, countdown, **timer** you start, pause and extend from the admin or Companion, live picture of a USB capture stick, **video wall** (one video across several screens in step), and **your own HTML widgets** from `widgets/<name>/`.
   Feeds and weather go through the core (`/api/widgets/*`, cached); without
   network the last state stays on screen — see [`docs/widgets.md`](docs/widgets.md)
 - **IPTV channel**: the whole display including the weekly schedule as a TV
@@ -596,12 +596,15 @@ player process.)
 | `zeitplan.py` | Opening hours (pure, no clock — hence testable) |
 | `statistik.py` | Count visits, evaluate, save atomically |
 | `gesundheit.py` | Health check (pure, the situation is passed in) |
+| `timer.py` | Remote-controlled timers (speaking time, break, stopwatch), survive a restart — pure, the clock is passed in |
+| `api_timer.py` | Blueprint: `/api/timer/*`, sends every action to the displays |
 | `medien_check.py` | Assesses uploaded videos (ffprobe optional) |
 | `umwandlung.py` | Convert videos for the Pi: ffmpeg command, progress, queue with one job at a time |
 | `api_umwandlung.py` | Blueprint: `/api/umwandlung/*`, hook after the upload |
 | `tv_cec.py` | Switch the TV via HDMI-CEC (never throws) |
 | `displays.py` | Find and drive this computer's screens |
 | `chromecast.py` | Drive a Google Chromecast as an output target — CASTV2 over TLS, stdlib only (never throws) |
+| `cast_diagnose.py` | Chromecast diagnostics: connection, state, station address, whether the file was fetched, codecs |
 | `api_cast.py` | Blueprint for the Chromecast routes (`/api/cast/*`) |
 | `multicast.py` | IPTV channel: the full display (Xvfb + Chromium + ffmpeg, H.264/AAC) or a looped file as RTP/MPEG-TS over multicast, with SAP announcement |
 | `speiseplan.py` | Read a menu from `.xlsx`, `.csv` or `.txt` (stdlib only) |
@@ -721,6 +724,8 @@ All endpoints under `http://<pi-ip>:5000`.
 | Method | Path | Description |
 |---|---|---|
 | GET | `/api/widgets/zeit` | Clock of the station in milliseconds (beat of the video wall) |
+| GET | `/api/timer` · `/api/timer/<id>` | Timers that are part of a layout: `{text, laeuft, abgelaufen, vergangen_s, dauer_s, richtung}` |
+| POST | `/api/timer/<id>/<action>` | `start` `pause` `umschalten` `reset` `stellen` `plus` — [`docs/widgets.md`](docs/widgets.md) |
 | GET | `/api/widgets/rss` | `?url=&anzahl=` — RSS 2.0/Atom parsed: `{titel, eintraege[], veraltet}` |
 | GET | `/api/widgets/ics` | `?url=&tage=` — iCalendar events, recurrences (DAILY/WEEKLY) expanded |
 | GET | `/api/widgets/wetter` | `?lat=&lon=&einheit=c\|f` — current weather and 4 days (Open-Meteo) |
@@ -783,6 +788,7 @@ returned as `veraltet: true`, errors come as `{fehler}` with 400/502.
 | POST | `/api/displays/play` · `/api/displays/stop` | Open / close display windows |
 | GET | `/api/cast/geraete` | Chromecasts found on the network |
 | POST | `/api/cast/play` · `/api/cast/stop` | Cast current/chosen media (or the `/display` page) to a Chromecast, or stop it |
+| POST | `/api/cast/diagnose` | Why does the TV stay black? `ip`, optional `datei`, `media_type`, `modell`; starts and stops nothing |
 | POST | `/api/multicast/start` · `/api/multicast/stop` | Send the full display (`modus: anzeige`, default, Linux) or a video (`modus: datei`) as a multicast channel (default `rtp://239.10.10.211:1000`, SAP on) or stop it |
 | GET | `/api/widgets/speiseplan` | Menu from `daten/<file>` or `?text=` as days with dishes |
 | GET | `/api/multicast/status` | Multicast channel state |

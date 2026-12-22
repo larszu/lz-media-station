@@ -217,7 +217,12 @@
   "Schirme nebeneinander": "Screens side by side",
   "Schirme übereinander": "Screens on top of each other",
   "Kachel, wenn die Adresse keine nennt (1 = oben links)": "Tile if the address names none (1 = top left)",
-  "Kein Video gewählt": "No video chosen"
+  "Kein Video gewählt": "No video chosen",
+  "Timer (fernsteuerbar)": "Timer (remote-controlled)",
+  "Redezeit, Pause, Stoppuhr: starten, anhalten und zurücksetzen in der Verwaltung oder per Companion.": "Speaking time, break, stopwatch: start, pause and reset in the admin or from Companion.",
+  "Kennung (a-z, 0-9, -); gleiche Kennung = gleicher Timer": "Identifier (a-z, 0-9, -); same identifier = same timer",
+  "Gelb ab … Sekunden Rest (0 = nie)": "Yellow from … seconds left (0 = never)",
+  "Nach Ablauf weiterzählen (-0:12)": "Keep counting after zero (-0:12)"
  },
  "muster": [
   ["^Feed nicht erreichbar: (.+)$", "Feed unreachable: {1}"],
@@ -225,6 +230,7 @@
   ["^Kalender nicht erreichbar: (.+)$", "Calendar unreachable: {1}"],
   ["^Video nicht abspielbar: (.+)$", "Video cannot be played: {1}"],
   ["^Gerät nicht gefunden: (.+)$", "Device not found: {1}"],
+  ["^Timer '(.*)' steht in keinem Layout$", "Timer '{1}' is not in any layout"],
   ["^Unbekanntes Widget: (.+)$", "Unknown widget: {1}"],
   ["^Widget „(.+)\" konnte nicht dargestellt werden$", "Widget \"{1}\" could not be rendered"],
   ["^Seite lässt sich nicht einbetten \\((.+)\\)$", "Page cannot be embedded ({1})"],

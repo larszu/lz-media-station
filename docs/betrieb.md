@@ -55,6 +55,25 @@ Fertige Ergebnisse überstehen einen Neustart der Station, eine laufende
 Umwandlung nicht. Sie beginnt nur, wenn so viel Platz frei ist, wie das
 Original belegt, und 500 MB dazu. Ohne `ffmpeg` fehlt der Abschnitt.
 
+## Chromecast bleibt schwarz
+
+Unter **Medien abfeuern → Chromecast** die Datei und das Gerät wählen, dann
+**Diagnose**. Die Station prüft und schaltet dabei nichts:
+
+- ob unter der Adresse ein Chromecast antwortet,
+- was er meldet: laufende App, Ton stumm, Fernseher im Standby oder auf einem
+  anderen Eingang, letzte Datei mit Fehler abgebrochen,
+- ob die Station unter der Adresse erreichbar ist, die sie ihm nennt,
+- ob er die zuletzt geschickte Datei abgeholt hat. Nein heißt Netz oder
+  Firewall, Ja heißt: es liegt an der Datei,
+- ob er Dateityp, Codec, Bildgröße und Ton abspielen kann, nach
+  [Googles Liste](https://developers.google.com/cast/docs/media).
+
+„Chromecast“ heißen drei Generationen gleich. Für sie gilt, was jede kann:
+H.264 bis 1080p mit 30 oder 720p mit 60 Bildern/s. Die höheren Grenzen des
+Chromecast Ultra gelten nur, wenn ihn die Suche gefunden hat. Was nicht passt,
+bringt [Für den Pi umwandeln](#videos-für-den-pi-umwandeln) auf dieses Maß.
+
 ## PDF und Präsentationen
 
 Unter **Medienbibliothek → Dokumente** eine PDF-, PPTX-, ODP- oder DOCX-Datei

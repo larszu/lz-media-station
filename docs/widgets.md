@@ -203,6 +203,28 @@ Einrichten, siehe auch [Gleichtakt](gleichtakt.md#videowand):
 | `beschriftung`, `danach` | Zeile darüber; Text, wenn der Zeitpunkt erreicht ist |
 | `sekunden` | Sekunden zeigen |
 
+### `timer` — fernsteuerbarer Timer
+| Feld | Bedeutung |
+|---|---|
+| `timer` | Kennung (`a-z`, `0-9`, `-`); Widgets mit gleicher Kennung zeigen denselben Timer |
+| `beschriftung` | Zeile darüber |
+| `warnung_s` | Gelb, sobald nur noch so viele Sekunden übrig sind (0 = nie); nach Ablauf rot |
+| `ueberziehen` | Nach 0:00 weiterzählen (`-0:12`) oder bei 0:00 stehen bleiben |
+
+Für Redezeit, Pause und Stoppuhr. Bedient wird er in der Verwaltung unter
+**Abspielen → Timer bedienen** (die Karte erscheint, sobald ein Layout einen Timer hat;
+0 Minuten stellt eine Stoppuhr) oder über HTTP, etwa aus
+[Companion](ausloeser.md#knöpfe-in-bitfocus-companion). Ein neuer Timer steht
+auf 5:00. Ein laufender Timer läuft nach einem Neustart der Station weiter.
+
+| Aktion (`POST /api/timer/<kennung>/…`) | Inhalt | Wirkung |
+|---|---|---|
+| `start` | – oder `{"dauer_s": 600}` oder `{"richtung": "hoch"}` | Weiterlaufen; mit Inhalt neu von vorn |
+| `pause`, `umschalten` | – | Anhalten; Anhalten und Weiterlaufen im Wechsel |
+| `reset` | – | Zurück auf die eingestellte Dauer, angehalten |
+| `stellen` | wie `start` | Dauer setzen, ohne zu starten |
+| `plus` | `{"sekunden": 60}` | Zeit dazugeben, negativ: abziehen |
+
 ## Eigene Widgets bauen
 
 Ein Ordner `widgets/<name>/` mit `index.html` — fertig. Die Anzeige bettet

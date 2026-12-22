@@ -254,6 +254,7 @@ main { max-width: 900px; margin: 0 auto; padding: clamp(14px, 3vw, 22px) clamp(1
     background: var(--surface-2); border: 1px solid var(--border);
     border-left: 3px solid var(--text-dim); border-radius: var(--radius-m);
 }
+.health-befund.ok { border-left-color: var(--success); }
 .health-befund.hinweis { border-left-color: var(--text-dim); }
 .health-befund.warnung { border-left-color: var(--warning); }
 .health-befund.fehler { border-left-color: var(--danger); }
