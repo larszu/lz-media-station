@@ -9,10 +9,9 @@ passende Lesedauer. REIN, nur Standardbibliothek:
   Verbindung (`verbindung`: Kennung einer vom Betreiber freigegebenen
   Verbindung; das Zugangs-Token bleibt serverseitig, siehe `datenquellen.py`).
 - **Dokumente** (PDF, Word, Praesentation): `seitenzahl` liest die Seitenzahl
-  ohne Zusatzprogramm (PDF: Seitenobjekte, DOCX: `docProps/app.xml`, PPTX:
+  ohne Zusatzprogramm (PDF: Seitenobjekte, DOCX: `docProps/app.xml`, PPTX/ODP:
   Folien); `plan` macht daraus eine Abfolge mit eigener Dauer je Seite. Die
-  Vorschaubilder erzeugt `vorschau_befehl` mit `pdftoppm`/`soffice`, falls auf
-  dem Geraet vorhanden.
+  Bilder je Seite erzeugt `dokumente.py`.
 - **Bilder**: `bildgroesse` liest Breite/Hoehe aus PNG/JPEG/GIF, `pruefe_anzeige`
   sagt vor der Veroeffentlichung, ob das (zugeschnittene) Bild die Zielaufloesung
   traegt oder hochgerechnet werden muesste.
@@ -24,7 +23,7 @@ import zipfile
 ZOOM = (25, 300)
 AKTUALISIEREN = (5, 86400)
 DAUER = (1, 3600)
-DOK_ENDUNGEN = (".pdf", ".docx", ".pptx")
+DOK_ENDUNGEN = (".pdf", ".docx", ".pptx", ".odp")
 
 
 def pruefe_seite(roh):
@@ -79,6 +78,12 @@ def seitenzahl(pfad):
                 n = len([x for x in z.namelist() if re.match(r"^ppt/slides/slide\d+\.xml$", x)])
             if n == 0:
                 raise ValueError("PPTX: keine Folien gefunden")
+            return n
+        if kleinschrift.endswith(".odp"):
+            with zipfile.ZipFile(pfad) as z:
+                n = len(re.findall(rb"<draw:page[ >]", z.read("content.xml")))
+            if n == 0:
+                raise ValueError("ODP: keine Folien gefunden")
             return n
         if kleinschrift.endswith(".docx"):
             with zipfile.ZipFile(pfad) as z:

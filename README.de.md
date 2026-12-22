@@ -188,6 +188,7 @@ Einzelheiten, Lizenz und Edition, Drittlizenzen ([`THIRD_PARTY_NOTICES.md`](THIR
 - **In 3 Schritten zum ersten Inhalt**: eine leere Station zeigt oben eine kurze Anleitung (hochladen → Layout → Zone), die mit dem ersten Inhalt verschwindet
 - Zonen-Übersicht mit einem Layout je Zone
 - Medienbibliothek mit Reitern (Videos / Bilder / Ton), **Hochladen per Drag-and-drop** mit Fortschritt und **Medien-Check** (warnt vor 4K/60 fps/fremden Codecs, die am Pi ruckeln)
+- **PDF und Präsentationen** (PDF, PPTX, ODP, DOCX): jede Seite wird ein Bild und kommt mit Standzeit in eine Region; ein neuer Import ersetzt die Seiten in allen Layouts. Braucht `poppler-utils`, für alles außer PDF LibreOffice — [`docs/betrieb.md`](docs/betrieb.md)
 - **Nicht zerstörendes** Löschen: nimmt eine Datei nur aus den Zonen, die Datei bleibt auf der Station
 - Live-Status: Abstand, aktive Zone, Zustand der Abstandsquelle in Klartext
 - Funktioniert am Handy (einspaltig unter 640 px)
@@ -584,6 +585,7 @@ keinen Player-Prozess.)
 | `api_werbung.py` | Blueprint: `/api/werbung/*` |
 | `seiten.py` | Webseiten (Zoom, Aktualisierung, Vorladen, geschützte Verbindung), Seitenzahl und Dauer je Seite bei Dokumenten, Bildprüfung gegen die Zielauflösung — nur Standardbibliothek |
 | `api_seiten.py` | Blueprint: `/api/seiten/*` |
+| `dokumente.py` | PDF und Präsentationen in Bilder je Seite umsetzen (`pdftoppm`, LibreOffice; beide freiwillig), Seiten in Playlists ersetzen |
 | `teilen.py` | Drahtlos präsentieren: Sitzung mit PIN je Meeting, eine Quelle zur Zeit, Meeting-Ende trennt; AirPlay-Befehl (UxPlay) und Verfügbarkeit — rein |
 | `api_teilen.py` | Blueprint: `/api/teilen/*` |
 | `VERSION` | Die eine Quelle der Version (`/api/identity`, `/api/status`, `main.py --version`) |
@@ -667,8 +669,11 @@ Alle Endpoints unter `http://<pi-ip>:5000`.
 | POST | `/api/teilen/bestaetigen` | `{annehmen}` — Wechsel zur wartenden Quelle (nur Gerät) |
 | POST | `/api/teilen/trennen` | `{quelle}` (nur Gerät) |
 | GET/PUT | `/api/seiten` | Webseiten je Name: URL, Zoom, Aktualisierung, Vorladen, Verbindung |
-| GET/POST | `/api/seiten/dokument` | Hochgeladene Dokumente mit Seitenzahl / Hochladen (PDF, DOCX, PPTX) |
+| GET/POST | `/api/seiten/dokument` | Hochgeladene Dokumente mit Seitenzahl / Hochladen (PDF, DOCX, PPTX, ODP) |
 | GET/PUT | `/api/seiten/dokument/<name>/plan` | Dauer je Seite `{standard_dauer_s, dauern: {"2": 30}}` |
+| DELETE | `/api/seiten/dokument/<name>` | Dokument mit seinen Seitenbildern entfernen, auch aus allen Layouts |
+| POST | `/api/seiten/dokument/<name>/bilder` | Jede Seite als Bild in die Bibliothek; ersetzt die Seiten eines früheren Laufs in allen Layouts |
+| POST | `/api/seiten/dokument/<name>/einfuegen` | `{layout, region, standard_dauer_s?}` — die Seiten ans Ende der Playlist |
 | POST | `/api/seiten/bildpruefung` | `{bild, ziel_breite, ziel_hoehe[, zuschnitt]}` — Prüfung vor der Veröffentlichung |
 | GET/PUT | `/api/werbung` | SSP-Anbindungen je Displaygruppe (Priorität, Ersatz) und Aufbewahrungsfristen |
 | GET | `/api/werbung/waehle/<gruppe>` | `?verfuegbar=a,b` — welche Anbindung oder welcher Ersatz jetzt spielt |

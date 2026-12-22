@@ -184,6 +184,7 @@ Details, licence and edition, third-party licences ([`THIRD_PARTY_NOTICES.md`](T
 - **First content in 3 steps**: an empty station shows a short guide at the top (upload → layout → zone) that disappears with the first content
 - Zone overview with a layout per zone
 - Media library with tabs (videos / images / audio), **drag-and-drop upload** with progress and **media check** (warns about 4K/60 fps/foreign codecs that stutter on the Pi)
+- **PDF and presentations** (PDF, PPTX, ODP, DOCX): every page becomes an image and goes into a region with its display time; a new import replaces the pages in all layouts. Needs `poppler-utils`, and LibreOffice for anything but PDF — [`docs/betrieb.md`](docs/betrieb.md)
 - **Non-destructive** deletion: removes a file from the zones only, the file stays on the station
 - Live status: distance, active zone, plain-language state of the distance source
 - Works on a phone (one column below 640 px)
@@ -574,6 +575,7 @@ player process.)
 | `api_werbung.py` | Blueprint: `/api/werbung/*` |
 | `seiten.py` | Web pages (zoom, refresh, preload, protected connection), document page count and duration per page, image size check against the target resolution — standard library only |
 | `api_seiten.py` | Blueprint: `/api/seiten/*` |
+| `dokumente.py` | Turn PDF and presentations into one image per page (`pdftoppm`, LibreOffice; both optional), replace pages in playlists |
 | `teilen.py` | Wireless presenting: session with PIN per meeting, one source at a time, meeting end disconnects; AirPlay (UxPlay) command and availability — pure |
 | `api_teilen.py` | Blueprint: `/api/teilen/*` |
 | `VERSION` | The one source of the version (`/api/identity`, `/api/status`, `main.py --version`) |
@@ -657,8 +659,11 @@ All endpoints under `http://<pi-ip>:5000`.
 | POST | `/api/teilen/bestaetigen` | `{annehmen}` — switch to the waiting source (device only) |
 | POST | `/api/teilen/trennen` | `{quelle}` (device only) |
 | GET/PUT | `/api/seiten` | Web pages per name: url, zoom, refresh, preload, connection |
-| GET/POST | `/api/seiten/dokument` | Uploaded documents with page count / upload (PDF, DOCX, PPTX) |
+| GET/POST | `/api/seiten/dokument` | Uploaded documents with page count / upload (PDF, DOCX, PPTX, ODP) |
 | GET/PUT | `/api/seiten/dokument/<name>/plan` | Duration per page `{standard_dauer_s, dauern: {"2": 30}}` |
+| DELETE | `/api/seiten/dokument/<name>` | Remove a document and its page images, also from all layouts |
+| POST | `/api/seiten/dokument/<name>/bilder` | Every page as an image into the library; replaces the pages of an earlier run in all layouts |
+| POST | `/api/seiten/dokument/<name>/einfuegen` | `{layout, region, standard_dauer_s?}` — append the pages to the playlist |
 | POST | `/api/seiten/bildpruefung` | `{bild, ziel_breite, ziel_hoehe[, zuschnitt]}` — check before publishing |
 | GET/PUT | `/api/werbung` | SSP connections per display group (priority, fallback) and retention periods |
 | GET | `/api/werbung/waehle/<gruppe>` | `?verfuegbar=a,b` — which connection or fallback plays now |

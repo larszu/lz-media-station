@@ -31,6 +31,33 @@ ausdrücklich keine Entwarnung und wird auch nicht als solche gemeldet.
 sudo apt install ffmpeg     # falls die Prüfung genutzt werden soll
 ```
 
+## PDF und Präsentationen
+
+Unter **Medienbibliothek → Dokumente** eine PDF-, PPTX-, ODP- oder DOCX-Datei
+hochladen (bis 50 MB, bis 200 Seiten). Die Station macht aus jeder Seite ein
+Bild, dessen längere Kante 1920 Pixel hat. Danach Layout und Region wählen,
+Sekunden je Seite eintragen, „Einfügen“: Die Seiten stehen am Ende der
+Playlist, in der richtigen Reihenfolge.
+
+- **Neue Fassung**: dieselbe Datei (gleicher Name) noch einmal hochladen. Ihre
+  Seiten ersetzen die alten in allen Layouts und behalten die Standzeit. Kommen
+  Seiten dazu, erscheinen sie dort, wo vorher alle Seiten liefen; eine Auswahl
+  einzelner Seiten bleibt eine Auswahl.
+- **Verloren gehen** Animationen, Übergänge, Ton und Videos in Folien.
+- **Löschen** entfernt das Dokument, seine Bilder und die Einträge in den
+  Layouts.
+
+Die Station braucht dafür zwei freiwillige Programme. Fehlt eins, sagt sie es
+beim Hochladen; das Dokument bleibt liegen, und „Seiten erzeugen“ holt es nach.
+
+```bash
+sudo apt install poppler-utils                              # PDF
+sudo apt install libreoffice-impress libreoffice-writer     # PPTX, ODP, DOCX
+```
+
+LibreOffice ist groß. Auf einem kleinen Pi ist es einfacher, die Präsentation
+am Rechner als PDF zu speichern.
+
 ## Sicherung und Wiederherstellung
 
 Eine Station wird geklont (die nächste Ausstellung, derselbe Aufbau) oder nach
