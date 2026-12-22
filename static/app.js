@@ -1333,7 +1333,7 @@ async function ladeCastGeraete() {
             var modell = x.modell ? ' &middot; ' + esc(x.modell) : '';
             var adresse = x.ip ? (' &mdash; ' + esc(x.ip)) : ' &mdash; (keine IP, bitte eintragen)';
             var btn = x.ip
-                ? '<button class="btn btn-small" data-cast-ip="' + esc(x.ip) + '"">W&auml;hlen</button>'
+                ? '<button class="btn btn-small" data-cast-ip="' + esc(x.ip) + '">W&auml;hlen</button>'
                 : '';
             return '<div class="media-item"><span>' + esc(x.name) + adresse + modell +
                 '</span>' + btn + '</div>';
