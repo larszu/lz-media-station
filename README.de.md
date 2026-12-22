@@ -89,7 +89,7 @@ Auf einem Raspberry Pi richtet `install_pi.sh` Dienst und Kiosk ein — siehe
 
 | | Station | Station Manager |
 |---|---|---|
-| System | Raspberry Pi OS Bookworm (Wayland/labwc) über `install_pi.sh`; macOS, Windows, Linux mit Python 3.10+ (CI: 3.11) | Windows 10/11 x64; macOS 10.15+ Intel und Apple Silicon |
+| System | Raspberry Pi OS Bookworm (Wayland/labwc) über `install_pi.sh`; macOS, Windows, Linux mit Python 3.10+ (CI: 3.11) | Windows 10/11 x64; macOS 13+ Intel und Apple Silicon |
 | Anzeige | Chromium, Chrome oder Edge im Vollbild; weitere Geräte mit einem aktuellen Browser | — |
 | Hardware | Pi-Modell, RAM, GPU nicht geprüft; der Medien-Check empfiehlt Videos bis Full HD, H.264, 30 fps | RAM, GPU nicht geprüft |
 | Optional | HC-SR04 oder Taster am GPIO, USB-Webcam mit `requirements-camera.txt`, `ffmpeg`, `cec-client` | dasselbe LAN wie die Stationen (mDNS) |
@@ -107,6 +107,7 @@ Einzelheiten, Lizenz und Edition, Drittlizenzen ([`THIRD_PARTY_NOTICES.md`](THIR
   Webseite, Ton — mit Überblendung, Standzeit je Eintrag und
   **Gültigkeitszeitraum** (`von`/`bis`, im Kern gefiltert, Abgelaufenes
   erreicht den Schirm nie) — siehe [`docs/layouts.md`](docs/layouts.md)
+- **LED-Wand**: legt eine Region pixelgenau auf das Fenster, das ein LED-Prozessor aus dem Bild schneidet, und nennt die Werte dafür — [`docs/layouts.md`](docs/layouts.md)
 - **Layout-Editor mit Live-Vorschau**: Regionen auf einer Leinwand zeichnen
   (ziehen, an den Ecken skalieren, Raster 5 % — mit der Maus und mit einem
   Finger am Handy), Playlists aus der Bibliothek zusammenstellen, Widgets aus
@@ -175,6 +176,7 @@ Einzelheiten, Lizenz und Edition, Drittlizenzen ([`THIRD_PARTY_NOTICES.md`](THIR
 - **Benachrichtigung**: ntfy (Push aufs Handy) oder Webhook bei einer
   **Änderung** — Störung, Anzeige weg oder wieder da, Beginn der Öffnungszeit
 - **Zustandsprüfung**: Sensor ohne Messung, volle Platte, Zone ohne Inhalt, fehlende Dateien, keine Anzeige verbunden — in der Verwaltung und über `/api/identity` für den Station Manager
+- **Startet sich selbst neu**: endet der Server oder stürzt der Kiosk-Browser (oder nur sein Tab) ab, bringt ihn der Wächter auf dem Pi in Sekunden zurück, siehe [`docs/betrieb.md`](docs/betrieb.md)
 - **Besucherstatistik**: Besuche und Verweildauer je Tag/Stunde, CSV-Export — ohne irgendetwas über einzelne Personen zu speichern, siehe [`docs/statistik-und-zustand.md`](docs/statistik-und-zustand.md)
 - **Zugangsschutz**: optional eine PIN vor der Verwaltung; schreibende Aufrufe
   brauchen die Sitzung oder den Kopf `X-LZ-Pin` (der Station Manager schickt
@@ -188,6 +190,8 @@ Einzelheiten, Lizenz und Edition, Drittlizenzen ([`THIRD_PARTY_NOTICES.md`](THIR
 - **In 3 Schritten zum ersten Inhalt**: eine leere Station zeigt oben eine kurze Anleitung (hochladen → Layout → Zone), die mit dem ersten Inhalt verschwindet
 - Zonen-Übersicht mit einem Layout je Zone
 - Medienbibliothek mit Reitern (Videos / Bilder / Ton), **Hochladen per Drag-and-drop** mit Fortschritt und **Medien-Check** (warnt vor 4K/60 fps/fremden Codecs, die am Pi ruckeln)
+- **Videos für den Pi umwandeln** (optional, `ffmpeg`): H.264, höchstens 1920×1080 und 30 fps, im Hintergrund mit Fortschritt; das Original bleibt, bis du es ersetzt — [`docs/betrieb.md`](docs/betrieb.md)
+- **PDF und Präsentationen** (PDF, PPTX, ODP, DOCX): jede Seite wird ein Bild und kommt mit Standzeit in eine Region; ein neuer Import ersetzt die Seiten in allen Layouts. Braucht `poppler-utils`, für alles außer PDF LibreOffice — [`docs/betrieb.md`](docs/betrieb.md)
 - **Nicht zerstörendes** Löschen: nimmt eine Datei nur aus den Zonen, die Datei bleibt auf der Station
 - Live-Status: Abstand, aktive Zone, Zustand der Abstandsquelle in Klartext
 - Funktioniert am Handy (einspaltig unter 640 px)
@@ -213,6 +217,7 @@ Einzelheiten, Lizenz und Edition, Drittlizenzen ([`THIRD_PARTY_NOTICES.md`](THIR
 - **Alarme**: alle 10 s abgefragt; geht eine Station offline, springt der Zustand auf *Fehler* oder fällt eine Anzeige weg, gibt es eine Systembenachrichtigung und einen Eintrag in der Alarmliste — je Station stummschaltbar
 - **Verwaltung eingebettet**: die `/admin` jeder Station öffnet im Manager; „Im Browser öffnen" bleibt
 - **PIN**: Stationen mit Verwaltungs-PIN fragen einmal danach; der Manager schickt sie als `X-LZ-Pin`
+- **Updates in drei Schritten**: prüfen, laden, installieren — jeder auf Knopfdruck, die geladene Datei wird per SHA-256 geprüft
 - Pakete für **Windows (NSIS + portabel)**, **macOS (Intel + Apple Silicon)**, **Linux (AppImage)**
 
 ### Erweitern
@@ -398,8 +403,7 @@ Ein Pi, der noch unter `~/pi_media_station` installiert ist, zieht `bash install
 ```bash
 cd ~/lz-media-station
 git pull
-pkill -f 'python3 main.py' || true
-nohup python3 main.py >/tmp/main.log 2>&1 &
+pkill -f 'python3 main.py' || true   # der Wächter startet den neuen Stand
 ```
 
 oder einfacher:
@@ -417,9 +421,7 @@ scp web_ui.py templates/admin.html static/app.js pi@<pi-ip>:/tmp/
 ssh pi@<pi-ip> "cp /tmp/web_ui.py ~/lz-media-station/web_ui.py && \
                 cp /tmp/admin.html ~/lz-media-station/templates/ && \
                 cp /tmp/app.js ~/lz-media-station/static/ && \
-                pkill -f 'python3 main.py' || true; \
-                sleep 2; cd ~/lz-media-station; \
-                setsid nohup python3 main.py >/tmp/main.log 2>&1 < /dev/null &"
+                pkill -f 'python3 main.py' || true"
 ```
 
 ### Auf Windows lokal entwickeln
@@ -563,6 +565,8 @@ keinen Player-Prozess.)
 | `api_zugang.py` | Anmeldeseite, `/api/zugang/*`, der Türsteher (`before_request`) |
 | `lizenz.py` | Free/Pro (lz-lizenz): Lizenzdatei außerhalb des Programmordners, Bestand (`pro-bestand.json`), `pruefe_wachstum()` vor jedem Speichern — gesperrt wird nur Neuanlegen/Erweitern von Pro |
 | `api_lizenz.py` | `/api/lizenz`, die 402-Antwort für gesperrte Pro-Funktionen, der Kopf `X-LZ-Manager` (Funktion `verwaltung`) |
+| `update_check.py` | Gibt es einen neueren Release? Aktuell, verfügbar, offline oder fehlgeschlagen; Lizenzgrenze `updatesBis` — reine Logik |
+| `api_update.py` | Blueprint: `/api/update/pruefen` |
 | `programm.py` | Wochenprogramm (welches Layout wann, Prioritäten, Ausnahmetage) und Sofortmeldung — rein, die Zeit wird hereingereicht |
 | `api_programm.py` | Blueprint: `/api/programm`, `/api/meldung`; hängt die Programm-Regel in den Controller |
 | `ausloeser.py` | Auslöser: Quellen (Webhook, Taster, Uhrzeit, Video zu Ende, Zone) und Aktionen; eigener Faden, GPIO-Taster, Protokoll |
@@ -584,8 +588,12 @@ keinen Player-Prozess.)
 | `api_werbung.py` | Blueprint: `/api/werbung/*` |
 | `seiten.py` | Webseiten (Zoom, Aktualisierung, Vorladen, geschützte Verbindung), Seitenzahl und Dauer je Seite bei Dokumenten, Bildprüfung gegen die Zielauflösung — nur Standardbibliothek |
 | `api_seiten.py` | Blueprint: `/api/seiten/*` |
+| `dokumente.py` | PDF und Präsentationen in Bilder je Seite umsetzen (`pdftoppm`, LibreOffice; beide freiwillig), Seiten in Playlists ersetzen |
 | `teilen.py` | Drahtlos präsentieren: Sitzung mit PIN je Meeting, eine Quelle zur Zeit, Meeting-Ende trennt; AirPlay-Befehl (UxPlay) und Verfügbarkeit — rein |
 | `api_teilen.py` | Blueprint: `/api/teilen/*` |
+| `betrieb.py` | Lebt der Kiosk-Browser auf diesem Gerät noch? Unterscheidet einen abgestürzten Tab von jemandem, der die Verwaltung offen hat — rein |
+| `api_betrieb.py` | Eigene Fehlerseite (JSON für `/api/*`), `/api/betrieb/kiosk` für den Wächter |
+| `waechter.sh` | Hält Server und Kiosk-Browser auf dem Pi am Laufen (gestartet von `start.sh`) |
 | `VERSION` | Die eine Quelle der Version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Basis aller Abstandsquellen (Mittelwert, Veralten) + HC-SR04 |
 | `camera_sensor.py` | Kamera-Quelle (OpenCV + YuNet/Haar), plattformübergreifend |
@@ -596,6 +604,8 @@ keinen Player-Prozess.)
 | `statistik.py` | Besuche zählen, auswerten, atomar speichern |
 | `gesundheit.py` | Zustandsprüfung (rein, Lage wird hereingereicht) |
 | `medien_check.py` | Beurteilt hochgeladene Videos (ffprobe optional) |
+| `umwandlung.py` | Videos für den Pi umwandeln: ffmpeg-Befehl, Fortschritt, Warteschlange mit einem Auftrag zur Zeit |
+| `api_umwandlung.py` | Blueprint: `/api/umwandlung/*`, Hook nach dem Upload |
 | `tv_cec.py` | Fernseher per HDMI-CEC schalten (wirft nie) |
 | `displays.py` | Bildschirme dieses Rechners finden und bespielen |
 | `chromecast.py` | Einen Google Chromecast als Ausgabeziel ansprechen — CASTV2 über TLS, nur Standardbibliothek (wirft nie) |
@@ -667,8 +677,11 @@ Alle Endpoints unter `http://<pi-ip>:5000`.
 | POST | `/api/teilen/bestaetigen` | `{annehmen}` — Wechsel zur wartenden Quelle (nur Gerät) |
 | POST | `/api/teilen/trennen` | `{quelle}` (nur Gerät) |
 | GET/PUT | `/api/seiten` | Webseiten je Name: URL, Zoom, Aktualisierung, Vorladen, Verbindung |
-| GET/POST | `/api/seiten/dokument` | Hochgeladene Dokumente mit Seitenzahl / Hochladen (PDF, DOCX, PPTX) |
+| GET/POST | `/api/seiten/dokument` | Hochgeladene Dokumente mit Seitenzahl / Hochladen (PDF, DOCX, PPTX, ODP) |
 | GET/PUT | `/api/seiten/dokument/<name>/plan` | Dauer je Seite `{standard_dauer_s, dauern: {"2": 30}}` |
+| DELETE | `/api/seiten/dokument/<name>` | Dokument mit seinen Seitenbildern entfernen, auch aus allen Layouts |
+| POST | `/api/seiten/dokument/<name>/bilder` | Jede Seite als Bild in die Bibliothek; ersetzt die Seiten eines früheren Laufs in allen Layouts |
+| POST | `/api/seiten/dokument/<name>/einfuegen` | `{layout, region, standard_dauer_s?}` — die Seiten ans Ende der Playlist |
 | POST | `/api/seiten/bildpruefung` | `{bild, ziel_breite, ziel_hoehe[, zuschnitt]}` — Prüfung vor der Veröffentlichung |
 | GET/PUT | `/api/werbung` | SSP-Anbindungen je Displaygruppe (Priorität, Ersatz) und Aufbewahrungsfristen |
 | GET | `/api/werbung/waehle/<gruppe>` | `?verfuegbar=a,b` — welche Anbindung oder welcher Ersatz jetzt spielt |
@@ -732,6 +745,9 @@ Abruf, kommt der letzte Stand als `veraltet: true`, Fehler als `{fehler}` mit
 |---|---|---|
 | GET | `/api/media/<type>` | Dateiliste (`videos`, `images`, `audio`, `subtitles`) |
 | POST | `/api/upload/<type>` | Multipart-Upload; bei Videos mit **Medien-Check** in der Antwort |
+| GET/PUT | `/api/umwandlung` | Aufträge und Fortschritt / `{automatisch: bool}`: nach dem Upload von selbst umwandeln (Vorgabe aus) |
+| POST/DELETE | `/api/umwandlung/<name>` | Video einreihen / abbrechen oder Ergebnis verwerfen |
+| POST | `/api/umwandlung/<name>/uebernehmen` | Ergebnis ersetzt das Original, auch in Layouts, Listen und Untertiteln |
 | DELETE | `/api/media/<type>/<name>` | Aus allen Zonen entfernen (Datei bleibt liegen) |
 | GET | `/media/<type>/<name>` | Datei ausliefern |
 
@@ -753,6 +769,7 @@ Abruf, kommt der letzte Stand als `veraltet: true`, Fehler als `{fehler}` mit
 | GET/POST/DELETE | `/api/zugang` | PIN gesetzt? / setzen oder ändern (`{pin, alt?, sitzungsdauer_h?}`) / aufheben |
 | POST | `/api/zugang/login` · `/api/zugang/logout` | Sitzung für `/admin` (die Seite ist `/login`) |
 | GET/POST/DELETE | `/api/lizenz` | Edition, Lizenzpflicht, gesperrte Funktionen, Bestand / `.lzlizenz`-Datei einspielen (Formularfeld `datei` oder `{text}`) / entfernen |
+| POST | `/api/update/pruefen` | Bei GitHub nach einem neueren Release sehen (nur auf Anfrage; installiert nichts) |
 
 ### Statistik
 
@@ -776,6 +793,7 @@ Abruf, kommt der letzte Stand als `veraltet: true`, Fehler als `{fehler}` mit
 | GET/POST | `/api/system/network` | nmcli IP-Konfiguration |
 | GET/POST | `/api/system/wifi` | WLAN ein/aus, Scan, Verbinden |
 | POST | `/api/system/reboot` | `sudo reboot` |
+| GET | `/api/betrieb/kiosk` | Lebt der Browser auf diesem Gerät noch: `{seite, stille_s, haengt}` (fragt `waechter.sh`) |
 
 ---
 
@@ -820,7 +838,8 @@ Installation exakt wie vorher, bis jemand etwas einschaltet.
 
 ```bash
 ssh pi@<pi-ip>
-cat /tmp/main.log              # letzte Fehler
+cat /tmp/lz_waechter.log       # Neustarts des Wächters
+cat /tmp/lz_main.log           # Server (Lauf davor: /tmp/lz_main.log.alt)
 ps -ef | grep main.py          # läuft Prozess?
 ~/lz-media-station/start.sh    # manuell starten
 ```
@@ -855,9 +874,11 @@ Mit `bash install_pi.sh` neu erstellen.
 
 ### SSH-Hintergrundstart killt Server beim Logout
 
-Statt `nohup ... &` immer `setsid` verwenden:
+Statt `nohup ... &` immer `setsid` verwenden — und den Wächter statt des
+nackten Servers starten:
 ```bash
-setsid nohup python3 main.py >/tmp/main.log 2>&1 < /dev/null &
+cd ~/lz-media-station
+setsid nohup bash waechter.sh server >>/tmp/lz_waechter.log 2>&1 < /dev/null &
 ```
 
 ---

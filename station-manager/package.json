@@ -13,6 +13,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/*.test.js",
+    "test:rauch": "electron scripts/rauchtest.cjs",
     "dist": "electron-builder --config electron-builder.cjs",
     "dist:win": "electron-builder --config electron-builder.cjs --win",
     "dist:mac": "electron-builder --config electron-builder.cjs --mac --x64 --arm64"
@@ -21,12 +22,16 @@
     "bonjour-service": "^1.2.1"
   },
   "devDependencies": {
-    "electron": "^31.0.0",
-    "electron-builder": "^26.15.3"
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
   },
   "overrides": {
     "tar": "^8.0.2",
-    "node-gyp": "^13.2.0"
+    "node-gyp": "^13.2.0",
+    "plist": "^5.2.2",
+    "app-builder-lib": {
+      "semver": "^7.8.6"
+    }
   },
   "build": {
     "appId": "de.zumpelars.station-manager",
@@ -37,6 +42,7 @@
       "alarme.js",
       "absturz.js",
       "lizenz.js",
+      "update.js",
       "renderer/**/*",
       "package.json"
     ],
