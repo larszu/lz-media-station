@@ -172,6 +172,7 @@ Details, licence and edition, third-party licences ([`THIRD_PARTY_NOTICES.md`](T
 - **Notifications**: ntfy (push to your phone) or webhook on a **change** —
   fault, display lost or back, start of opening hours
 - **Health check**: sensor without readings, full disk, zone without content, missing files, no display connected — in the admin and via `/api/identity` for the Station Manager
+- **Restarts itself**: if the server ends or the kiosk browser (or just its tab) crashes, the watchdog on the Pi brings it back within seconds, see [`docs/betrieb.md`](docs/betrieb.md)
 - **Visitor statistics**: visits and dwell time per day/hour, CSV export — without storing anything about individual people, see [`docs/statistik-und-zustand.md`](docs/statistik-und-zustand.md)
 - **Access protection**: an optional PIN in front of the admin; write calls
   need the session or the `X-LZ-Pin` header (the Station Manager sends it),
@@ -389,8 +390,7 @@ On a Pi still installed under `~/pi_media_station`, `bash install_pi.sh` moves i
 ```bash
 cd ~/lz-media-station
 git pull
-pkill -f 'python3 main.py' || true
-nohup python3 main.py >/tmp/main.log 2>&1 &
+pkill -f 'python3 main.py' || true   # the watchdog starts the new version
 ```
 
 or simply:
@@ -408,9 +408,7 @@ scp web_ui.py templates/admin.html static/app.js pi@<pi-ip>:/tmp/
 ssh pi@<pi-ip> "cp /tmp/web_ui.py ~/lz-media-station/web_ui.py && \
                 cp /tmp/admin.html ~/lz-media-station/templates/ && \
                 cp /tmp/app.js ~/lz-media-station/static/ && \
-                pkill -f 'python3 main.py' || true; \
-                sleep 2; cd ~/lz-media-station; \
-                setsid nohup python3 main.py >/tmp/main.log 2>&1 < /dev/null &"
+                pkill -f 'python3 main.py' || true"
 ```
 
 ### Developing locally on Windows
@@ -579,6 +577,9 @@ player process.)
 | `api_seiten.py` | Blueprint: `/api/seiten/*` |
 | `teilen.py` | Wireless presenting: session with PIN per meeting, one source at a time, meeting end disconnects; AirPlay (UxPlay) command and availability — pure |
 | `api_teilen.py` | Blueprint: `/api/teilen/*` |
+| `betrieb.py` | Is the kiosk browser on this device still alive? Tells a crashed tab from someone who has the admin open — pure |
+| `api_betrieb.py` | Own error page (JSON for `/api/*`), `/api/betrieb/kiosk` for the watchdog |
+| `waechter.sh` | Watchdog: keeps the server and the kiosk browser running on the Pi (started by `start.sh`) |
 | `VERSION` | The one source of the version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Base of all distance sources (averaging, staleness) + HC-SR04 |
 | `camera_sensor.py` | Camera source (OpenCV + YuNet/Haar), cross-platform |
@@ -769,6 +770,7 @@ returned as `veraltet: true`, errors come as `{fehler}` with 400/502.
 | GET/POST | `/api/system/network` | nmcli IP configuration |
 | GET/POST | `/api/system/wifi` | Wi-Fi on/off, scan, connect |
 | POST | `/api/system/reboot` | `sudo reboot` |
+| GET | `/api/betrieb/kiosk` | Is the browser on this device still alive: `{seite, stille_s, haengt}` (asked by `waechter.sh`) |
 
 ---
 
@@ -813,7 +815,8 @@ behaves exactly as before until someone switches something on.
 
 ```bash
 ssh pi@<pi-ip>
-cat /tmp/main.log              # latest errors
+cat /tmp/lz_waechter.log       # restarts by the watchdog
+cat /tmp/lz_main.log           # server (previous run: /tmp/lz_main.log.alt)
 ps -ef | grep main.py          # is the process running?
 ~/lz-media-station/start.sh    # start manually
 ```
@@ -848,9 +851,11 @@ Recreate it with `bash install_pi.sh`.
 
 ### Background start over SSH kills the server on logout
 
-Always use `setsid` instead of `nohup ... &`:
+Always use `setsid` instead of `nohup ... &` — and start the watchdog rather
+than the bare server:
 ```bash
-setsid nohup python3 main.py >/tmp/main.log 2>&1 < /dev/null &
+cd ~/lz-media-station
+setsid nohup bash waechter.sh server >>/tmp/lz_waechter.log 2>&1 < /dev/null &
 ```
 
 ---

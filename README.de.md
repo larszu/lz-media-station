@@ -175,6 +175,7 @@ Einzelheiten, Lizenz und Edition, Drittlizenzen ([`THIRD_PARTY_NOTICES.md`](THIR
 - **Benachrichtigung**: ntfy (Push aufs Handy) oder Webhook bei einer
   **Änderung** — Störung, Anzeige weg oder wieder da, Beginn der Öffnungszeit
 - **Zustandsprüfung**: Sensor ohne Messung, volle Platte, Zone ohne Inhalt, fehlende Dateien, keine Anzeige verbunden — in der Verwaltung und über `/api/identity` für den Station Manager
+- **Startet sich selbst neu**: endet der Server oder stürzt der Kiosk-Browser (oder nur sein Tab) ab, bringt ihn der Wächter auf dem Pi in Sekunden zurück, siehe [`docs/betrieb.md`](docs/betrieb.md)
 - **Besucherstatistik**: Besuche und Verweildauer je Tag/Stunde, CSV-Export — ohne irgendetwas über einzelne Personen zu speichern, siehe [`docs/statistik-und-zustand.md`](docs/statistik-und-zustand.md)
 - **Zugangsschutz**: optional eine PIN vor der Verwaltung; schreibende Aufrufe
   brauchen die Sitzung oder den Kopf `X-LZ-Pin` (der Station Manager schickt
@@ -399,8 +400,7 @@ Ein Pi, der noch unter `~/pi_media_station` installiert ist, zieht `bash install
 ```bash
 cd ~/lz-media-station
 git pull
-pkill -f 'python3 main.py' || true
-nohup python3 main.py >/tmp/main.log 2>&1 &
+pkill -f 'python3 main.py' || true   # der Wächter startet den neuen Stand
 ```
 
 oder einfacher:
@@ -418,9 +418,7 @@ scp web_ui.py templates/admin.html static/app.js pi@<pi-ip>:/tmp/
 ssh pi@<pi-ip> "cp /tmp/web_ui.py ~/lz-media-station/web_ui.py && \
                 cp /tmp/admin.html ~/lz-media-station/templates/ && \
                 cp /tmp/app.js ~/lz-media-station/static/ && \
-                pkill -f 'python3 main.py' || true; \
-                sleep 2; cd ~/lz-media-station; \
-                setsid nohup python3 main.py >/tmp/main.log 2>&1 < /dev/null &"
+                pkill -f 'python3 main.py' || true"
 ```
 
 ### Auf Windows lokal entwickeln
@@ -589,6 +587,9 @@ keinen Player-Prozess.)
 | `api_seiten.py` | Blueprint: `/api/seiten/*` |
 | `teilen.py` | Drahtlos präsentieren: Sitzung mit PIN je Meeting, eine Quelle zur Zeit, Meeting-Ende trennt; AirPlay-Befehl (UxPlay) und Verfügbarkeit — rein |
 | `api_teilen.py` | Blueprint: `/api/teilen/*` |
+| `betrieb.py` | Lebt der Kiosk-Browser auf diesem Gerät noch? Unterscheidet einen abgestürzten Tab von jemandem, der die Verwaltung offen hat — rein |
+| `api_betrieb.py` | Eigene Fehlerseite (JSON für `/api/*`), `/api/betrieb/kiosk` für den Wächter |
+| `waechter.sh` | Hält Server und Kiosk-Browser auf dem Pi am Laufen (gestartet von `start.sh`) |
 | `VERSION` | Die eine Quelle der Version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Basis aller Abstandsquellen (Mittelwert, Veralten) + HC-SR04 |
 | `camera_sensor.py` | Kamera-Quelle (OpenCV + YuNet/Haar), plattformübergreifend |
@@ -780,6 +781,7 @@ Abruf, kommt der letzte Stand als `veraltet: true`, Fehler als `{fehler}` mit
 | GET/POST | `/api/system/network` | nmcli IP-Konfiguration |
 | GET/POST | `/api/system/wifi` | WLAN ein/aus, Scan, Verbinden |
 | POST | `/api/system/reboot` | `sudo reboot` |
+| GET | `/api/betrieb/kiosk` | Lebt der Browser auf diesem Gerät noch: `{seite, stille_s, haengt}` (fragt `waechter.sh`) |
 
 ---
 
@@ -824,7 +826,8 @@ Installation exakt wie vorher, bis jemand etwas einschaltet.
 
 ```bash
 ssh pi@<pi-ip>
-cat /tmp/main.log              # letzte Fehler
+cat /tmp/lz_waechter.log       # Neustarts des Wächters
+cat /tmp/lz_main.log           # Server (Lauf davor: /tmp/lz_main.log.alt)
 ps -ef | grep main.py          # läuft Prozess?
 ~/lz-media-station/start.sh    # manuell starten
 ```
@@ -859,9 +862,11 @@ Mit `bash install_pi.sh` neu erstellen.
 
 ### SSH-Hintergrundstart killt Server beim Logout
 
-Statt `nohup ... &` immer `setsid` verwenden:
+Statt `nohup ... &` immer `setsid` verwenden — und den Wächter statt des
+nackten Servers starten:
 ```bash
-setsid nohup python3 main.py >/tmp/main.log 2>&1 < /dev/null &
+cd ~/lz-media-station
+setsid nohup bash waechter.sh server >>/tmp/lz_waechter.log 2>&1 < /dev/null &
 ```
 
 ---

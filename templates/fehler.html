@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Laedt sich selbst neu: vor einem Schirm im Foyer sitzt niemand. -->
+    <meta http-equiv="refresh" content="15">
+    <title>LZ Media Station – Fehler</title>
+    <link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+{% if anzeige %}<body style="background:#000; color:#8C9CB3; min-height:100vh; display:flex; align-items:flex-end; justify-content:center; padding:4vmin; cursor:none">
+    <p>Die Anzeige konnte nicht geladen werden – neuer Versuch in 15 Sekunden.</p>
+{% else %}<body>
+    <main>
+        <section class="card" style="max-width:520px; margin:40px auto">
+            <h2>Hier ist etwas schiefgegangen</h2>
+            <p class="karten-hinweis">Die Station l&auml;uft weiter. Die Seite wird in 15 Sekunden neu geladen.</p>
+            <p class="karten-hinweis">Bleibt der Fehler, zeigt die Karte &bdquo;Zustand&ldquo; in der Verwaltung unter System, was fehlt.</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap">
+                <a class="btn" style="width:auto; margin-top:0" href="">Neu laden</a>
+                <a class="btn btn-secondary" style="width:auto; margin-top:0" href="/admin">Zur Verwaltung</a>
+            </div>
+        </section>
+    </main>
+{% endif %}    <script src="/static/i18n-en.js"></script>
+    <script src="/static/i18n/betrieb.en.js"></script>
+    <script src="/static/i18n.js"></script>
+</body>
+</html>

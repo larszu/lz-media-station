@@ -125,20 +125,22 @@ Benutzerordner `LZ Station Manager`.
 
 **Server der Station (`main.py`).** Fehler in einzelnen Regeln, Auslösern,
 Widgets und Beobachtern fängt die Steuerschleife ab und schreibt sie ins Log;
-die Anzeige spielt weiter. Ein unerwarteter Fehler in einer Anfrage beantwortet
-Flask mit seiner Standardseite „Internal Server Error“ (HTTP 500); eine eigene
-Fehlerseite gibt es nicht. Endet der Serverprozess selbst, startet ihn im
-Standardaufbau (`install_pi.sh`, Autostart über `start.sh`) erst die nächste
-Anmeldung oder ein Neustart wieder. Wer den Server sofort neu starten lassen
-will, richtet zusätzlich den systemd-Dienst `lz-media-station.service` ein
-(`Restart=always`, fünf Sekunden Pause; Befehle stehen in der Datei).
+die Anzeige spielt weiter. Ein unerwarteter Fehler in einer Anfrage ergibt
+HTTP 500: Schnittstellen antworten mit JSON, Seiten mit einer eigenen
+Fehlerseite, die sich nach 15 Sekunden neu lädt. Endet der Serverprozess
+selbst, startet ihn auf dem Pi der Wächter (`waechter.sh`, gestartet von
+`start.sh`) nach fünf Sekunden neu; scheitert er immer wieder sofort, wächst
+die Pause bis auf eine Minute. Einzelheiten: [Betrieb](betrieb.md). Unter
+macOS und Windows (`run-local.sh`, `run_windows.bat`) gibt es keinen Wächter.
 
 **Anzeige (`/display`).** Verliert die Anzeige die Verbindung zur Station,
 spielt sie die letzte Szene weiter und zeigt „Verbindung zur Station
 unterbrochen – läuft weiter“. Der Kiosk-Browser läuft ohne Fehlerdialoge
-(`--noerrdialogs`, keine Wiederherstellungsleiste). Stürzt der Browser oder
-sein Tab ab, startet ihn erst `start.sh` (Desktop-Symbol „LZ Media Station
-starten“), die nächste Anmeldung oder ein Neustart wieder.
+(`--noerrdialogs`, keine Wiederherstellungsleiste). Stürzt der Browser ab,
+startet ihn derselbe Wächter neu. Stürzt nur sein Tab ab, merkt es die Station
+daran, dass sich die Anzeige länger als eine Minute nicht meldet, und der
+Wächter startet den Browser neu. Geprüft mit Ersatzprozessen in
+`tests/test_betrieb.py`; auf einem Raspberry Pi **nicht geprüft**.
 
 **Station Manager.** Stürzt das Fenster ab, erscheint die Meldung „Das Fenster
 ist abgestürzt“ mit Ursache und den Knöpfen **Neu laden** und **Beenden**.
