@@ -1,12 +1,17 @@
 #!/bin/bash
 # LZ Media Station - Robustes Startskript für Raspberry Pi Kiosk
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit 1
 echo "[LZ] Starte Media Station..."
 
 # Diese Umgebung hat sich im SSH-Test als stabil erwiesen.
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 export WAYLAND_DISPLAY="wayland-0"
+
+# Server zuerst und unabhaengig vom Schirm: Verwaltung und Station Manager
+# sollen die Station auch erreichen, wenn kein Bildschirm da ist. Der Waechter
+# startet ihn nach einem Absturz neu und laesst einen laufenden in Ruhe.
+setsid nohup /bin/bash ./waechter.sh server >>/tmp/lz_waechter.log 2>&1 </dev/null &
 
 # Beim Login kann Autostart vor dem Wayland-Socket laufen.
 for i in $(seq 1 30); do
@@ -33,69 +38,10 @@ pkill -f 'piwiz'     2>/dev/null || true
 pkill -f 'zenity'    2>/dev/null || true
 pkill -f 'yad'       2>/dev/null || true
 
-# Flask-Server nur starten, wenn er noch nicht läuft
-if ! curl -fsS http://127.0.0.1:5000/api/status >/dev/null 2>&1; then
-    setsid nohup python3 main.py >/tmp/lz_main.log 2>&1 < /dev/null &
-fi
-
-# Warten bis API erreichbar ist (max. 30s)
-for i in $(seq 1 30); do
-    if curl -fsS http://127.0.0.1:5000/api/status >/dev/null 2>&1; then
-        break
-    fi
-    sleep 1
-done
-
-# Vorherigen Kiosk-Browser schließen
-pkill -f 'chromium.*--kiosk' >/dev/null 2>&1 || true
-sleep 1
-
-# Chromium direkt aus /usr/lib/chromium starten, um den chromium-browser
-# Wrapper und dessen /etc/chromium.d/* Flags zu umgehen, die auf Pi/Wayland
-# zu grauem Renderer-Bild führen (--enable-gpu-rasterization, --use-angle=gles,
-# --force-renderer-accessibility, --enable-remote-extensions). Wir setzen
-# nur die Flags, die wir wirklich wollen.
-if [ -x /usr/lib/chromium/chromium ]; then
-    CHROME_BIN="/usr/lib/chromium/chromium"
-elif command -v chromium >/dev/null 2>&1; then
-    CHROME_BIN="$(command -v chromium)"
-elif command -v chromium-browser >/dev/null 2>&1; then
-    CHROME_BIN="$(command -v chromium-browser)"
-else
-    CHROME_BIN=""
-fi
-
-if [ -n "$CHROME_BIN" ]; then
-    # Sauberer Start: Wrapper-Variablen entfernen, eigenes Profil nutzen.
-    unset CHROMIUM_FLAGS
-    PROFILE_DIR="${HOME}/.lz-chromium-profile"
-    mkdir -p "$PROFILE_DIR"
-
-    setsid "$CHROME_BIN" \
-        --ozone-platform=wayland \
-        --enable-features=UseOzonePlatform \
-        --kiosk \
-        --start-fullscreen \
-        --noerrdialogs \
-        --disable-infobars \
-        --disable-session-crashed-bubble \
-        --disable-features=Translate,TranslateUI,MediaRouter,DialMediaRouteProvider \
-        --disable-translate \
-        --lang=de-DE \
-        --password-store=basic \
-        --use-mock-keychain \
-        --no-first-run \
-        --no-default-browser-check \
-        --disable-component-update \
-        --disable-background-networking \
-        --autoplay-policy=no-user-gesture-required \
-        --user-data-dir="$PROFILE_DIR" \
-        --disable-gpu-driver-bug-workarounds \
-        http://localhost:5000/ \
-        </dev/null >/tmp/chromium.log 2>&1 &
-    echo "[LZ] Chromium gestartet ($CHROME_BIN)"
-else
-    echo "[LZ] Chromium nicht gefunden."
-fi
+# Kiosk-Browser: der Waechter wartet auf den Server, startet Chromium und
+# startet ihn neu, wenn er abstuerzt oder sein Tab haengt. Ein schon laufender
+# Kiosk wird dabei abgeloest.
+setsid nohup /bin/bash ./waechter.sh kiosk >>/tmp/lz_waechter.log 2>&1 </dev/null &
+echo "[LZ] Server und Kiosk laufen unter waechter.sh (Log: /tmp/lz_waechter.log)"
 
 exit 0
