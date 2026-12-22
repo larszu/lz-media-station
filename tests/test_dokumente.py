@@ -8,10 +8,12 @@ import io
 import json
 import os
 import shutil
+import struct
 import sys
 import tempfile
 import unittest
 import zipfile
+import zlib
 from unittest import mock
 
 WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -42,6 +44,28 @@ def pdf(seiten, breite=842, hoehe=595, text="x"):
     aus += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objekte) + 1)
     aus += b"".join(b"%010d 00000 n \n" % s for s in stellen)
     return aus + b"trailer<</Size %d/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF" % (len(objekte) + 1, start)
+
+
+def pdf_gepackt(seiten):
+    """Wie moderne Programme es schreiben: Seitenobjekte in einem Objektstrom, xref als Strom."""
+    inhalte = [b"<</Type/Catalog/Pages 2 0 R>>",
+               b"<</Type/Pages/Count %d/Kids[%s]>>" % (seiten, b" ".join(b"%d 0 R" % (3 + i) for i in range(seiten)))]
+    inhalte += [b"<</Type/Page/Parent 2 0 R/MediaBox[0 0 842 595]>>"] * seiten
+    n = len(inhalte)
+    kopf, stelle = b"", 0
+    for i, o in enumerate(inhalte, 1):
+        kopf += b"%d %d " % (i, stelle)
+        stelle += len(o) + 1
+    strom = zlib.compress(kopf + b" ".join(inhalte))
+    aus = b"%PDF-1.5\n"
+    objekt = len(aus)
+    aus += b"%d 0 obj<</Type/ObjStm/N %d/First %d/Filter/FlateDecode/Length %d>>stream\n%s\nendstream endobj\n" % (
+        n + 1, n, len(kopf), len(strom), strom)
+    start = len(aus)
+    zeilen = [(0, 0, 0)] + [(2, n + 1, i) for i in range(n)] + [(1, objekt, 0), (1, start, 0)]
+    xref = zlib.compress(b"".join(struct.pack(">BIB", *z) for z in zeilen))
+    return aus + b"%d 0 obj<</Type/XRef/Size %d/W[1 4 1]/Root 1 0 R/Filter/FlateDecode/Length %d>>stream\n%s\nendstream endobj\nstartxref\n%d\n%%%%EOF" % (
+        n + 2, n + 3, len(xref), xref, start)
 
 
 def bilder(*namen):
@@ -76,6 +100,15 @@ class Umsetzen(unittest.TestCase):
         with mock.patch.object(D.shutil, "which", return_value=None), self.assertRaises(D.Fehlt) as c:
             D.setze_um(__file__, "/gibtsnicht")
         self.assertIn("apt install poppler-utils", str(c.exception))
+
+    def test_gepacktes_pdf_ohne_poppler_nennt_das_paket(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "a.pdf")
+            with open(p, "wb") as f:
+                f.write(pdf_gepackt(1))
+            with mock.patch.object(D.shutil, "which", return_value=None), self.assertRaises(ValueError) as c:
+                D.seitenzahl(p)
+        self.assertIn("poppler-utils", str(c.exception))
 
     def test_odp_folien_zaehlen(self):
         with tempfile.TemporaryDirectory() as d:
@@ -136,6 +169,12 @@ class UeberDieApi(unittest.TestCase):
         self.assertEqual(self.app.delete("/api/seiten/dokument/karte.pdf").status_code, 200)
         self.assertEqual((self.namen(), os.listdir(self.images)), ([], []))
         self.assertEqual(self.app.get("/api/seiten/dokument").get_json(), [])
+
+    def test_pdf_mit_gepackten_seitenobjekten(self):
+        inhalt = pdf_gepackt(3)
+        self.assertNotIn(b"/Type/Page/", inhalt)
+        self.assertEqual(len(self.lade(inhalt).get_json()["bilder"]), 3)
+        self.assertEqual(self.app.get("/api/seiten/dokument").get_json()[0]["seiten"], 3)
 
     def test_dasselbe_noch_einmal_aendert_nichts(self):
         b = self.lade(pdf(2)).get_json()["bilder"]

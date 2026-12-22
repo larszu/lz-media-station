@@ -72,7 +72,7 @@ def erzeuge_blueprint(controller):
                 mehr = {"bilder": daten["bilder"].get(f, []),
                         "standard_dauer_s": daten["plaene"].get(f, {}).get("standard_dauer_s", 15)}
                 try:
-                    liste.append({"name": f, "seiten": S.seitenzahl(os.path.join(DOK_DIR, f)), **mehr})
+                    liste.append({"name": f, "seiten": D.seitenzahl(os.path.join(DOK_DIR, f)), **mehr})
                 except ValueError as e:
                     liste.append({"name": f, "seiten": None, "fehler": str(e), **mehr})
         return jsonify(liste)
@@ -92,7 +92,7 @@ def erzeuge_blueprint(controller):
             os.remove(ziel)
             return jsonify({"error": "Datei groesser als 50 MB"}), 413
         try:
-            n = S.seitenzahl(ziel)
+            n = D.seitenzahl(ziel)
         except ValueError as e:
             os.remove(ziel)
             return jsonify({"error": str(e)}), 400
@@ -105,7 +105,7 @@ def erzeuge_blueprint(controller):
             return jsonify({"error": "Dokument unbekannt"}), 404
         cfg = daten["plaene"].get(name, {"standard_dauer_s": 15, "dauern": {}})
         try:
-            return jsonify({**cfg, "plan": S.plan(S.seitenzahl(p), cfg["standard_dauer_s"], cfg["dauern"])})
+            return jsonify({**cfg, "plan": S.plan(D.seitenzahl(p), cfg["standard_dauer_s"], cfg["dauern"])})
         except ValueError as e:
             return jsonify({"error": str(e)}), 400
 
@@ -117,7 +117,7 @@ def erzeuge_blueprint(controller):
         roh = request.get_json(silent=True) or {}
         cfg = {"standard_dauer_s": roh.get("standard_dauer_s", 15), "dauern": roh.get("dauern") or {}}
         try:
-            plan = S.plan(S.seitenzahl(p), cfg["standard_dauer_s"], cfg["dauern"])
+            plan = S.plan(D.seitenzahl(p), cfg["standard_dauer_s"], cfg["dauern"])
         except ValueError as e:
             return jsonify({"error": str(e)}), 400
         daten["plaene"][name] = cfg
