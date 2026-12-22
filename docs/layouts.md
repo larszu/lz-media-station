@@ -73,6 +73,15 @@ Wem Zahlen lieber sind: im Panel stehen **Links, Oben, Breite, Höhe** in
 Prozent. Ragt eine Region über den Schirm hinaus, kürzt der Editor sie ein,
 statt es dem Kern zu überlassen, der sie ablehnen würde.
 
+**LED-Wand.** Ein LED-Prozessor (NovaStar und andere) bekommt ein volles
+Videobild und schneidet daraus das Fenster für die Wand. Im Panel unter
+**LED-Wand** die Pixel der Wand, die Ausgabe der Station und die Lage im Bild
+angeben; „Auf die Region anwenden“ legt die Region pixelgenau auf dieses
+Fenster und nennt die Werte für den Prozessor (X, Y, Breite, Höhe). Beispiel:
+768×384 zentriert in 1920×1080 ergibt X 576, Y 348. Hat die Wand mehr Pixel als
+die Ausgabe, entsteht das größte Fenster im selben Seitenverhältnis, und der
+Prozessor rechnet hoch. Die Station spricht nicht mit dem Prozessor.
+
 **Das Panel** rechts gehört der gewählten Region: Bezeichnung, Inhalt
 (Medien oder Widget), Übergang (Blende oder harter Schnitt), **Ton**,
 zufällige Reihenfolge, einmal abspielen. In einem geteilten Layout sollte nur

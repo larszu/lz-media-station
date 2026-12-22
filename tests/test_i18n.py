@@ -37,7 +37,7 @@ GLEICH = {
     # Station Manager (3.0)
     "Text", "Tag", "Videos", "Audio",
     # Station Manager: Steuerknoepfe als Text statt Symbol (#37)
-    "Start", "Stop",
+    "Start", "Stop", "Update",
     # Lizenz: Editionsnamen
     "Free", "Pro",
 }

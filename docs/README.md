@@ -14,7 +14,7 @@ den Überblick; hier steht das Wie und — wichtiger — das **Warum**.
 | [Statistik und Zustand](statistik-und-zustand.md) | Besucherzahlen und Verweildauer, CSV-Export; Zustandsprüfung über `/api/health` |
 | [Mehrsprachigkeit](mehrsprachigkeit.md) | Untertitelspuren (WebVTT) je Video, Sprachknöpfe auf der Anzeige |
 | [Gleichtakt](gleichtakt.md) | Mehrere Stationen im Takt: eine folgt der Zone einer anderen |
-| [Betrieb](betrieb.md) | Medien-Check beim Upload, Sicherung und Wiederherstellung der Konfiguration |
+| [Betrieb](betrieb.md) | Medien-Check beim Upload, Sicherung und Wiederherstellung der Konfiguration, Neustart nach einem Absturz, Fehlerseite |
 | [Layouts](layouts.md) | Regionen mit gemischten Playlists, Vorlagen, der Editor (ziehen und skalieren mit Maus und Finger, Gültigkeit je Eintrag), Live-Vorschau mit Zeitpunkt, „Was läuft gerade?" |
 | [Monitoring](monitoring.md) | Puls der Anzeigeseiten („was läuft gerade"), Screenshot auf Abruf, Systemwerte, **Proof-of-Play** (SQLite, CSV), **Benachrichtigung** per ntfy oder Webhook bei Störung, verlorener Anzeige, Beginn der Öffnungszeit |
 | [Zugang](zugang.md) | Optionale PIN vor der Verwaltung: Anmeldeseite, Kopf `X-LZ-Pin` für den Manager, freie Meldewege der Anzeige, Ablage außerhalb der Konfiguration |
@@ -22,7 +22,7 @@ den Überblick; hier steht das Wie und — wichtiger — das **Warum**.
 | [Auslöser](ausloeser.md) | Wenn … dann …: Webhook (Home Assistant, Node-RED), Taster, Uhrzeit, Video zu Ende, Zonenwechsel → Layout einblenden, Meldung, Schirm schwarz |
 | [Architektur 3.0](architektur-v3.md) | Layouts und Regionen mit gemischten Playlists, Gültigkeit je Eintrag, Ereignisse (SSE) statt Polling, Befehle an die Anzeige, Vorschau, Erweiterungspunkte |
 | [Lizenz: Free und Pro](lizenz.md) | Free (ein Bildschirm, Playlist, Vollbild, Vorschau) und Pro; Lizenzpflicht heute aus; Übergangsregel für laufende Installationen; Lizenzdatei einspielen, Ablageort, Release-Sperre |
-| [Widgets](widgets.md) | Uhr, Text-Folie mit Vorlagen, Laufschrift, Wetter, Nachrichten (RSS), Kalender (ICS), QR-Code, Webseite, Zähler und eigene HTML-Widgets; Proxys mit Zwischenspeicher, Verhalten ohne Netz |
+| [Widgets](widgets.md) | Uhr, Text-Folie mit Vorlagen, Laufschrift, Wetter, Nachrichten (RSS), Kalender (ICS), QR-Code, Webseite, Zähler, Live-Quelle (USB), Videowand und eigene HTML-Widgets; Proxys mit Zwischenspeicher, Verhalten ohne Netz |
 
 ## Zwei Dinge, die überall gelten
 

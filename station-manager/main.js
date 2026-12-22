@@ -1,7 +1,7 @@
 // LZ Media Station Manager – Electron main process
 // Handles: window, mDNS discovery (_lzstation._tcp), HTTP calls to stations, multi-upload.
 
-const { app, BrowserWindow, ipcMain, dialog, shell, Notification } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Notification, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -9,6 +9,7 @@ const { Bonjour } = require('bonjour-service');
 const alarme = require('./alarme');
 const absturz = require('./absturz');
 const lizenz = require('./lizenz');
+const update = require('./update');
 
 // Bis v2.0.4 hiess die App "LZ Station Manager"; Electron leitet userData
 // vom Produktnamen ab. Ohne den Pin faende eine installierte App ihre
@@ -424,6 +425,45 @@ ipcMain.handle('config:pushToStations', async (_e, ids, partialConfig) => {
     }
     return results;
 });
+
+// ---- Updates (update.js): pruefen, laden, installieren — jeder Schritt auf Knopfdruck ----
+// LZ_UPDATE_API gilt nur beim Start aus dem Quelltext (Rauchtest); die
+// installierte App fragt ausschliesslich das offizielle Repo.
+const updateQuelle = !app.isPackaged && process.env.LZ_UPDATE_API
+    ? { api: process.env.LZ_UPDATE_API, dateien: new URL('download/', process.env.LZ_UPDATE_API).href } : {};
+const updates = update.erzeuge({
+    aktuell: app.getVersion(),
+    rechner: {
+        plattform: process.platform,
+        // Die Intel-App auf einem Apple-Silicon-Mac: das passende Paket ist arm64.
+        arch: process.platform === 'darwin' && app.runningUnderARM64Translation ? 'arm64' : process.arch,
+        portabel: !!process.env.PORTABLE_EXECUTABLE_FILE,
+    },
+    ordner: app.getPath('downloads'),
+    hole: (url, o) => net.fetch(url, o),
+    melde: (z) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('update:stand', z); },
+    ...updateQuelle,
+});
+ipcMain.handle('update:stand', () => ({ ...updates.zustand(), installiert: app.isPackaged }));
+ipcMain.handle('update:pruefen', () => updates.pruefen());
+ipcMain.handle('update:laden', () => updates.laden());
+ipcMain.handle('update:abbrechen', () => updates.abbrechen());
+ipcMain.handle('update:seite', () => shell.openExternal(update.SEITE));
+ipcMain.handle('update:installieren', async () => {
+    const f = await updates.freigeben();
+    if (!f) return { ok: false };
+    if (f.art === 'datei') {  // portable .exe, AppImage: der Nutzer ersetzt seine Datei selbst
+        if (process.platform === 'linux') fs.chmodSync(f.pfad, 0o755);
+        shell.showItemInFolder(f.pfad);
+        return { ok: true, art: f.art };
+    }
+    const fehler = await shell.openPath(f.pfad);
+    if (fehler) return { ok: false, fehler };
+    // Der Windows-Installer ersetzt die laufende App; sie macht ihm Platz.
+    if (f.art === 'setup') setTimeout(() => app.quit(), 1000);
+    return { ok: true, art: f.art };
+});
+ipcMain.handle('app:beenden', () => app.quit());
 
 // Multipart uploader (raw, no extra deps)
 function uploadFile(host, port, type, filePath, extraHeaders = {}) {

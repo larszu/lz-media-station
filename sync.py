@@ -17,9 +17,9 @@ Eine deklarative „master"-Rolle waere Zierde: sie wuerde nichts bewirken, weil
 ohnehin jede Station antwortet. Konfiguration, die nichts tut, ist schlimmer
 als keine — irgendwann verlaesst sich jemand darauf.
 
-WAS NICHT SYNCHRONISIERT WIRD: die Position INNERHALB eines Videos. Dafuer
-braeuchte es eine gemeinsame Zeitbasis und ein Nachregeln der Abspielrate; das
-waere ein anderes Projekt. Synchron ist die ZONE — also welche Szene laeuft.
+WAS NICHT SYNCHRONISIERT WIRD: die Position INNERHALB eines Videos. Das macht
+das Widget `videowand` fuer Schirme an EINER Station (static/anzeige/widgets.js).
+Zwischen Stationen ist die ZONE synchron — also welche Szene laeuft.
 Bei einem Zonenwechsel starten die Follower ihre Szene neu, so wie sie es auch
 mit eigenem Sensor taeten.
 
