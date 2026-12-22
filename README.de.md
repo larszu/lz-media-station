@@ -213,6 +213,7 @@ Einzelheiten, Lizenz und Edition, Drittlizenzen ([`THIRD_PARTY_NOTICES.md`](THIR
 - **Alarme**: alle 10 s abgefragt; geht eine Station offline, springt der Zustand auf *Fehler* oder fällt eine Anzeige weg, gibt es eine Systembenachrichtigung und einen Eintrag in der Alarmliste — je Station stummschaltbar
 - **Verwaltung eingebettet**: die `/admin` jeder Station öffnet im Manager; „Im Browser öffnen" bleibt
 - **PIN**: Stationen mit Verwaltungs-PIN fragen einmal danach; der Manager schickt sie als `X-LZ-Pin`
+- **Updates in drei Schritten**: prüfen, laden, installieren — jeder auf Knopfdruck, die geladene Datei wird per SHA-256 geprüft
 - Pakete für **Windows (NSIS + portabel)**, **macOS (Intel + Apple Silicon)**, **Linux (AppImage)**
 
 ### Erweitern
@@ -563,6 +564,8 @@ keinen Player-Prozess.)
 | `api_zugang.py` | Anmeldeseite, `/api/zugang/*`, der Türsteher (`before_request`) |
 | `lizenz.py` | Free/Pro (lz-lizenz): Lizenzdatei außerhalb des Programmordners, Bestand (`pro-bestand.json`), `pruefe_wachstum()` vor jedem Speichern — gesperrt wird nur Neuanlegen/Erweitern von Pro |
 | `api_lizenz.py` | `/api/lizenz`, die 402-Antwort für gesperrte Pro-Funktionen, der Kopf `X-LZ-Manager` (Funktion `verwaltung`) |
+| `update_check.py` | Gibt es einen neueren Release? Aktuell, verfügbar, offline oder fehlgeschlagen; Lizenzgrenze `updatesBis` — reine Logik |
+| `api_update.py` | Blueprint: `/api/update/pruefen` |
 | `programm.py` | Wochenprogramm (welches Layout wann, Prioritäten, Ausnahmetage) und Sofortmeldung — rein, die Zeit wird hereingereicht |
 | `api_programm.py` | Blueprint: `/api/programm`, `/api/meldung`; hängt die Programm-Regel in den Controller |
 | `ausloeser.py` | Auslöser: Quellen (Webhook, Taster, Uhrzeit, Video zu Ende, Zone) und Aktionen; eigener Faden, GPIO-Taster, Protokoll |
@@ -753,6 +756,7 @@ Abruf, kommt der letzte Stand als `veraltet: true`, Fehler als `{fehler}` mit
 | GET/POST/DELETE | `/api/zugang` | PIN gesetzt? / setzen oder ändern (`{pin, alt?, sitzungsdauer_h?}`) / aufheben |
 | POST | `/api/zugang/login` · `/api/zugang/logout` | Sitzung für `/admin` (die Seite ist `/login`) |
 | GET/POST/DELETE | `/api/lizenz` | Edition, Lizenzpflicht, gesperrte Funktionen, Bestand / `.lzlizenz`-Datei einspielen (Formularfeld `datei` oder `{text}`) / entfernen |
+| POST | `/api/update/pruefen` | Bei GitHub nach einem neueren Release sehen (nur auf Anfrage; installiert nichts) |
 
 ### Statistik
 

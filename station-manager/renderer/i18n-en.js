@@ -124,7 +124,33 @@ window.LZ_I18N_EN = /*JSON*/{
   "keine Antwort": "no answer",
   "letztes Bild": "showing the last image",
   "Keine Anzeige hat innerhalb der Wartezeit ein Bild geliefert": "No display delivered an image in time",
-  "Keine Anzeige hoert zu — ist eine Anzeigeseite offen?": "No display is listening — is a display page open?"
+  "Keine Anzeige hoert zu — ist eine Anzeigeseite offen?": "No display is listening — is a display page open?",
+  "Update": "Update",
+  "Update verfügbar": "Update available",
+  "Auf Updates prüfen": "Check for updates",
+  "Update ansehen": "View update",
+  "Änderungen": "Changes",
+  "Fortschritt": "Progress",
+  "Release-Seite öffnen": "Open release page",
+  "Beim Start nach Updates sehen": "Look for updates at start",
+  "Suche nach Updates …": "Looking for updates …",
+  "Erneut prüfen": "Check again",
+  "Erneut versuchen": "Try again",
+  "Keine Verbindung zu GitHub. Die App läuft ohne Update normal weiter.": "No connection to GitHub. The app keeps working normally without the update.",
+  "Der Station Manager beendet sich, danach läuft das Installationsprogramm.": "The Station Manager quits, then the installer runs.",
+  "Es öffnet sich ein Fenster, aus dem du die App in den Ordner „Programme“ ziehst.": "A window opens; drag the app from it into the Applications folder.",
+  "Die neue Datei liegt im Ordner „Downloads“. Beende die App und starte künftig die neue Datei.": "The new file is in your Downloads folder. Quit the app and start the new file from now on.",
+  "Datei anzeigen": "Show file",
+  "Installieren": "Install",
+  "App beenden": "Quit app",
+  "Beende die App und ziehe die neue Fassung in den Ordner „Programme“. Stationen, PINs und Gruppen bleiben erhalten.": "Quit the app and drag the new version into the Applications folder. Stations, PINs and groups are kept.",
+  "Für dieses System gibt es kein Paket.": "There is no package for this system.",
+  "Das Paket lässt sich nicht prüfen. Bitte über die Release-Seite laden.": "The package cannot be verified. Please download it from the release page.",
+  "Die Antwort nennt keinen gültigen Release": "The answer does not name a valid release",
+  "Die Datei ist größer als angekündigt": "The file is larger than announced",
+  "Die Datei ist unvollständig": "The file is incomplete",
+  "Die Prüfsumme stimmt nicht": "The checksum does not match",
+  "Die geladene Datei wurde verändert oder gelöscht. Bitte neu laden.": "The downloaded file was changed or deleted. Please download it again."
  },
  "muster": [
   [
@@ -190,6 +216,42 @@ window.LZ_I18N_EN = /*JSON*/{
   [
    "^Station \"(.+)\" aus der Liste entfernen\\?$",
    "Remove station \"{1}\" from the list?"
+  ],
+  [
+   "^Version (\\S+) ist aktuell\\.$",
+   "Version {1} is up to date."
+  ],
+  [
+   "^Version (\\S+) vom (\\S+) ist verfügbar, installiert ist (\\S+)\\.$",
+   "Version {1} of {2} is available, {3} is installed."
+  ],
+  [
+   "^Version (\\S+) ist verfügbar, installiert ist (\\S+)\\.$",
+   "Version {1} is available, {2} is installed."
+  ],
+  [
+   "^Die Prüfung ist fehlgeschlagen: (.+)$",
+   "The check failed: {1}"
+  ],
+  [
+   "^Das Laden ist fehlgeschlagen: (.+)$",
+   "The download failed: {1}"
+  ],
+  [
+   "^Herunterladen \\((\\d+) MB\\)$",
+   "Download ({1} MB)"
+  ],
+  [
+   "^Lade Version (\\S+): (\\d+) von (\\d+) MB$",
+   "Downloading version {1}: {2} of {3} MB"
+  ],
+  [
+   "^Version (\\S+) ist geladen und geprüft\\.$",
+   "Version {1} has been downloaded and verified."
+  ],
+  [
+   "^Das Paket ließ sich nicht öffnen: (.+)$",
+   "The package could not be opened: {1}"
   ]
  ],
  "html": {}

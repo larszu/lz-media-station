@@ -42,6 +42,7 @@
       "alarme.js",
       "absturz.js",
       "lizenz.js",
+      "update.js",
       "renderer/**/*",
       "package.json"
     ],
