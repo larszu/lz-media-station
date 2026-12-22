@@ -14,7 +14,7 @@ const SHA = crypto.createHash('sha256').update(PAKET).digest('hex');
 const NAME = 'LZ.Media.Station.Manager-3.3.0-arm64.dmg';
 
 // Ein kleiner Release-Server; `aendere` verdreht die Antwort je Test.
-async function umgebung(t, { aendere = (r) => r, paket = PAKET, status = 200, aktuell = '3.2.2', langsam = false } = {}) {
+async function umgebung(t, { aendere = (r) => r, paket = PAKET, status = 200, aktuell = '3.2.2', langsam = false, rechner = MAC, beschaeftigt } = {}) {
     const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'lz-update-'));
     const aufrufe = [];
     const server = http.createServer((req, res) => {
@@ -36,7 +36,7 @@ async function umgebung(t, { aendere = (r) => r, paket = PAKET, status = 200, ak
     const dateien = `${wurzel}download/`;
     t.after(() => { server.closeAllConnections(); server.close(); fs.rmSync(ordner, { recursive: true, force: true }); });
     const staende = [];
-    const u = U.erzeuge({ aktuell, rechner: MAC, ordner, hole: fetch, api: `${wurzel}latest`, dateien,
+    const u = U.erzeuge({ aktuell, rechner, beschaeftigt, ordner, hole: fetch, api: `${wurzel}latest`, dateien,
                           melde: (z) => staende.push(z.stand) });
     return { u, ordner, aufrufe, staende, server };
 }
@@ -119,6 +119,21 @@ test('nach dem Laden veraenderte Datei wird nicht geoeffnet', async (t) => {
     assert.strictEqual(await u.freigeben(), null);
     assert.strictEqual(u.zustand().stand, 'verfuegbar');
     assert.deepStrictEqual(fs.readdirSync(ordner), []);
+});
+
+test('laeuft eine Uebertragung, beendet sich die App fuer das Setup nicht', async (t) => {
+    let laeuft = true;
+    const name = 'LZ.Media.Station.Manager.Setup.3.3.0.exe';
+    const { u, ordner } = await umgebung(t, { rechner: { plattform: 'win32', arch: 'x64' }, beschaeftigt: () => laeuft,
+        aendere: (r) => { r.assets[0].name = name; r.assets[0].browser_download_url = r.assets[0].browser_download_url.replace(NAME, name); return r; } });
+    await u.pruefen(); await u.laden();
+    assert.strictEqual(await u.freigeben(), null);
+    assert.strictEqual(u.zustand().stand, 'geladen', 'das Paket bleibt bereit');
+    assert.match(u.zustand().grund, /übertragen/);
+    assert.strictEqual(u.darfBeenden(), false);
+    laeuft = false;
+    assert.deepStrictEqual(await u.freigeben(), { pfad: path.join(ordner, name), art: 'setup' });
+    assert.strictEqual(u.zustand().grund, null);
 });
 
 test('fremde Adresse, fehlende Pruefsumme, falsches Paket: kein Laden aus der App', async (t) => {

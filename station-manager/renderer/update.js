@@ -24,9 +24,9 @@
         case 'laedt': return {
             text: `Lade Version ${z.version}: ${mb(z.geladen)} von ${mb(d.groesse)} MB`,
             balken: 100 * (z.geladen || 0) / d.groesse, los: knopf('Abbrechen', () => window.station.updateAbbrechen()) };
-        case 'geladen': return nachher ? nachher : {
+        case 'geladen': return nachher ? { ...nachher, hinweis: z.grund || nachher.hinweis } : {
             text: `Version ${z.version} ist geladen und geprüft.`,
-            hinweis: d.art === 'setup' ? 'Der Station Manager beendet sich, danach läuft das Installationsprogramm.'
+            hinweis: z.grund ? z.grund : d.art === 'setup' ? 'Der Station Manager beendet sich, danach läuft das Installationsprogramm.'
                 : d.art === 'dmg' ? 'Es öffnet sich ein Fenster, aus dem du die App in den Ordner „Programme“ ziehst.'
                 : 'Die neue Datei liegt im Ordner „Downloads“. Beende die App und starte künftig die neue Datei.',
             los: knopf(d.art === 'datei' ? 'Datei anzeigen' : 'Installieren', installieren) };
