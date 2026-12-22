@@ -1119,6 +1119,117 @@
         }
     };
 
+    /* ---- Videowand (#31) ----
+       Ein Video ueber mehrere Schirme. Jeder zeigt seine Kachel und rechnet
+       selbst aus, wo das Video gerade sein muss: Stationszeit modulo Laenge.
+       Es gibt keinen Startbefehl — ein Schirm, der spaeter dazukommt oder neu
+       laedt, findet von allein in den Takt. */
+    var WAND = {
+        /* Abstand Soll minus Ist in Sekunden, auf dem kuerzeren Weg um die
+           Schleife: kurz vor Schluss gegen kurz nach Anfang ist fast nichts. */
+        abweichung: function (soll, ist, laenge) {
+            var d = (soll - ist) % laenge;
+            if (d > laenge / 2) d -= laenge;
+            if (d < -laenge / 2) d += laenge;
+            return d;
+        },
+        /* Springen nur bei grossem Versatz; sonst hoechstens 2 % schneller
+           oder langsamer, das sieht niemand. */
+        regel: function (d) {
+            if (Math.abs(d) > 0.3) return { springen: true, rate: 1 };
+            return { springen: false, rate: Math.abs(d) < 0.004 ? 1 : 1 + Math.max(-0.02, Math.min(0.02, d)) };
+        },
+        /* Versatz der Stationsuhr aus mehreren Anfragen [{hin, her, station}]:
+           die schnellste zaehlt, sie laesst am wenigsten Raum fuer Fehler. */
+        versatz: function (proben) {
+            var beste = proben.reduce(function (a, b) { return b.her - b.hin < a.her - a.hin ? b : a; });
+            return beste.station - (beste.hin + beste.her) / 2;
+        },
+        kachel: function (nr, spalten, reihen) {
+            var i = Math.max(1, Math.min(spalten * reihen, Math.round(nr) || 1)) - 1;
+            return { spalte: i % spalten, reihe: Math.floor(i / spalten) };
+        }
+    };
+
+    WIDGETS.videowand = {
+        name: 'Videowand',
+        beschreibung: 'Ein Video in Schleife über mehrere Schirme, alle im selben Takt. Ohne Ton. Jeder Schirm öffnet /display?kachel=1, 2, 3 …',
+        felder: [
+            { key: 'datei', label: 'Videodatei', typ: 'datei', accept: 'video/*', ziel: 'videos', default: '' },
+            { key: 'spalten', label: 'Schirme nebeneinander', typ: 'zahl', default: 2, min: 1, max: 8 },
+            { key: 'reihen', label: 'Schirme übereinander', typ: 'zahl', default: 2, min: 1, max: 8 },
+            { key: 'kachel', label: 'Kachel, wenn die Adresse keine nennt (1 = oben links)', typ: 'zahl', default: 1, min: 1, max: 64 },
+        ],
+        render: function (el, w) {
+            var box = huelle(el, w, 'wg-wand');
+            if (!w.datei) { dezent(box, 'Kein Video gewählt'); return { stop: function () {} }; }
+            var spalten = Math.round(zahl(w.spalten, 2, 1, 8)), reihen = Math.round(zahl(w.reihen, 2, 1, 8));
+            var ausAdresse = new URLSearchParams(location.search).get('kachel');
+            var k = WAND.kachel(Number(ausAdresse || w.kachel), spalten, reihen);
+            var video = document.createElement('video');
+            video.muted = true;
+            video.loop = true;
+            video.playsInline = true;
+            video.preload = 'auto';
+            video.style.width = spalten * 100 + '%';
+            video.style.height = reihen * 100 + '%';
+            video.style.left = -k.spalte * 100 + '%';
+            video.style.top = -k.reihe * 100 + '%';
+            video.src = '/media/videos/' + encodeURIComponent(w.datei);
+            video.onerror = function () { dezent(box, 'Video nicht abspielbar: ' + w.datei); };
+            box.appendChild(video);
+
+            var zu = false, versatz = null, bild = null, ruheBis = 0, vorlauf = 0.1, gesprungen = false;
+
+            async function stelleUhr() {
+                var proben = [];
+                for (var i = 0; i < 8 && !zu; i++) {
+                    try {
+                        var hin = performance.now();
+                        var r = await fetch('/api/widgets/zeit', { cache: 'no-store' });
+                        var her = performance.now();
+                        proben.push({ hin: hin, her: her, station: (await r.json()).ms });
+                    } catch (e) { /* die letzte Uhr gilt weiter */ }
+                }
+                if (proben.length) versatz = WAND.versatz(proben);
+            }
+            // Welches Bild wann auf dem Schirm steht, sagt nur dieser Rueckruf
+            // genau; currentTime springt je nach Browser um ganze Bilder.
+            function merkeBild(jetzt, meta) {
+                bild = { t: meta.mediaTime, wann: meta.expectedDisplayTime };
+                if (!zu) video.requestVideoFrameCallback(merkeBild);
+            }
+            function ist(jetzt) {
+                return bild ? bild.t + (jetzt - bild.wann) / 1000 * video.playbackRate : video.currentTime;
+            }
+            function regle() {
+                var jetzt = performance.now(), laenge = video.duration;
+                if (versatz === null || !(laenge > 0) || video.seeking || jetzt < ruheBis) return;
+                if (video.paused) { video.play().catch(function () {}); return; }
+                var soll = ((jetzt + versatz) / 1000) % laenge;
+                var d = WAND.abweichung(soll, ist(jetzt), laenge), schritt = WAND.regel(d);
+                box.dataset.versatzMs = Math.round(d * 1000);
+                // Ein Sprung dauert; wie lange, zeigt der Rest nach dem letzten.
+                if (gesprungen) { vorlauf = Math.max(0, Math.min(2, vorlauf + d)); gesprungen = false; }
+                video.playbackRate = schritt.rate;
+                if (schritt.springen) {
+                    bild = null;
+                    video.currentTime = (soll + vorlauf) % laenge;
+                    ruheBis = jetzt + 1500;
+                    gesprungen = true;
+                }
+            }
+            if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(merkeBild);
+            stelleUhr();
+            var uhr = setInterval(stelleUhr, 60000), takt = setInterval(regle, 250);
+            return { stop: function () {
+                zu = true;
+                clearInterval(uhr); clearInterval(takt);
+                video.pause(); video.removeAttribute('src'); video.load();
+            } };
+        }
+    };
+
     /* ======================================================================
        Schnittstelle
        ====================================================================== */
@@ -1161,7 +1272,7 @@
         AKTIVE.slice().forEach(function (a) { a.stop(); });
     }
 
-    var LZ_WIDGETS = { render: render, katalog: katalog, stopAll: stopAll, qr: QR, typen: Object.keys(WIDGETS) };
+    var LZ_WIDGETS = { render: render, katalog: katalog, stopAll: stopAll, qr: QR, wand: WAND, typen: Object.keys(WIDGETS) };
 
     if (typeof module !== 'undefined' && module.exports) module.exports = LZ_WIDGETS;
     if (typeof window !== 'undefined') {

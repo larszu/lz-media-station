@@ -31,10 +31,29 @@ als keine — irgendwann verlässt sich jemand darauf. Deshalb kennt
 starten die Follower ihre Szene neu, so wie sie es auch mit eigenem Sensor
 täten.
 
-**Nicht** synchronisiert wird die Position *innerhalb* eines Videos. Dafür
-bräuchte es eine gemeinsame Zeitbasis und ein Nachregeln der Abspielrate; das
-ist ein anderes Projekt. Für eine Wand, auf der jeder Schirm **seinen eigenen**
-Inhalt zeigt (der übliche Fall), spielt das keine Rolle.
+**Nicht** synchronisiert wird zwischen Stationen die Position *innerhalb*
+eines Videos. Für eine Wand, auf der jeder Schirm **seinen eigenen** Inhalt
+zeigt (der übliche Fall), spielt das keine Rolle. Ein Video über mehrere
+Schirme zeigt die [Videowand](#videowand).
+
+## Videowand
+
+Das Widget [`videowand`](widgets.md) zeigt **ein** Video über mehrere Schirme.
+Alle Schirme hängen dafür an **einer** Station: Sie öffnen deren Anzeige und
+nennen ihre Kachel, `http://<station>:5000/display?kachel=1`, `2`, `3` …
+
+- Jeder Schirm fragt die Uhr der Station (`/api/widgets/zeit`) und rechnet
+  daraus, wo das Video gerade sein muss. Eine Uhrzeit per NTP braucht er nicht.
+- Bis 0,3 s Versatz regelt er mit höchstens 2 % Tempo nach, darüber springt er.
+  Ein Schirm, der neu startet, findet von allein in den Takt.
+- Das Video läuft in Schleife und ohne Ton. Eine Schleife ohne Schnitt am Ende
+  und häufige Vollbilder (z. B. alle 2 Sekunden) helfen beim Einsteigen.
+- Jeder Schirm dekodiert das **ganze** Video und zeigt seinen Ausschnitt. Ein
+  4K-Video verlangt also 4K-Dekodierung auf jedem Rechner.
+- Rahmenbreiten zwischen den Schirmen werden nicht ausgeglichen.
+
+Gemessen mit vier Browserfenstern auf einem Mac (1080p, 25 Bilder/s): nach
+wenigen Sekunden höchstens 23 ms Abstand, also unter einem Bild (40 ms). Auf Raspberry Pis im Netz ist es **nicht gemessen**.
 
 ## Verhalten im Betrieb
 

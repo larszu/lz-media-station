@@ -22,7 +22,7 @@ den Überblick; hier steht das Wie und — wichtiger — das **Warum**.
 | [Auslöser](ausloeser.md) | Wenn … dann …: Webhook (Home Assistant, Node-RED), Taster, Uhrzeit, Video zu Ende, Zonenwechsel → Layout einblenden, Meldung, Schirm schwarz |
 | [Architektur 3.0](architektur-v3.md) | Layouts und Regionen mit gemischten Playlists, Gültigkeit je Eintrag, Ereignisse (SSE) statt Polling, Befehle an die Anzeige, Vorschau, Erweiterungspunkte |
 | [Lizenz: Free und Pro](lizenz.md) | Free (ein Bildschirm, Playlist, Vollbild, Vorschau) und Pro; Lizenzpflicht heute aus; Übergangsregel für laufende Installationen; Lizenzdatei einspielen, Ablageort, Release-Sperre |
-| [Widgets](widgets.md) | Uhr, Text-Folie mit Vorlagen, Laufschrift, Wetter, Nachrichten (RSS), Kalender (ICS), QR-Code, Webseite, Zähler, Live-Quelle (USB) und eigene HTML-Widgets; Proxys mit Zwischenspeicher, Verhalten ohne Netz |
+| [Widgets](widgets.md) | Uhr, Text-Folie mit Vorlagen, Laufschrift, Wetter, Nachrichten (RSS), Kalender (ICS), QR-Code, Webseite, Zähler, Live-Quelle (USB), Videowand und eigene HTML-Widgets; Proxys mit Zwischenspeicher, Verhalten ohne Netz |
 
 ## Zwei Dinge, die überall gelten
 

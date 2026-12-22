@@ -205,12 +205,20 @@
   "Die Live-Quelle läuft nur auf dem Schirm direkt an der Station (localhost)": "The live source only runs on the screen at the station itself (localhost)",
   "Der Browser darf nicht auf die Kamera zugreifen": "The browser is not allowed to use the camera",
   "Das Gerät wird von einem anderen Programm benutzt": "The device is in use by another program",
-  "Kein Signal": "No signal"
+  "Kein Signal": "No signal",
+  "Videowand": "Video wall",
+  "Videodatei": "Video file",
+  "Ein Video in Schleife über mehrere Schirme, alle im selben Takt. Ohne Ton. Jeder Schirm öffnet /display?kachel=1, 2, 3 …": "One looping video across several screens, all in step. No sound. Each screen opens /display?kachel=1, 2, 3 …",
+  "Schirme nebeneinander": "Screens side by side",
+  "Schirme übereinander": "Screens on top of each other",
+  "Kachel, wenn die Adresse keine nennt (1 = oben links)": "Tile if the address names none (1 = top left)",
+  "Kein Video gewählt": "No video chosen"
  },
  "muster": [
   ["^Feed nicht erreichbar: (.+)$", "Feed unreachable: {1}"],
   ["^Wetter nicht verfügbar: (.+)$", "Weather not available: {1}"],
   ["^Kalender nicht erreichbar: (.+)$", "Calendar unreachable: {1}"],
+  ["^Video nicht abspielbar: (.+)$", "Video cannot be played: {1}"],
   ["^Gerät nicht gefunden: (.+)$", "Device not found: {1}"],
   ["^Unbekanntes Widget: (.+)$", "Unknown widget: {1}"],
   ["^Widget „(.+)\" konnte nicht dargestellt werden$", "Widget \"{1}\" could not be rendered"],

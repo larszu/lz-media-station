@@ -22,6 +22,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import tempfile
 import unittest
 from datetime import datetime
@@ -366,6 +367,7 @@ class UeberDieApi(unittest.TestCase):
             self.assertEqual(r.status_code, 400)
             self.assertIn("http", r.get_json()["fehler"])
             self.assertEqual(c.get("/api/widgets/ics").status_code, 400)
+            self.assertAlmostEqual(c.get("/api/widgets/zeit").get_json()["ms"], time.time() * 1000, delta=5000)
             self.assertEqual(c.get("/api/widgets/wetter?lat=x&lon=1").status_code, 400)
             self.assertEqual(c.get("/api/widgets/einbettbar?url=gopher://x").status_code, 400)
 

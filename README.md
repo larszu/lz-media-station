@@ -63,8 +63,8 @@ a different route:
 | **Hardware** | A Raspberry Pi or any computer with a browser — every connected screen counts | Dedicated player per screen |
 | **Setup** | Scan the QR code on the start page, three steps to the first content | Installer or IT project |
 
-What it deliberately does **not** do (yet): frame-accurate video walls,
-automatic transcoding, PDF/PowerPoint import — see the
+What it deliberately does **not** do (yet): keep one video in step across
+several stations (the video wall needs all screens on one station) — see the
 [issues](https://github.com/larszu/lz-media-station/issues).
 
 ---
@@ -120,7 +120,7 @@ Details, licence and edition, third-party licences ([`THIRD_PARTY_NOTICES.md`](T
   schedule), ticker, weather (Open-Meteo, no key), news (RSS/Atom), calendar
   (ICS, also as room occupancy), **menu from Excel, CSV or text** (today or
   the week), QR code (built in, offline), web page with
-  embed check, countdown, live picture of a USB capture stick, and **your own HTML widgets** from `widgets/<name>/`.
+  embed check, countdown, live picture of a USB capture stick, **video wall** (one video across several screens in step), and **your own HTML widgets** from `widgets/<name>/`.
   Feeds and weather go through the core (`/api/widgets/*`, cached); without
   network the last state stays on screen — see [`docs/widgets.md`](docs/widgets.md)
 - **IPTV channel**: the whole display including the weekly schedule as a TV
@@ -717,6 +717,7 @@ All endpoints under `http://<pi-ip>:5000`.
 
 | Method | Path | Description |
 |---|---|---|
+| GET | `/api/widgets/zeit` | Clock of the station in milliseconds (beat of the video wall) |
 | GET | `/api/widgets/rss` | `?url=&anzahl=` — RSS 2.0/Atom parsed: `{titel, eintraege[], veraltet}` |
 | GET | `/api/widgets/ics` | `?url=&tage=` — iCalendar events, recurrences (DAILY/WEEKLY) expanded |
 | GET | `/api/widgets/wetter` | `?lat=&lon=&einheit=c\|f` — current weather and 4 days (Open-Meteo) |
@@ -811,7 +812,7 @@ This README is the overview. Topics that need more than a paragraph live in
 | [Triggers](docs/ausloeser.md) | When … then …: webhook, button, time, video ended, zone change → layout, message, screen off |
 | [Architecture 3.0](docs/architektur-v3.md) | Layouts and regions, validity per item, SSE instead of polling, commands, preview, extension points |
 | [Licence: Free and Pro](docs/lizenz.md) | Free and Pro, licence requirement (off today), transition rule for running installations, licence file and its location |
-| [Widgets](docs/widgets.md) | Clock, text slide, ticker, weather, RSS, calendar, QR, web page, counter, live source (USB), custom HTML widgets; proxies, cache, behaviour without network |
+| [Widgets](docs/widgets.md) | Clock, text slide, ticker, weather, RSS, calendar, QR, web page, counter, live source (USB), video wall, custom HTML widgets; proxies, cache, behaviour without network |
 
 **Two rules apply everywhere:** without a measurement nothing is invented — if
 the sensor, the camera or the contact to the clock station is missing, there is
