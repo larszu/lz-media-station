@@ -71,6 +71,10 @@ jobs:
             # damit der Lauf nicht still auf eine Arch zusammenschrumpft, wenn
             # jemand die Konfig anfasst.
             build_args: --mac --x64 --arm64
+          - os: ubuntu-latest
+            name: linux
+            # AppImage: ohne Installation lauffähig, auf jeder gängigen Distribution
+            build_args: --linux AppImage --x64
 
     runs-on: ${{ matrix.os }}
 
@@ -197,7 +201,7 @@ jobs:
         run: |
           set -eu
           shopt -s nullglob
-          dateien=(dist/*.exe dist/*.dmg dist/*.blockmap)
+          dateien=(dist/*.exe dist/*.dmg dist/*.AppImage dist/*.blockmap)
           if [ "${#dateien[@]}" -eq 0 ]; then
             echo "Keine Installer in dist/ -- electron-builder hat nichts erzeugt."
             exit 1
@@ -213,6 +217,7 @@ jobs:
           path: |
             station-manager/dist/*.exe
             station-manager/dist/*.dmg
+            station-manager/dist/*.AppImage
             station-manager/dist/*.blockmap
           if-no-files-found: error
           retention-days: 1
@@ -242,6 +247,7 @@ jobs:
           }
           pruefe '.exe' 'Windows-Installer/Portable (windows-Job)'
           pruefe '.dmg' 'macOS-Download (macos-Job)'
+          pruefe '.AppImage' 'Linux-AppImage (linux-Job)'
           if [ "$fehlt" -ne 0 ]; then
             echo
             echo "Erst den fehlenden Build-Job reparieren, dann die fehlgeschlagenen Jobs neu starten."
