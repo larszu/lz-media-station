@@ -212,7 +212,12 @@
   "Schirme nebeneinander": "Screens side by side",
   "Schirme übereinander": "Screens on top of each other",
   "Kachel, wenn die Adresse keine nennt (1 = oben links)": "Tile if the address names none (1 = top left)",
-  "Kein Video gewählt": "No video chosen"
+  "Kein Video gewählt": "No video chosen",
+  "Grafik (OGraf)": "Graphic (OGraf)",
+  "Eine OGraf-Grafik aus grafiken/, etwa eine Bauchbinde. Zeigen, ausblenden und ändern in der Verwaltung oder per Companion.": "An OGraf graphic from grafiken/, such as a lower third. Show, hide and change it in the admin or from Companion.",
+  "Grafik": "Graphic",
+  "Gleich zeigen (sonst erst auf Befehl)": "Show right away (otherwise only on command)",
+  "Keine Grafik gewählt": "No graphic chosen"
  },
  "muster": [
   ["^Feed nicht erreichbar: (.+)$", "Feed unreachable: {1}"],
@@ -220,6 +225,9 @@
   ["^Kalender nicht erreichbar: (.+)$", "Calendar unreachable: {1}"],
   ["^Video nicht abspielbar: (.+)$", "Video cannot be played: {1}"],
   ["^Gerät nicht gefunden: (.+)$", "Device not found: {1}"],
+  ["^Grafik '(.*)' gibt es nicht unter grafiken/$", "Graphic '{1}' does not exist in grafiken/"],
+  ["^Grafik '(.*)' steht in keinem Layout$", "Graphic '{1}' is not in any layout"],
+  ["^Grafik: (.+)$", "Graphic: {1}"],
   ["^Unbekanntes Widget: (.+)$", "Unknown widget: {1}"],
   ["^Widget „(.+)\" konnte nicht dargestellt werden$", "Widget \"{1}\" could not be rendered"],
   ["^Seite lässt sich nicht einbetten \\((.+)\\)$", "Page cannot be embedded ({1})"],

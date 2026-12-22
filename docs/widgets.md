@@ -187,6 +187,14 @@ Einrichten, siehe auch [Gleichtakt](gleichtakt.md#videowand):
 | `einstellungen` | Eine Zeile je `schluessel=wert` |
 | `reload_s` | Neu laden (0 = nie) |
 
+### `ograf` — OGraf-Grafik
+| Feld | Bedeutung |
+|---|---|
+| `grafik` | Kennung (`id`) aus der `*.ograf.json` |
+| `sofort` | Gleich zeigen, sonst erst auf Befehl |
+
+Für Bauchbinden, Spielstände und Tafeln, siehe [Grafiken im OGraf-Format](#grafiken-im-ograf-format).
+
 ### `zaehler` — Countdown / Count-up
 | Feld | Bedeutung |
 |---|---|
@@ -194,6 +202,37 @@ Einrichten, siehe auch [Gleichtakt](gleichtakt.md#videowand):
 | `modus` | `countdown` (bis) oder `countup` (seit) |
 | `beschriftung`, `danach` | Zeile darüber; Text, wenn der Zeitpunkt erreicht ist |
 | `sekunden` | Sekunden zeigen |
+
+## Grafiken im OGraf-Format
+
+[OGraf](https://ograf.ebu.io) ist das offene Format der EBU für Sendegrafiken im
+Browser. Die Station spielt Grafiken der Version 1:
+
+1. Den Ordner der Grafik nach `grafiken/` legen, also `grafiken/<ordner>/<name>.ograf.json`
+   mit allen Dateien daneben. `grafiken/bauchbinde/` ist die Vorlage.
+2. Im Layout-Editor eine Region mit dem Widget **Grafik (OGraf)** anlegen.
+3. Bedienen unter **Abspielen → Grafiken bedienen** oder über HTTP.
+
+| Aktion (`POST /api/ograf/<id>/…`) | Inhalt | Wirkung |
+|---|---|---|
+| `play` | – | Zeigen; steht die Grafik schon, der nächste Schritt. Hinter dem letzten Schritt blendet sie aus |
+| `play` | `{"schritt": 0, "daten": {"name": "Erika Muster"}}` | Texte setzen und genau diesen Schritt zeigen |
+| `update` | `{"daten": {"name": "Max Muster"}}` | Texte ändern, ohne ein- oder auszublenden |
+| `stop` | – | Ausblenden |
+| `aktion` | `{"id": "highlight", "inhalt": null}` | Eine eigene Aktion der Grafik (`customActions`) |
+
+Für einen Knopf in [Companion](ausloeser.md#knöpfe-in-bitfocus-companion): Methode
+`POST`, Pfad und Inhalt aus der Tabelle. Texte und Zustand überstehen einen
+Neustart der Station. Steuern lässt sich nur, was in einem Layout steht.
+
+- `GET /api/ograf` nennt alle Grafiken mit Feldern und Aktionen, dazu die
+  unbrauchbaren mit Grund.
+- Die Verwaltung zeigt die einfachen Felder (Text, Zahl, Ja/Nein). Listen und
+  verschachtelte Daten gehen nur über HTTP.
+- Eine Grafik läuft in einem abgeschotteten Rahmen. `localStorage` und Anfragen
+  an die Station gehen darin nicht.
+- Nur Grafiken für Livebetrieb (`supportsRealTime`). `renderRequirements` wertet
+  die Station nicht aus.
 
 ## Eigene Widgets bauen
 
@@ -236,7 +275,7 @@ Zwischenspeicher hält höchstens 200 Adressen; die ältesten fallen heraus.
 | Aufruf | Bedeutung |
 |---|---|
 | `render(el, widget, ctx)` | Zeichnet `widget` in `el`; gibt `{ stop() }` zurück. `ctx`: `{ zeit, jetzt(), sprache, region, layout, stationsname, vorschau }` |
-| `katalog()` | `[{ typ, name, beschreibung, felder: [{ key, label, typ, default, optionen?, min?, max? }] }]` — Feldtypen `text`, `zahl`, `farbe`, `auswahl`, `bool`, `url`, `textarea` |
+| `katalog()` | `[{ typ, name, beschreibung, felder: [{ key, label, typ, default, optionen?, min?, max? }] }]` — Feldtypen `text`, `zahl`, `farbe`, `auswahl`, `bool`, `url`, `textarea`, `datei`, `grafik` |
 | `stopAll()` | Hält alle laufenden Widgets an |
 | `qr.matrix(text, {maske?})`, `qr.svg(text, {farbe, hintergrund})` | Der QR-Encoder, auch unter Node ohne DOM (`require`) |
 

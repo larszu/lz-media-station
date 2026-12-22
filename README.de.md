@@ -119,7 +119,8 @@ Einzelheiten, Lizenz und Edition, Drittlizenzen ([`THIRD_PARTY_NOTICES.md`](THIR
   Zeitsteuerung), Laufschrift, Wetter (Open-Meteo, ohne Schlüssel),
   Nachrichten (RSS/Atom), Kalender (ICS, auch als Raumbelegung),
   **Speiseplan aus Excel, CSV oder Text** (heute oder die Woche), QR-Code
-  (eingebaut, offline), Webseite mit Einbettungsprüfung, Zähler, Live-Bild eines USB-Capture-Sticks, **Videowand** (ein Video über mehrere Schirme im selben Takt) und **eigene
+  (eingebaut, offline), Webseite mit Einbettungsprüfung, Zähler, Live-Bild eines USB-Capture-Sticks, **Videowand** (ein Video über mehrere Schirme im selben Takt),
+  **OGraf-Grafiken** (EBU-Format: Bauchbinden, Spielstände, Tafeln) aus `grafiken/` und **eigene
   HTML-Widgets** aus `widgets/<name>/`. Feeds und Wetter laufen über den Kern
   (`/api/widgets/*`, zwischengespeichert); ohne Netz bleibt der letzte Stand
   stehen — siehe [`docs/widgets.md`](docs/widgets.md)
@@ -603,6 +604,8 @@ keinen Player-Prozess.)
 | `zeitplan.py` | Öffnungszeiten (rein, ohne Uhr — deshalb testbar) |
 | `statistik.py` | Besuche zählen, auswerten, atomar speichern |
 | `gesundheit.py` | Zustandsprüfung (rein, Lage wird hereingereicht) |
+| `ograf.py` | OGraf-Grafiken: Manifeste lesen, Vorgaben, was gerade zu sehen ist, welche Aufrufe eine Aktion bedeutet — rein |
+| `api_ograf.py` | Blueprint: `/api/ograf/*`, liefert die Dateien einer Grafik aus |
 | `medien_check.py` | Beurteilt hochgeladene Videos (ffprobe optional) |
 | `umwandlung.py` | Videos für den Pi umwandeln: ffmpeg-Befehl, Fortschritt, Warteschlange mit einem Auftrag zur Zeit |
 | `api_umwandlung.py` | Blueprint: `/api/umwandlung/*`, Hook nach dem Upload |
@@ -728,6 +731,9 @@ Alle Endpoints unter `http://<pi-ip>:5000`.
 | Method | Path | Beschreibung |
 |---|---|---|
 | GET | `/api/widgets/zeit` | Uhr der Station in Millisekunden (Takt der Videowand) |
+| GET | `/api/ograf` · `/api/ograf/<id>` | OGraf-Grafiken unter `grafiken/` mit Feldern, Aktionen und Stand; unbrauchbare mit Grund |
+| POST | `/api/ograf/<id>/<aktion>` | `play` `stop` `update` `aktion` — [`docs/widgets.md`](docs/widgets.md) |
+| GET | `/grafiken/<ordner>/<pfad>` | Dateien einer Grafik — nur aus ihrem Ordner |
 | GET | `/api/widgets/rss` | `?url=&anzahl=` — RSS 2.0/Atom geparst: `{titel, eintraege[], veraltet}` |
 | GET | `/api/widgets/ics` | `?url=&tage=` — iCalendar-Termine, Wiederholungen (DAILY/WEEKLY) ausgerollt |
 | GET | `/api/widgets/wetter` | `?lat=&lon=&einheit=c\|f` — aktuelles Wetter und 4 Tage (Open-Meteo) |
@@ -823,7 +829,7 @@ stehen in [`docs/`](docs/README.md) — dort steht das Wie und, wichtiger, das
 | [Auslöser](docs/ausloeser.md) | Wenn … dann …: Webhook, Taster, Uhrzeit, Video zu Ende, Zonenwechsel → Layout, Meldung, Schirm aus |
 | [Architektur 3.0](docs/architektur-v3.md) | Layouts und Regionen, Gültigkeit je Eintrag, SSE statt Polling, Befehle, Vorschau, Erweiterungspunkte |
 | [Lizenz: Free und Pro](docs/lizenz.md) | Free und Pro, Lizenzpflicht (heute aus), Übergangsregel für laufende Installationen, Lizenzdatei und Ablageort |
-| [Widgets](docs/widgets.md) | Uhr, Text-Folie, Laufschrift, Wetter, RSS, Kalender, QR, Webseite, Zähler, Live-Quelle (USB), Videowand, eigene HTML-Widgets; Proxys, Zwischenspeicher, Verhalten ohne Netz |
+| [Widgets](docs/widgets.md) | Uhr, Text-Folie, Laufschrift, Wetter, RSS, Kalender, QR, Webseite, Zähler, Live-Quelle (USB), Videowand, OGraf-Grafiken, eigene HTML-Widgets; Proxys, Zwischenspeicher, Verhalten ohne Netz |
 
 **Zwei Regeln gelten überall:** Ohne Messung wird nichts erfunden — fehlt der
 Sensor, die Kamera oder der Kontakt zum Taktgeber, gibt es *keinen* Wert, die

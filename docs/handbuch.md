@@ -157,6 +157,7 @@ Wird eine Region auf **Widget** gestellt, erscheint eine Liste:
 | **QR-Code** | Ein Code zu einer Adresse, zum Beispiel zum Programm auf dem Handy |
 | **Webseite** | Eine Internetseite, die regelmäßig neu lädt |
 | **Zähler** | Countdown bis zu einem Termin |
+| **Grafik (OGraf)** | Bauchbinde oder Tafel im OGraf-Format; bedient wird sie unter **Abspielen → Grafiken bedienen** (siehe [Widgets](widgets.md#grafiken-im-ograf-format)) |
 | **Eigenes HTML** | Selbst gebaute Anzeigen (für Fortgeschrittene, siehe [Widgets](widgets.md)) |
 
 Wetter, Nachrichten und Kalender brauchen Internet. Fällt es aus, bleibt der

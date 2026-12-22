@@ -506,6 +506,11 @@
                 eingabe = '<input type="text" id="' + id + '" value="' + escAttr(String(v)) + '" placeholder="' + escAttr(tr('Datei hochladen')) + '"' + on + '>' +
                     '<input type="file" accept="' + escAttr(f.accept || '') + '" onchange="LZ_EDITOR.dateiHoch(\'' + escAttr(f.key) + '\',\'' + escAttr(f.ziel || 'daten') + '\',this)">';
                 break;
+            case 'grafik':
+                // Die Auswahl kommt von der Station; bis dahin steht nur der Wert da.
+                eingabe = '<select id="' + id + '"' + on + '><option>' + esc(String(v)) + '</option></select>';
+                fuelleGrafiken(id, String(v));
+                break;
             case 'auswahl':
                 eingabe = '<select id="' + id + '"' + on + '>' + (f.optionen || []).map(function (o) {
                     var w = (o && typeof o === 'object') ? o.wert : o;
@@ -517,6 +522,18 @@
         }
         var breit = f.typ === 'textarea' || f.typ === 'url' || f.typ === 'datei' ? ' span-2' : '';
         return '<div class="form-group' + breit + '"><label for="' + id + '">' + esc(f.label || f.key) + '</label>' + eingabe + '</div>';
+    }
+
+    async function fuelleGrafiken(id, wert) {
+        var g = [];
+        try { g = (await (await fetch('/api/ograf')).json()).grafiken; } catch (e) { /* nur der bisherige Wert */ }
+        var sel = el(id);
+        if (!sel) return;
+        if (wert && !g.some(function (x) { return x.id === wert; })) g.push({ id: wert, name: wert });
+        sel.innerHTML = '';
+        sel.add(new Option(tr('– bitte wählen –'), ''));
+        g.forEach(function (x) { sel.add(new Option(x.name, x.id)); });
+        sel.value = wert;
     }
 
     /* ---- Oeffentliche Aktionen (aus dem Template) ---- */

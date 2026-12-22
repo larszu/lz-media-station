@@ -48,6 +48,6 @@ def init(app, controller):
 
     @app.errorhandler(InternalServerError)
     def unerwarteter_fehler(_fehler):
-        if request.path.startswith(("/api/", "/media/", "/widgets/")):
+        if request.path.startswith(("/api/", "/media/", "/widgets/", "/grafiken/")):
             return jsonify({"error": FEHLERTEXT}), 500
         return render_template("fehler.html", anzeige=request.path == "/display"), 500
