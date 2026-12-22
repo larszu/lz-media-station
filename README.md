@@ -911,8 +911,10 @@ Current state: the interfaces still use the previous look — Deep Navy backgrou
 |---|---|
 | `static/brand/` | Favicon, app icon (192/512, Apple Touch), signet "lz.", main logo and word mark as outlines — web admin, start page, display, project page |
 | `static/manifest.webmanifest` | Name and icons when the admin is added to a phone's home screen |
-| `station-manager/build/` | App icon of the Station Manager (`icon.png`, `icon.ico`) for electron-builder |
+| `station-manager/build/` | App icon of the Station Manager (`icon.png`, `icon.ico`, `icon.icns`) for electron-builder |
 | `station-manager/renderer/brand/` | Signet, main logo and window icon of the desktop app |
+
+The product icon comes from the icon family in [larszu/lz-icons](https://github.com/larszu/lz-icons) (product key `lz-media-station`) — never redraw it, only copy it over.
 
 The Pi's desktop entries (`install_pi.sh`, `LZ_Media_Station.desktop`) use `static/brand/icon-512.png`. Below 640 px width the signet drops out of the header.
 
