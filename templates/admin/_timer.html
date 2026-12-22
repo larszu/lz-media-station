@@ -1,0 +1,15 @@
+<!-- Timer bedienen (#54). Skript: static/module/timer.js, englische Texte:
+     static/i18n/timer.en.js. Erscheint, sobald ein Layout einen Timer hat. -->
+<style>
+.timer-zeile { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--border); }
+.timer-zeile .name { font-weight: 600; flex: 1 1 120px; overflow-wrap: anywhere; }
+.timer-zeile .zeit { font-size: 1.8rem; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 5ch; text-align: right; }
+.timer-zeile .zeit.steht { color: var(--text-dim); }
+.timer-zeile .zeit.ende { color: var(--danger); }
+.timer-zeile input { width: 6.5em; }
+</style>
+<section class="card" id="card-timer" hidden>
+    <h2>Timer bedienen</h2>
+    <div id="timer-liste"></div>
+    <div id="timer-feedback" class="feedback" aria-live="polite"></div>
+</section>
