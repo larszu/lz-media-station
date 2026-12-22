@@ -33,9 +33,9 @@ Optionale Hardware und Programme:
 
 | | Anforderung | Quelle |
 |---|---|---|
-| Windows | Windows 10 oder 11, x64 (Installer und portable Fassung) | Electron 31, `station-manager/package.json` |
-| macOS | macOS 10.15 oder neuer, Intel (x64) und Apple Silicon (arm64) als getrennte DMGs | Electron 31, `.github/workflows/release.yml` |
-| Linux | AppImage ist konfiguriert, wird aber nicht veröffentlicht | `station-manager/package.json` |
+| Windows | Windows 10 oder 11, x64 (Installer und portable Fassung) | Electron 45, `station-manager/package.json` |
+| macOS | macOS 13 oder neuer, Intel (x64) und Apple Silicon (arm64) als getrennte DMGs | Electron 45, `.github/workflows/release.yml` |
+| Linux | AppImage, x64 | `station-manager/package.json`, `.github/workflows/release.yml` |
 | RAM, GPU | **nicht geprüft** | |
 | Netz | dasselbe LAN wie die Stationen (mDNS `_lzstation._tcp`) oder Station per Adresse eintragen | [Handbuch](handbuch.md) |
 | Stationen | LZ Media Station ab 2.1.0; Layouts, Programm und Sofortmeldung ab 3.0 | `station-manager/README.md` |

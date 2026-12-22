@@ -90,7 +90,7 @@ On a Raspberry Pi, `install_pi.sh` sets up the service and the kiosk — see
 
 | | Station | Station Manager |
 |---|---|---|
-| System | Raspberry Pi OS Bookworm (Wayland/labwc) via `install_pi.sh`; macOS, Windows, Linux with Python 3.10+ (CI: 3.11) | Windows 10/11 x64; macOS 10.15+ Intel and Apple Silicon |
+| System | Raspberry Pi OS Bookworm (Wayland/labwc) via `install_pi.sh`; macOS, Windows, Linux with Python 3.10+ (CI: 3.11) | Windows 10/11 x64; macOS 13+ Intel and Apple Silicon |
 | Display | Chromium, Chrome or Edge in full screen; other devices with a current browser | — |
 | Hardware | Pi model, RAM, GPU not tested; the media check recommends videos up to Full HD, H.264, 30 fps | RAM, GPU not tested |
 | Optional | HC-SR04 or push button on GPIO, USB webcam with `requirements-camera.txt`, `ffmpeg`, `cec-client` | same LAN as the stations (mDNS) |
