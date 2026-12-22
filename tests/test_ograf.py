@@ -50,7 +50,10 @@ class Manifeste(unittest.TestCase):
         for wert, stueck in (({"id": None}, "id"), ({"id": "a/b"}, "id"), ({"main": "../geheim.js"}, "main"),
                              ({"main": "fehlt.mjs"}, "main"), ({"$schema": "https://example.org"}, "$schema"),
                              ({"supportsRealTime": False}, "supportsRealTime"), ({"stepCount": -2}, "stepCount"),
-                             ({"stepCount": True}, "stepCount")):
+                             ({"stepCount": True}, "stepCount"), ({"customActions": 5}, "customActions"),
+                             # Sonst reisst eine kaputte Grafik /api/ograf fuer alle um.
+                             ({"schema": {"default": "x"}}, "schema"), ({"schema": {"properties": {"a": None}}}, "schema"),
+                             ({"schema": [1]}, "schema")):
             with self.subTest(wert=wert):
                 lege_an(self.d, **wert)
                 gut, schlecht = O.grafiken(self.d)

@@ -52,7 +52,13 @@ def lies_manifest(pfad):
     main = os.path.realpath(os.path.join(ordner, m["main"]))
     if not main.startswith(ordner + os.sep) or not os.path.isfile(main):
         raise ValueError(f"main: {m['main']} liegt nicht im Ordner der Grafik")
-    schema = m.get("schema") if isinstance(m.get("schema"), dict) else {}
+    schema = m.get("schema") if m.get("schema") is not None else {}
+    felder = schema.get("properties", {}) if isinstance(schema, dict) else None
+    if not isinstance(felder, dict) or not all(isinstance(f, dict) for f in felder.values()) \
+            or not isinstance(schema.get("default", {}), dict):
+        raise ValueError("schema: muss ein Objekt mit Feldern beschreiben")
+    if not isinstance(m.get("customActions") or [], list):
+        raise ValueError("customActions: muss eine Liste sein")
     return {"id": m["id"], "name": m["name"], "beschreibung": str(m.get("description") or ""),
             "main": f"/grafiken/{os.path.basename(ordner)}/{os.path.relpath(main, ordner).replace(os.sep, '/')}",
             "schema": schema, "schritte": schritte,
