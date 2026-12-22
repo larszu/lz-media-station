@@ -137,6 +137,7 @@ window.LZ_I18N_EN = /*JSON*/{
   "Erneut prüfen": "Check again",
   "Erneut versuchen": "Try again",
   "Keine Verbindung zu GitHub. Die App läuft ohne Update normal weiter.": "No connection to GitHub. The app keeps working normally without the update.",
+  "Gerade werden Dateien an Stationen übertragen. Bitte warte, bis das fertig ist.": "Files are being transferred to stations. Please wait until that is done.",
   "Der Station Manager beendet sich, danach läuft das Installationsprogramm.": "The Station Manager quits, then the installer runs.",
   "Es öffnet sich ein Fenster, aus dem du die App in den Ordner „Programme“ ziehst.": "A window opens; drag the app from it into the Applications folder.",
   "Die neue Datei liegt im Ordner „Downloads“. Beende die App und starte künftig die neue Datei.": "The new file is in your Downloads folder. Quit the app and start the new file from now on.",

@@ -41,6 +41,7 @@ Module._load = function (name, ...rest) {
 const PIN = '4711';
 const gesehen = [];
 let laeuft = true;
+let hochladen = null;   // haelt die Antwort auf eine Uebertragung fest
 
 const station = http.createServer((req, res) => {
     gesehen.push({ weg: `${req.method} ${req.url}`, manager: req.headers['x-lz-manager'], pin: req.headers['x-lz-pin'] });
@@ -55,6 +56,7 @@ const station = http.createServer((req, res) => {
             digest: `sha256:${crypto.createHash('sha256').update(PAKET).digest('hex')}` }] : [] });
     }
     if (req.url.startsWith('/download/')) { res.writeHead(200); return res.end(PAKET); }
+    if (req.url.startsWith('/api/upload/')) { req.resume(); hochladen = () => json(200, { ok: true }); return; }
     if (req.url === '/api/layouts') return json(200, { layouts: { 'zone-near': { name: 'Nah' } }, zonen: {} });
     if (req.url === '/api/stop' && req.method === 'POST') {
         if (req.headers['x-lz-pin'] !== PIN) return json(401, { error: 'Anmeldung erforderlich', zugang: 'pin' });
@@ -102,6 +104,17 @@ async function pruefe(port) {
     await warte(() => gesehen.some(g => g.weg === 'GET /admin'), 'Verwaltung geholt');
     await warte(() => js('document.getElementById("detail-frame").executeJavaScript("!!document.getElementById(\'da\')").catch(() => false)'), 'Verwaltung sichtbar');
     await js('document.getElementById("detail-close").click()');
+
+    // „App beenden“ nach einem Update wartet auf eine laufende Uebertragung.
+    const video = path.join(ordner, 'a.mp4'); fs.writeFileSync(video, 'x');
+    await js(`window.station.listStations().then(l => { window.fertig = window.station.uploadTo([l[0].id], 'videos', [${JSON.stringify(video)}]); })`);
+    await warte(() => hochladen, 'Uebertragung laeuft');
+    await js('window.station.beenden()');
+    assert.ok(!geoeffnet.includes('quit'), 'die App hat sich mitten in der Uebertragung beendet');
+    hochladen(); await js('window.fertig');
+    await js('window.station.beenden()');
+    assert.ok(geoeffnet.includes('quit'), 'nach der Uebertragung beendet sie sich nicht');
+    geoeffnet.length = 0;
 
     // Update: jeder Schritt erst auf Knopfdruck.
     const text = () => js('document.getElementById("update-text").textContent');

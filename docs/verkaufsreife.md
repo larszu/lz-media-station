@@ -116,6 +116,8 @@ sonst wird es gelöscht und die installierte Version bleibt.
 | macOS | öffnet das DMG; die App in den Ordner „Programme“ ziehen |
 | Linux | macht das AppImage ausführbar und zeigt es im Ordner |
 
+Läuft noch eine Übertragung an Stationen, wartet das Beenden.
+
 Ein signiertes Update-Manifest gibt es noch nicht: Die Prüfsumme kommt von
 GitHub wie die Datei selbst. Von Hand geht es über die
 [Release-Seite](https://github.com/larszu/lz-media-station/releases/latest).

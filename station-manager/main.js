@@ -393,7 +393,10 @@ ipcMain.handle('media:pickFiles', async (_e, type) => {
     });
     return r.canceled ? [] : r.filePaths;
 });
-ipcMain.handle('media:uploadToStations', async (_e, ids, type, files) => {
+// Laufende Uebertragungen: solange beendet ein Update die App nicht.
+let uebertragungen = 0;
+const alsUebertragung = (tun) => async (...a) => { uebertragungen++; try { return await tun(...a); } finally { uebertragungen--; } };
+ipcMain.handle('media:uploadToStations', alsUebertragung(async (_e, ids, type, files) => {
     // Upload each file to each station via multipart POST
     const results = [];
     for (const id of ids) {
@@ -411,8 +414,8 @@ ipcMain.handle('media:uploadToStations', async (_e, ids, type, files) => {
         }
     }
     return results;
-});
-ipcMain.handle('config:pushToStations', async (_e, ids, partialConfig) => {
+}));
+ipcMain.handle('config:pushToStations', alsUebertragung(async (_e, ids, partialConfig) => {
     const results = [];
     for (const id of ids) {
         const s = stations.get(id);
@@ -424,7 +427,7 @@ ipcMain.handle('config:pushToStations', async (_e, ids, partialConfig) => {
         } catch (e) { results.push({ id, ok: false, error: e.message }); }
     }
     return results;
-});
+}));
 
 // ---- Updates (update.js): pruefen, laden, installieren — jeder Schritt auf Knopfdruck ----
 // LZ_UPDATE_API gilt nur beim Start aus dem Quelltext (Rauchtest); die
@@ -441,6 +444,7 @@ const updates = update.erzeuge({
     },
     ordner: app.getPath('downloads'),
     hole: (url, o) => net.fetch(url, o),
+    beschaeftigt: () => uebertragungen > 0,
     melde: (z) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('update:stand', z); },
     ...updateQuelle,
 });
@@ -457,13 +461,15 @@ ipcMain.handle('update:installieren', async () => {
         shell.showItemInFolder(f.pfad);
         return { ok: true, art: f.art };
     }
+    // Waehrend der Pruefung kann eine Uebertragung begonnen haben.
+    if (f.art === 'setup' && !updates.darfBeenden()) return { ok: false };
     const fehler = await shell.openPath(f.pfad);
     if (fehler) return { ok: false, fehler };
     // Der Windows-Installer ersetzt die laufende App; sie macht ihm Platz.
     if (f.art === 'setup') setTimeout(() => app.quit(), 1000);
     return { ok: true, art: f.art };
 });
-ipcMain.handle('app:beenden', () => app.quit());
+ipcMain.handle('app:beenden', () => { if (updates.darfBeenden()) app.quit(); });
 
 // Multipart uploader (raw, no extra deps)
 function uploadFile(host, port, type, filePath, extraHeaders = {}) {

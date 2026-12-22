@@ -101,9 +101,10 @@ function freierPfad(ordner, name) {
  * @param o.rechner   {plattform, arch, portabel}
  * @param o.ordner    wohin geladen wird
  * @param o.hole      fetch-Funktion (Electron: net.fetch, kennt den Proxy des Systems)
+ * @param o.beschaeftigt  () => true, solange eine Uebertragung laeuft
  * @param o.melde     bekommt den Zustand bei jeder Aenderung
  */
-function erzeuge({ aktuell, rechner, ordner, hole, melde = () => {}, api = API, dateien = DATEIEN }) {
+function erzeuge({ aktuell, rechner, ordner, hole, melde = () => {}, beschaeftigt = () => false, api = API, dateien = DATEIEN }) {
     let z = { stand: 'unbekannt', aktuell, seite: SEITE };
     let pfad = null, abbruch = null;
 
@@ -173,9 +174,19 @@ function erzeuge({ aktuell, rechner, ordner, hole, melde = () => {}, api = API, 
 
     const abbrechen = () => { if (abbruch) abbruch.abort(); return true; };
 
+    /** Darf sich die App jetzt beenden? Mitten in einer Uebertragung nicht. */
+    function darfBeenden() {
+        const frei = !beschaeftigt();
+        const grund = frei ? null : 'Gerade werden Dateien an Stationen übertragen. Bitte warte, bis das fertig ist.';
+        if (z.stand === 'geladen' && z.grund !== grund) setze({ grund });
+        return frei;
+    }
+
     /** Direkt vor dem Oeffnen: ist es noch die geprueft geladene Datei? */
     async function freigeben() {
         if (z.stand !== 'geladen') return null;
+        // Nur beim Windows-Setup beendet sich die App von selbst.
+        if (z.datei.art === 'setup' && !darfBeenden()) return null;
         let summe = null;
         try { summe = await pruefsumme(pfad); } catch { /* weg oder nicht lesbar */ }
         if (summe === z.datei.sha256) return { pfad, art: z.datei.art };
@@ -185,7 +196,7 @@ function erzeuge({ aktuell, rechner, ordner, hole, melde = () => {}, api = API, 
         return null;
     }
 
-    return { pruefen, laden, abbrechen, freigeben, zustand };
+    return { pruefen, laden, abbrechen, freigeben, darfBeenden, zustand };
 }
 
 module.exports = { erzeuge, liesRelease, neuer, paketFuer, aenderungen, SEITE };
