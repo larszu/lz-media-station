@@ -112,3 +112,8 @@
 .wg-speise-gericht { display: flex; justify-content: space-between; gap: 1em; padding: .25em 0; }
 .wg-speise-preis { white-space: nowrap; opacity: .8; font-variant-numeric: tabular-nums; }
 .wg-speise-tag { padding: .35em 0; border-bottom: 1px solid rgba(127,127,127,.25); }
+
+/* Videowand: das Video ist so gross wie die ganze Wand, die Region zeigt ihre Kachel. */
+.wg-wand { padding: 0; overflow: hidden; background: #000; }
+.wg-wand video { position: absolute; object-fit: fill; max-width: none; }
+.wg-wand .wg-dezent { position: absolute; left: 0; right: 0; bottom: 0; }

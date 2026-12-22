@@ -195,12 +195,19 @@
   "lat/lon: Zahlen erwartet": "lat/lon: numbers expected",
   "lat/lon: ausserhalb der Erde": "lat/lon: not on this planet",
   "vom Anbieter untersagt": "forbidden by the provider",
-  "(ohne Titel)": "(untitled)"
+  "(ohne Titel)": "(untitled)",
+  "Videowand": "Video wall",
+  "Ein Video in Schleife über mehrere Schirme, alle im selben Takt. Ohne Ton. Jeder Schirm öffnet /display?kachel=1, 2, 3 …": "One looping video across several screens, all in step. No sound. Each screen opens /display?kachel=1, 2, 3 …",
+  "Schirme nebeneinander": "Screens side by side",
+  "Schirme übereinander": "Screens on top of each other",
+  "Kachel, wenn die Adresse keine nennt (1 = oben links)": "Tile if the address names none (1 = top left)",
+  "Kein Video gewählt": "No video chosen"
  },
  "muster": [
   ["^Feed nicht erreichbar: (.+)$", "Feed unreachable: {1}"],
   ["^Wetter nicht verfügbar: (.+)$", "Weather not available: {1}"],
   ["^Kalender nicht erreichbar: (.+)$", "Calendar unreachable: {1}"],
+  ["^Video nicht abspielbar: (.+)$", "Video cannot be played: {1}"],
   ["^Unbekanntes Widget: (.+)$", "Unknown widget: {1}"],
   ["^Widget „(.+)\" konnte nicht dargestellt werden$", "Widget \"{1}\" could not be rendered"],
   ["^Seite lässt sich nicht einbetten \\((.+)\\)$", "Page cannot be embedded ({1})"],

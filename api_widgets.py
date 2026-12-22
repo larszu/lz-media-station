@@ -14,6 +14,7 @@ Fehler kommen als JSON `{"fehler": "…"}`: 400, wenn die Anfrage nicht stimmt
 Anzeige macht daraus eine dezente Zeile — kein Absturz, kein Umleiten.
 """
 import os
+import time
 
 from flask import Blueprint, jsonify, request, send_from_directory
 
@@ -33,6 +34,11 @@ def erzeuge_blueprint(controller):
         except (TypeError, ValueError):
             wert = vorgabe
         return max(kleinstes, min(groesstes, wert))
+
+    @bp.route("/api/widgets/zeit")
+    def api_widgets_zeit():
+        """Die Uhr der Station in Millisekunden — gemeinsamer Takt der Videowand."""
+        return jsonify({"ms": time.time() * 1000})
 
     @bp.route("/api/widgets/rss")
     def api_widgets_rss():

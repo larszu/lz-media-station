@@ -144,6 +144,20 @@ Viele Seiten verbieten das Einbetten (`X-Frame-Options`,
 eine leere Fläche zu zeigen. Für Webseiten in einer Playlist (mit Standzeit)
 gibt es weiterhin den Eintragstyp `web`.
 
+### `videowand` — ein Video über mehrere Schirme
+| Feld | Bedeutung |
+|---|---|
+| `datei` | Video aus der Bibliothek (im Editor direkt hochladen) |
+| `spalten`, `reihen` | Wie viele Schirme neben- und übereinander hängen (je 1–8) |
+| `kachel` | Kachel, wenn die Adresse keine nennt; 1 = oben links, dann zeilenweise |
+
+Einrichten, siehe auch [Gleichtakt](gleichtakt.md#videowand):
+
+1. Layout anlegen, eine Region über die ganze Fläche, Inhalt **Widget →
+   Videowand**, Video und Raster wählen, Layout einer Zone zuweisen.
+2. Auf jedem Schirm die Anzeige **derselben Station** öffnen und die Kachel in
+   der Adresse nennen: `http://<station>:5000/display?kachel=2`.
+
 ### `html` — eigenes Widget
 | Feld | Bedeutung |
 |---|---|
