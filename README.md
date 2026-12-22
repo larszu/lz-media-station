@@ -120,7 +120,7 @@ Details, licence and edition, third-party licences ([`THIRD_PARTY_NOTICES.md`](T
   schedule), ticker, weather (Open-Meteo, no key), news (RSS/Atom), calendar
   (ICS, also as room occupancy), **menu from Excel, CSV or text** (today or
   the week), QR code (built in, offline), web page with
-  embed check, countdown, and **your own HTML widgets** from `widgets/<name>/`.
+  embed check, countdown, live picture of a USB capture stick, and **your own HTML widgets** from `widgets/<name>/`.
   Feeds and weather go through the core (`/api/widgets/*`, cached); without
   network the last state stays on screen — see [`docs/widgets.md`](docs/widgets.md)
 - **IPTV channel**: the whole display including the weekly schedule as a TV
@@ -811,7 +811,7 @@ This README is the overview. Topics that need more than a paragraph live in
 | [Triggers](docs/ausloeser.md) | When … then …: webhook, button, time, video ended, zone change → layout, message, screen off |
 | [Architecture 3.0](docs/architektur-v3.md) | Layouts and regions, validity per item, SSE instead of polling, commands, preview, extension points |
 | [Licence: Free and Pro](docs/lizenz.md) | Free and Pro, licence requirement (off today), transition rule for running installations, licence file and its location |
-| [Widgets](docs/widgets.md) | Clock, text slide, ticker, weather, RSS, calendar, QR, web page, counter, custom HTML widgets; proxies, cache, behaviour without network |
+| [Widgets](docs/widgets.md) | Clock, text slide, ticker, weather, RSS, calendar, QR, web page, counter, live source (USB), custom HTML widgets; proxies, cache, behaviour without network |
 
 **Two rules apply everywhere:** without a measurement nothing is invented — if
 the sensor, the camera or the contact to the clock station is missing, there is
