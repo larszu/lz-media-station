@@ -57,6 +57,11 @@ class Beurteilung(unittest.TestCase):
         # entstehen — und auch keine Entwarnung.
         self.assertEqual(mc.beurteile(), [])
 
+    def test_hochkant_zaehlt_wie_quer(self):
+        self.assertEqual(mc.beurteile(breite=1080, hoehe=1920, codec="h264"), [])
+        self.assertTrue(mc.beurteile(breite=2160, hoehe=3840, codec="h264"))
+        self.assertTrue(mc.beurteile(breite=1920, hoehe=1920, codec="h264"))
+
     def test_1080p_genau_an_der_grenze_ist_in_ordnung(self):
         # Die Grenze ist einschliessend: 1920x1080 ist genau das, was der Pi
         # zuverlaessig schafft.

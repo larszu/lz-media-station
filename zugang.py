@@ -12,7 +12,8 @@ Mit PIN gilt:
 - `/admin` verlangt eine Anmeldung (Formular `/login`, Cookie-Sitzung).
 - Jeder SCHREIBENDE Aufruf (POST/PUT/DELETE) braucht die Sitzung, den
   Kopf `X-LZ-Pin` (Station Manager) oder kommt von 127.0.0.1 — dem Kiosk
-  auf dem Pi selbst.
+  auf dem Pi selbst. Eine fremde Seite IM Kiosk (Webseiten-Widget) gilt
+  nicht als der Kiosk (`vom_geraet`).
 - Die Meldewege der Anzeige bleiben frei (Puls, Screenshot, Proof-of-Play,
   Auto-Start): ein Tablet im Foyer soll sich melden koennen, ohne die PIN
   zu kennen. Damit kann es nichts veraendern.
@@ -35,6 +36,7 @@ import os
 import secrets
 import threading
 import time
+from urllib.parse import urlsplit
 
 RUNDEN = 200_000
 PIN_MIN, PIN_MAX = 4, 12
@@ -251,6 +253,30 @@ def ist_lokal(adresse):
     return adresse in LOKAL
 
 
+def vom_geraet(adresse, origin, host):
+    """Kommt der Aufruf vom Geraet UND nicht von einer fremden Seite im Kiosk?
+
+    Alles im Kiosk-Browser ruft von 127.0.0.1 an, auch eine fremde Webseite in
+    einer Region. Deren Herkunft nennt der Browser im Kopf `Origin`; `curl` und
+    Companion schicken keinen."""
+    if not ist_lokal(adresse):
+        return False
+    try:
+        return not origin or urlsplit(origin).netloc.lower() == (host or "").lower()
+    except ValueError:
+        return False
+
+
+def aus_rahmen(methode, pfad, origin):
+    """Schreibt hier eine Seite ohne eigene Herkunft, also eine OGraf-Grafik?
+
+    Ihr Rahmen (`static/ograf.html`) traegt `Origin: null`. Ein einfacher POST
+    geht trotz `sandbox` hinaus, nur die Antwort bleibt unlesbar — aufhalten
+    kann ihn allein die Station. `/api/trigger/` prueft ein eigenes Token."""
+    return (methode not in ("GET", "HEAD", "OPTIONS") and origin == "null"
+            and not pfad.startswith(FREIE_PRAEFIXE))
+
+
 def sicherer_weiter(pfad, vorgabe="/admin"):
     """Wohin es nach dem Anmelden geht — nur ein Pfad DIESER Station.
 
@@ -275,12 +301,13 @@ def sitzung_gilt(zugang, sitzung_bis, sitzung_gen, jetzt):
             and sitzung_gen == zugang.generation)
 
 
-def entscheide(zugang, methode, pfad, adresse, sitzung_bis, pin_kopf, jetzt, sitzung_gen=None):
+def entscheide(zugang, methode, pfad, adresse, sitzung_bis, pin_kopf, jetzt, sitzung_gen=None, lokal=None):
     """Reine Entscheidung: `None` = durchlassen, sonst ein Grund fuer 401/429/303.
 
     `sitzung_bis` ist der Zeitstempel aus dem Cookie (oder None), `sitzung_gen`
     die PIN-Generation aus dem Cookie, `pin_kopf` der Wert von `X-LZ-Pin`
-    (oder None), `jetzt` die Unix-Zeit.
+    (oder None), `jetzt` die Unix-Zeit, `lokal` das Ergebnis von `vom_geraet`
+    (ohne Angabe zaehlt allein die Adresse).
     """
     if not zugang.gesetzt:
         return None
@@ -289,7 +316,7 @@ def entscheide(zugang, methode, pfad, adresse, sitzung_bis, pin_kopf, jetzt, sit
         return None if angemeldet else "anmelden"
     if methode in ("GET", "HEAD", "OPTIONS"):
         return None
-    if ist_frei(pfad, methode) or ist_lokal(adresse) or angemeldet:
+    if ist_frei(pfad, methode) or (ist_lokal(adresse) if lokal is None else lokal) or angemeldet:
         return None
     if pin_kopf is not None:
         if zugang.gesperrt(adresse):

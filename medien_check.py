@@ -28,7 +28,8 @@ PROGRAMM = "ffprobe"
 ZEITGRENZE_S = 20
 
 #: Darueber wird es auf einem Pi eng. 1080p ist das, was die
-#: Hardware-Dekodierung zuverlaessig schafft.
+#: Hardware-Dekodierung zuverlaessig schafft. Gemeint sind die laengere und
+#: die kuerzere Seite: ein Hochkant-Video in 1080x1920 hat gleich viele Pixel.
 MAX_BREITE = 1920
 MAX_HOEHE = 1080
 
@@ -53,7 +54,7 @@ def beurteile(breite=None, hoehe=None, codec=None, bildrate=None, bitrate=None):
         hinweise.append(
             f"Codec {codec} wird auf dem Pi nicht in Hardware dekodiert — "
             "H.264 (MP4) laeuft dort deutlich fluessiger.")
-    if breite and hoehe and (breite > MAX_BREITE or hoehe > MAX_HOEHE):
+    if breite and hoehe and (max(breite, hoehe) > MAX_BREITE or min(breite, hoehe) > MAX_HOEHE):
         hinweise.append(
             f"Aufloesung {breite}x{hoehe} liegt ueber {MAX_BREITE}x{MAX_HOEHE} — "
             "auf einem Pi ruckelt das erfahrungsgemaess.")

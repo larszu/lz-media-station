@@ -15,6 +15,7 @@ Konto brauchen: Bilder von dort laufen ueber den normalen Upload in die
 Bibliothek und werden dann hier geprueft.
 """
 import os
+import tempfile
 import threading
 
 from flask import Blueprint, jsonify, request
@@ -68,7 +69,7 @@ def erzeuge_blueprint(controller):
     def api_seiten_dokumente():
         liste = []
         if os.path.isdir(DOK_DIR):
-            for f in sorted(os.listdir(DOK_DIR)):
+            for f in sorted(f for f in os.listdir(DOK_DIR) if not f.startswith(".")):
                 mehr = {"bilder": daten["bilder"].get(f, []),
                         "standard_dauer_s": daten["plaene"].get(f, {}).get("standard_dauer_s", 15)}
                 try:
@@ -86,16 +87,21 @@ def erzeuge_blueprint(controller):
         if not name.lower().endswith(S.DOK_ENDUNGEN):
             return jsonify({"error": f"Dateityp: {', '.join(S.DOK_ENDUNGEN)}"}), 400
         os.makedirs(DOK_DIR, exist_ok=True)
-        ziel = os.path.join(DOK_DIR, name)
-        f.save(ziel)
-        if os.path.getsize(ziel) > MAX_DOK_B:
-            os.remove(ziel)
-            return jsonify({"error": "Datei groesser als 50 MB"}), 413
+        # Erst pruefen, dann ersetzen: eine kaputte Datei darf die gute gleichen
+        # Namens nicht mitnehmen. Die Seitenbilder haengen an ihr.
+        fd, neu = tempfile.mkstemp(prefix=".neu-", suffix=os.path.splitext(name)[1], dir=DOK_DIR)
+        os.close(fd)
         try:
-            n = D.seitenzahl(ziel)
+            f.save(neu)
+            if os.path.getsize(neu) > MAX_DOK_B:
+                return jsonify({"error": "Datei groesser als 50 MB"}), 413
+            n = D.seitenzahl(neu)
+            os.replace(neu, os.path.join(DOK_DIR, name))
         except ValueError as e:
-            os.remove(ziel)
             return jsonify({"error": str(e)}), 400
+        finally:
+            if os.path.exists(neu):
+                os.remove(neu)
         return jsonify({"name": name, "seiten": n})
 
     @bp.route("/api/seiten/dokument/<name>/plan")

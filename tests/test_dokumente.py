@@ -197,6 +197,17 @@ class UeberDieApi(unittest.TestCase):
         self.assertTrue(r.get_json()["error"])
         self.assertEqual((self.namen(), sorted(os.listdir(self.images))), (b, b))
 
+    def test_abgelehnter_upload_laesst_das_gute_dokument_stehen(self):
+        b = self.lade(pdf(3)).get_json()["bilder"]
+        vorher = self.app.get("/api/seiten/dokument").get_json()
+        for inhalt, code in ((b"%PDF-1.4 abgebrochen", 400), (pdf(1) + b" " * 200, 413)):
+            with mock.patch.object(api_seiten, "MAX_DOK_B", len(pdf(1)) + 100):
+                r = self.app.post("/api/seiten/dokument", data={"file": (io.BytesIO(inhalt), "karte.pdf")})
+            self.assertEqual(r.status_code, code)
+            self.assertEqual(self.app.get("/api/seiten/dokument").get_json(), vorher)
+        self.assertEqual(os.listdir(api_seiten.DOK_DIR), ["karte.pdf"])
+        self.assertEqual(vorher[0]["bilder"], b)
+
     def test_praesentation_geht_ueber_pdf_und_sagt_wenn_libreoffice_fehlt(self):
         puffer = io.BytesIO()
         with zipfile.ZipFile(puffer, "w") as z:
