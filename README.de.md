@@ -118,7 +118,7 @@ Einzelheiten, Lizenz und Edition, Drittlizenzen ([`THIRD_PARTY_NOTICES.md`](THIR
   Zeitsteuerung), Laufschrift, Wetter (Open-Meteo, ohne Schlüssel),
   Nachrichten (RSS/Atom), Kalender (ICS, auch als Raumbelegung),
   **Speiseplan aus Excel, CSV oder Text** (heute oder die Woche), QR-Code
-  (eingebaut, offline), Webseite mit Einbettungsprüfung, Zähler und **eigene
+  (eingebaut, offline), Webseite mit Einbettungsprüfung, Zähler, Live-Bild eines USB-Capture-Sticks und **eigene
   HTML-Widgets** aus `widgets/<name>/`. Feeds und Wetter laufen über den Kern
   (`/api/widgets/*`, zwischengespeichert); ohne Netz bleibt der letzte Stand
   stehen — siehe [`docs/widgets.md`](docs/widgets.md)
@@ -804,7 +804,7 @@ stehen in [`docs/`](docs/README.md) — dort steht das Wie und, wichtiger, das
 | [Auslöser](docs/ausloeser.md) | Wenn … dann …: Webhook, Taster, Uhrzeit, Video zu Ende, Zonenwechsel → Layout, Meldung, Schirm aus |
 | [Architektur 3.0](docs/architektur-v3.md) | Layouts und Regionen, Gültigkeit je Eintrag, SSE statt Polling, Befehle, Vorschau, Erweiterungspunkte |
 | [Lizenz: Free und Pro](docs/lizenz.md) | Free und Pro, Lizenzpflicht (heute aus), Übergangsregel für laufende Installationen, Lizenzdatei und Ablageort |
-| [Widgets](docs/widgets.md) | Uhr, Text-Folie, Laufschrift, Wetter, RSS, Kalender, QR, Webseite, Zähler, eigene HTML-Widgets; Proxys, Zwischenspeicher, Verhalten ohne Netz |
+| [Widgets](docs/widgets.md) | Uhr, Text-Folie, Laufschrift, Wetter, RSS, Kalender, QR, Webseite, Zähler, Live-Quelle (USB), eigene HTML-Widgets; Proxys, Zwischenspeicher, Verhalten ohne Netz |
 
 **Zwei Regeln gelten überall:** Ohne Messung wird nichts erfunden — fehlt der
 Sensor, die Kamera oder der Kontakt zum Taktgeber, gibt es *keinen* Wert, die
