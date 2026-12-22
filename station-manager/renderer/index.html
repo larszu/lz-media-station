@@ -18,6 +18,7 @@
             </div>
         </div>
         <div class="actions">
+            <button id="btn-update" hidden>Update verfügbar</button>
             <button id="btn-alarme" title="Alarme">Alarme <span id="alarm-zahl" class="zahl" hidden>0</span></button>
             <button id="btn-rescan">Neu scannen</button>
             <button id="btn-add">+ Station hinzufügen</button>
@@ -122,6 +123,7 @@
                 <img class="about-logo" src="brand/lzm_hauptlogo_offwhite.svg" alt="Lars Zumpe Medienproduktion" width="160">
                 <p class="about-name">LZ Station Manager</p>
                 <p>Version <span id="about-version">&ndash;</span></p>
+                <button id="update-oeffnen">Auf Updates prüfen</button>
                 <p>Lars Zumpe Medienproduktion</p>
             </div>
         </aside>
@@ -150,6 +152,27 @@
                 <button id="alarme-leeren">Liste leeren</button>
                 <button id="alarme-zu" class="primary">Schließen</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Update: pruefen, laden, installieren — drei Schritte, jeder bestaetigt -->
+    <div id="update-dialog" class="hidden" role="dialog" aria-labelledby="update-titel">
+        <div class="modal breit">
+            <h3 id="update-titel">Update</h3>
+            <p id="update-text" role="status"></p>
+            <p id="update-hinweis" class="modal-hinweis"></p>
+            <div id="update-neues" hidden>
+                <h4>Änderungen</h4>
+                <!-- code: fremder Text, den i18n.js nicht anfassen soll -->
+                <code id="update-aenderungen"></code>
+            </div>
+            <progress id="update-balken" max="100" value="0" aria-label="Fortschritt" hidden></progress>
+            <div class="btn-row">
+                <button id="update-los" class="primary" hidden></button>
+                <button id="update-seite" hidden>Release-Seite öffnen</button>
+                <button id="update-zu">Schließen</button>
+            </div>
+            <label class="haken"><input type="checkbox" id="update-auto"> Beim Start nach Updates sehen</label>
         </div>
     </div>
 
@@ -185,5 +208,6 @@
     <script src="i18n-en.js"></script>
     <script src="i18n.js"></script>
     <script src="app.js"></script>
+    <script src="update.js"></script>
 </body>
 </html>
