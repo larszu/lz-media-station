@@ -283,7 +283,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## 2. Station Manager (Desktop-App, Installer für Windows und macOS)
 
-Im Installer enthalten. Die Electron-Laufzeit bringt ihre eigenen Lizenzhinweise mit: Electron 31.7.7 (MIT) legt `LICENSE.electron.txt` und `LICENSES.chromium.html` (Chromium und dessen Fremdbibliotheken, darunter FFmpeg als LGPL-Bibliothek) in den Ressourcen-Ordner der App, daneben diese Datei und `LICENSE-LZ-Media-Station.txt`.
+Im Installer enthalten. Die Electron-Laufzeit bringt ihre eigenen Lizenzhinweise mit: Electron 45.8.2 (MIT) legt `LICENSE.electron.txt` und `LICENSES.chromium.html` (Chromium und dessen Fremdbibliotheken, darunter FFmpeg als LGPL-Bibliothek) in den Ressourcen-Ordner der App, daneben diese Datei und `LICENSE-LZ-Media-Station.txt`.
 
 | Paket | Version | Lizenz | Quelle |
 |---|---|---|---|

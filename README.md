@@ -90,7 +90,7 @@ On a Raspberry Pi, `install_pi.sh` sets up the service and the kiosk — see
 
 | | Station | Station Manager |
 |---|---|---|
-| System | Raspberry Pi OS Bookworm (Wayland/labwc) via `install_pi.sh`; macOS, Windows, Linux with Python 3.10+ (CI: 3.11) | Windows 10/11 x64; macOS 10.15+ Intel and Apple Silicon |
+| System | Raspberry Pi OS Bookworm (Wayland/labwc) via `install_pi.sh`; macOS, Windows, Linux with Python 3.10+ (CI: 3.11) | Windows 10/11 x64; macOS 13+ Intel and Apple Silicon |
 | Display | Chromium, Chrome or Edge in full screen; other devices with a current browser | — |
 | Hardware | Pi model, RAM, GPU not tested; the media check recommends videos up to Full HD, H.264, 30 fps | RAM, GPU not tested |
 | Optional | HC-SR04 or push button on GPIO, USB webcam with `requirements-camera.txt`, `ffmpeg`, `cec-client` | same LAN as the stations (mDNS) |
@@ -209,6 +209,7 @@ Details, licence and edition, third-party licences ([`THIRD_PARTY_NOTICES.md`](T
 - **Bulk actions on the selection**, with a result per station: assign a layout to a zone, copy a layout to other stations (with a list of missing media), copy the weekly schedule (missing layouts are reported first), instant message on/off, start / stop / reboot, the same file to N stations, config push
 - **Alerts**: polled every 10 s; a station going offline, health turning to *error* or a display dropping out raises a system notification and an entry in the alert list — mutable per station
 - **Admin embedded**: each station's `/admin` opens inside the Manager; "Open in browser" stays available
+- **Updates in three steps**: check, download, install — each on a button press, the downloaded file is verified by SHA-256
 - **PIN**: stations with an admin PIN are asked for it once; the Manager sends it as `X-LZ-Pin`
 - **Install** from [Releases](https://github.com/larszu/lz-media-station/releases/latest), nothing else needed:
   - Windows 10/11 x64: `LZ.Media.Station.Manager.Setup.<version>.exe` installs for the current user without admin rights; `LZ.Media.Station.Manager.<version>.exe` runs without installing. Until the files are signed, SmartScreen shows "Windows protected your PC": **More info** → **Run anyway** (once).
@@ -551,6 +552,8 @@ player process.)
 | `api_zugang.py` | Login page, `/api/zugang/*`, the `before_request` gatekeeper |
 | `lizenz.py` | Free/Pro (lz-lizenz): licence file outside the program folder, inventory (`pro-bestand.json`), `pruefe_wachstum()` before every save — only creating/extending Pro is locked |
 | `api_lizenz.py` | `/api/lizenz`, the 402 answer for locked Pro features, the `X-LZ-Manager` header (feature `verwaltung`) |
+| `update_check.py` | Is there a newer release? Up to date, available, offline or failed; licence limit `updatesBis` — pure |
+| `api_update.py` | Blueprint: `/api/update/pruefen` |
 | `programm.py` | Weekly programme (which layout when, priorities, exception days) and instant message — pure, the time is passed in |
 | `api_programm.py` | Blueprint: `/api/programm`, `/api/meldung`; hooks the programme rule into the controller |
 | `ausloeser.py` | Triggers: sources (webhook, button, time, video ended, zone) and actions; own thread, GPIO buttons, log |
@@ -743,6 +746,7 @@ returned as `veraltet: true`, errors come as `{fehler}` with 400/502.
 | GET/POST/DELETE | `/api/zugang` | Is a PIN set / set or change it (`{pin, alt?, sitzungsdauer_h?}`) / remove it |
 | POST | `/api/zugang/login` · `/api/zugang/logout` | Session for `/admin` (the page is `/login`) |
 | GET/POST/DELETE | `/api/lizenz` | Edition, licence requirement, locked features, inventory / install a `.lzlizenz` file (form field `datei` or `{text}`) / remove it |
+| POST | `/api/update/pruefen` | Look for a newer release on GitHub (only on request; installs nothing) |
 
 ### Statistics
 
