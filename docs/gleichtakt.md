@@ -53,8 +53,7 @@ nennen ihre Kachel, `http://<station>:5000/display?kachel=1`, `2`, `3` …
 - Rahmenbreiten zwischen den Schirmen werden nicht ausgeglichen.
 
 Gemessen mit vier Browserfenstern auf einem Mac (1080p, 25 Bilder/s): nach
-wenigen Sekunden meist unter 20 ms, einzelne Ausreißer bis 29 ms, also unter
-einem Bild (40 ms). Auf Raspberry Pis im Netz ist es **nicht gemessen**.
+wenigen Sekunden höchstens 23 ms Abstand, also unter einem Bild (40 ms). Auf Raspberry Pis im Netz ist es **nicht gemessen**.
 
 ## Verhalten im Betrieb
 
