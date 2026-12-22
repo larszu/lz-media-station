@@ -922,8 +922,10 @@ Stand: Die Oberflächen zeigen noch die bisherige Optik — Deep Navy als Grund,
 |---|---|
 | `static/brand/` | Favicon, App-Icon (192/512, Apple Touch), Signet „lz.", Hauptlogo und Wortmarke als Kontur — Web-Admin, Startseite, Anzeige, Projektseite |
 | `static/manifest.webmanifest` | Name und Icons, wenn der Admin auf einem Handy zum Startbildschirm hinzugefügt wird |
-| `station-manager/build/` | App-Icon des Station Managers (`icon.png`, `icon.ico`) für electron-builder |
+| `station-manager/build/` | App-Icon des Station Managers (`icon.png`, `icon.ico`, `icon.icns`) für electron-builder |
 | `station-manager/renderer/brand/` | Signet, Hauptlogo und Fenster-Icon der Desktop-App |
+
+Das Produkt-Icon stammt aus der Icon-Familie in [larszu/lz-icons](https://github.com/larszu/lz-icons) (Produktschlüssel `lz-media-station`) — nie neu zeichnen, nur kopieren.
 
 Die Desktop-Einträge des Pi (`install_pi.sh`, `LZ_Media_Station.desktop`) zeigen `static/brand/icon-512.png`. Unter 640 px Breite fällt das Signet aus der Kopfzeile.
 
