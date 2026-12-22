@@ -1,4 +1,4 @@
-# Betrieb: Medien-Check und Sicherung
+# Betrieb: Medien-Check, Sicherung, Neustart nach Absturz
 
 ## Medien-Check beim Upload
 
@@ -30,6 +30,57 @@ ausdrücklich keine Entwarnung und wird auch nicht als solche gemeldet.
 ```bash
 sudo apt install ffmpeg     # falls die Prüfung genutzt werden soll
 ```
+
+## Videos für den Pi umwandeln
+
+Unter **Medienbibliothek → Videos → Für den Pi umwandeln** macht die Station
+aus einem Video H.264 (High) mit höchstens 1920×1080 und 30 Bildern/s, Ton als
+AAC, in einer MP4-Datei. Das Seitenverhältnis bleibt, kleinere Videos werden
+nicht vergrößert, aus 50 und 60 fps wird genau jedes zweite Bild.
+
+- **Von Hand**: Video wählen, „Umwandeln“.
+- **Von selbst**: der Schalter darunter reiht nach dem Hochladen jedes Video
+  ein, zu dem der Medien-Check etwas findet. Ab Werk ist er aus.
+
+Es läuft immer nur eine Umwandlung, mit niedriger Priorität; die übrigen
+warten. „Abbrechen“ geht jederzeit. Der Pi 5 hat keinen H.264-Encoder in
+Hardware, es rechnet die CPU: Ein langes Video wandelt ein Rechner schneller um.
+
+**Das Original bleibt**, bis du „Original ersetzen“ drückst. Dann tritt das
+neue Video in allen Layouts, Listen und Untertiteln an seine Stelle, und das
+Original wird gelöscht. `film.mp4` behält den Namen, aus `film.mov` wird
+`film.mp4`. „Verwerfen“ löscht nur das Ergebnis.
+
+Fertige Ergebnisse überstehen einen Neustart der Station, eine laufende
+Umwandlung nicht. Sie beginnt nur, wenn so viel Platz frei ist, wie das
+Original belegt, und 500 MB dazu. Ohne `ffmpeg` fehlt der Abschnitt.
+
+## PDF und Präsentationen
+
+Unter **Medienbibliothek → Dokumente** eine PDF-, PPTX-, ODP- oder DOCX-Datei
+hochladen (bis 50 MB, bis 200 Seiten). Die Station macht aus jeder Seite ein
+Bild, dessen längere Kante 1920 Pixel hat. Danach Layout und Region wählen,
+Sekunden je Seite eintragen, „Einfügen“: Die Seiten stehen am Ende der
+Playlist, in der richtigen Reihenfolge.
+
+- **Neue Fassung**: dieselbe Datei (gleicher Name) noch einmal hochladen. Ihre
+  Seiten ersetzen die alten in allen Layouts und behalten die Standzeit. Kommen
+  Seiten dazu, erscheinen sie dort, wo vorher alle Seiten liefen; eine Auswahl
+  einzelner Seiten bleibt eine Auswahl.
+- **Verloren gehen** Animationen, Übergänge, Ton und Videos in Folien.
+- **Löschen** entfernt das Dokument, seine Bilder und die Einträge in den
+  Layouts.
+
+Die Station braucht dafür zwei freiwillige Programme. Fehlt eins, sagt sie es
+beim Hochladen; das Dokument bleibt liegen, und „Seiten erzeugen“ holt es nach.
+
+```bash
+sudo apt install poppler-utils                              # PDF
+sudo apt install libreoffice-impress libreoffice-writer     # PPTX, ODP, DOCX
+```
+
+LibreOffice ist groß. Auf einem kleinen Pi ist es einfacher, die Präsentation
+am Rechner als PDF zu speichern.
 
 ## Sicherung und Wiederherstellung
 
@@ -63,3 +114,40 @@ Stunde.
 Sensor- und Port-Änderungen wirken erst nach einem **Neustart** der Station —
 die Abstandsquelle wird beim Programmstart gebaut. Die Antwort sagt das auch,
 sonst sucht jemand den Fehler in der Verdrahtung.
+
+## Neustart nach einem Absturz
+
+Auf dem Pi startet `start.sh` (Autostart nach der Anmeldung) zwei Wächter aus
+`waechter.sh`. Sie kommen mit dem normalen Update auf die Station, einzurichten
+ist nichts.
+
+| Was passiert | Was der Wächter tut |
+|---|---|
+| Der Server (`main.py`) endet | nach 5 Sekunden neu starten |
+| Chromium endet | nach 5 Sekunden neu starten, sobald der Server antwortet |
+| Nur der Tab stürzt ab, Chromium läuft weiter | nach gut einer Minute ohne Lebenszeichen der Anzeige neu starten |
+| Es scheitert immer wieder sofort | Pause verdoppeln, höchstens 60 Sekunden |
+| Der Server läuft schon (systemd-Dienst, von Hand) | keinen zweiten starten |
+
+**Wer am Gerät arbeitet, wird nicht unterbrochen.** ESC führt von der Anzeige
+in die Verwaltung; dort meldet sich keine Anzeige mehr. Die Station merkt sich
+deshalb, welche Seite der Browser auf diesem Gerät zuletzt geholt hat, und
+hält ihn nur dann für abgestürzt, wenn das die Anzeige war
+(`GET /api/betrieb/kiosk`).
+
+```bash
+tail /tmp/lz_waechter.log                    # wann wurde was neu gestartet
+cat /tmp/lz_main.log.alt                     # Log des Laufs vor dem Neustart
+bash ~/lz-media-station/waechter.sh stop     # alles beenden (Wartung)
+~/lz-media-station/start.sh                  # wieder starten
+```
+
+`pkill -f 'python3 main.py'` beendet den Server nur kurz: der Wächter startet
+ihn wieder. Das ist nach einem `git pull` der schnellste Weg zum neuen Stand.
+
+## Fehlerseite
+
+Geht in einer Anfrage etwas Unerwartetes schief, antworten Schnittstellen mit
+`500` und `{"error": …}`. Seiten zeigen einen kurzen Hinweis und laden sich
+nach 15 Sekunden neu; auf der Anzeige steht nur eine dezente Zeile auf
+Schwarz. Die Ursache steht im Log, nicht in der Antwort.

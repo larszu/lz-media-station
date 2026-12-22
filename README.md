@@ -90,7 +90,7 @@ On a Raspberry Pi, `install_pi.sh` sets up the service and the kiosk — see
 
 | | Station | Station Manager |
 |---|---|---|
-| System | Raspberry Pi OS Bookworm (Wayland/labwc) via `install_pi.sh`; macOS, Windows, Linux with Python 3.10+ (CI: 3.11) | Windows 10/11 x64; macOS 10.15+ Intel and Apple Silicon |
+| System | Raspberry Pi OS Bookworm (Wayland/labwc) via `install_pi.sh`; macOS, Windows, Linux with Python 3.10+ (CI: 3.11) | Windows 10/11 x64; macOS 13+ Intel and Apple Silicon |
 | Display | Chromium, Chrome or Edge in full screen; other devices with a current browser | — |
 | Hardware | Pi model, RAM, GPU not tested; the media check recommends videos up to Full HD, H.264, 30 fps | RAM, GPU not tested |
 | Optional | HC-SR04 or push button on GPIO, USB webcam with `requirements-camera.txt`, `ffmpeg`, `cec-client` | same LAN as the stations (mDNS) |
@@ -173,6 +173,7 @@ Details, licence and edition, third-party licences ([`THIRD_PARTY_NOTICES.md`](T
 - **Notifications**: ntfy (push to your phone) or webhook on a **change** —
   fault, display lost or back, start of opening hours
 - **Health check**: sensor without readings, full disk, zone without content, missing files, no display connected — in the admin and via `/api/identity` for the Station Manager
+- **Restarts itself**: if the server ends or the kiosk browser (or just its tab) crashes, the watchdog on the Pi brings it back within seconds, see [`docs/betrieb.md`](docs/betrieb.md)
 - **Visitor statistics**: visits and dwell time per day/hour, CSV export — without storing anything about individual people, see [`docs/statistik-und-zustand.md`](docs/statistik-und-zustand.md)
 - **Access protection**: an optional PIN in front of the admin; write calls
   need the session or the `X-LZ-Pin` header (the Station Manager sends it),
@@ -185,6 +186,8 @@ Details, licence and edition, third-party licences ([`THIRD_PARTY_NOTICES.md`](T
 - **First content in 3 steps**: an empty station shows a short guide at the top (upload → layout → zone) that disappears with the first content
 - Zone overview with a layout per zone
 - Media library with tabs (videos / images / audio), **drag-and-drop upload** with progress and **media check** (warns about 4K/60 fps/foreign codecs that stutter on the Pi)
+- **Convert videos for the Pi** (optional, `ffmpeg`): H.264, at most 1920×1080 and 30 fps, in the background with progress; the original stays until you replace it — [`docs/betrieb.md`](docs/betrieb.md)
+- **PDF and presentations** (PDF, PPTX, ODP, DOCX): every page becomes an image and goes into a region with its display time; a new import replaces the pages in all layouts. Needs `poppler-utils`, and LibreOffice for anything but PDF — [`docs/betrieb.md`](docs/betrieb.md)
 - **Non-destructive** deletion: removes a file from the zones only, the file stays on the station
 - Live status: distance, active zone, plain-language state of the distance source
 - Works on a phone (one column below 640 px)
@@ -209,6 +212,7 @@ Details, licence and edition, third-party licences ([`THIRD_PARTY_NOTICES.md`](T
 - **Bulk actions on the selection**, with a result per station: assign a layout to a zone, copy a layout to other stations (with a list of missing media), copy the weekly schedule (missing layouts are reported first), instant message on/off, start / stop / reboot, the same file to N stations, config push
 - **Alerts**: polled every 10 s; a station going offline, health turning to *error* or a display dropping out raises a system notification and an entry in the alert list — mutable per station
 - **Admin embedded**: each station's `/admin` opens inside the Manager; "Open in browser" stays available
+- **Updates in three steps**: check, download, install — each on a button press, the downloaded file is verified by SHA-256
 - **PIN**: stations with an admin PIN are asked for it once; the Manager sends it as `X-LZ-Pin`
 - **Install** from [Releases](https://github.com/larszu/lz-media-station/releases/latest), nothing else needed:
   - Windows 10/11 x64: `LZ.Media.Station.Manager.Setup.<version>.exe` installs for the current user without admin rights; `LZ.Media.Station.Manager.<version>.exe` runs without installing. Until the files are signed, SmartScreen shows "Windows protected your PC": **More info** → **Run anyway** (once).
@@ -389,8 +393,7 @@ On a Pi still installed under `~/pi_media_station`, `bash install_pi.sh` moves i
 ```bash
 cd ~/lz-media-station
 git pull
-pkill -f 'python3 main.py' || true
-nohup python3 main.py >/tmp/main.log 2>&1 &
+pkill -f 'python3 main.py' || true   # the watchdog starts the new version
 ```
 
 or simply:
@@ -408,9 +411,7 @@ scp web_ui.py templates/admin.html static/app.js pi@<pi-ip>:/tmp/
 ssh pi@<pi-ip> "cp /tmp/web_ui.py ~/lz-media-station/web_ui.py && \
                 cp /tmp/admin.html ~/lz-media-station/templates/ && \
                 cp /tmp/app.js ~/lz-media-station/static/ && \
-                pkill -f 'python3 main.py' || true; \
-                sleep 2; cd ~/lz-media-station; \
-                setsid nohup python3 main.py >/tmp/main.log 2>&1 < /dev/null &"
+                pkill -f 'python3 main.py' || true"
 ```
 
 ### Developing locally on Windows
@@ -554,6 +555,8 @@ player process.)
 | `api_zugang.py` | Login page, `/api/zugang/*`, the `before_request` gatekeeper |
 | `lizenz.py` | Free/Pro (lz-lizenz): licence file outside the program folder, inventory (`pro-bestand.json`), `pruefe_wachstum()` before every save — only creating/extending Pro is locked |
 | `api_lizenz.py` | `/api/lizenz`, the 402 answer for locked Pro features, the `X-LZ-Manager` header (feature `verwaltung`) |
+| `update_check.py` | Is there a newer release? Up to date, available, offline or failed; licence limit `updatesBis` — pure |
+| `api_update.py` | Blueprint: `/api/update/pruefen` |
 | `programm.py` | Weekly programme (which layout when, priorities, exception days) and instant message — pure, the time is passed in |
 | `api_programm.py` | Blueprint: `/api/programm`, `/api/meldung`; hooks the programme rule into the controller |
 | `ausloeser.py` | Triggers: sources (webhook, button, time, video ended, zone) and actions; own thread, GPIO buttons, log |
@@ -575,8 +578,12 @@ player process.)
 | `api_werbung.py` | Blueprint: `/api/werbung/*` |
 | `seiten.py` | Web pages (zoom, refresh, preload, protected connection), document page count and duration per page, image size check against the target resolution — standard library only |
 | `api_seiten.py` | Blueprint: `/api/seiten/*` |
+| `dokumente.py` | Turn PDF and presentations into one image per page (`pdftoppm`, LibreOffice; both optional), replace pages in playlists |
 | `teilen.py` | Wireless presenting: session with PIN per meeting, one source at a time, meeting end disconnects; AirPlay (UxPlay) command and availability — pure |
 | `api_teilen.py` | Blueprint: `/api/teilen/*` |
+| `betrieb.py` | Is the kiosk browser on this device still alive? Tells a crashed tab from someone who has the admin open — pure |
+| `api_betrieb.py` | Own error page (JSON for `/api/*`), `/api/betrieb/kiosk` for the watchdog |
+| `waechter.sh` | Watchdog: keeps the server and the kiosk browser running on the Pi (started by `start.sh`) |
 | `VERSION` | The one source of the version (`/api/identity`, `/api/status`, `main.py --version`) |
 | `sensor.py` | Base of all distance sources (averaging, staleness) + HC-SR04 |
 | `camera_sensor.py` | Camera source (OpenCV + YuNet/Haar), cross-platform |
@@ -587,6 +594,8 @@ player process.)
 | `statistik.py` | Count visits, evaluate, save atomically |
 | `gesundheit.py` | Health check (pure, the situation is passed in) |
 | `medien_check.py` | Assesses uploaded videos (ffprobe optional) |
+| `umwandlung.py` | Convert videos for the Pi: ffmpeg command, progress, queue with one job at a time |
+| `api_umwandlung.py` | Blueprint: `/api/umwandlung/*`, hook after the upload |
 | `tv_cec.py` | Switch the TV via HDMI-CEC (never throws) |
 | `displays.py` | Find and drive this computer's screens |
 | `chromecast.py` | Drive a Google Chromecast as an output target — CASTV2 over TLS, stdlib only (never throws) |
@@ -658,8 +667,11 @@ All endpoints under `http://<pi-ip>:5000`.
 | POST | `/api/teilen/bestaetigen` | `{annehmen}` — switch to the waiting source (device only) |
 | POST | `/api/teilen/trennen` | `{quelle}` (device only) |
 | GET/PUT | `/api/seiten` | Web pages per name: url, zoom, refresh, preload, connection |
-| GET/POST | `/api/seiten/dokument` | Uploaded documents with page count / upload (PDF, DOCX, PPTX) |
+| GET/POST | `/api/seiten/dokument` | Uploaded documents with page count / upload (PDF, DOCX, PPTX, ODP) |
 | GET/PUT | `/api/seiten/dokument/<name>/plan` | Duration per page `{standard_dauer_s, dauern: {"2": 30}}` |
+| DELETE | `/api/seiten/dokument/<name>` | Remove a document and its page images, also from all layouts |
+| POST | `/api/seiten/dokument/<name>/bilder` | Every page as an image into the library; replaces the pages of an earlier run in all layouts |
+| POST | `/api/seiten/dokument/<name>/einfuegen` | `{layout, region, standard_dauer_s?}` — append the pages to the playlist |
 | POST | `/api/seiten/bildpruefung` | `{bild, ziel_breite, ziel_hoehe[, zuschnitt]}` — check before publishing |
 | GET/PUT | `/api/werbung` | SSP connections per display group (priority, fallback) and retention periods |
 | GET | `/api/werbung/waehle/<gruppe>` | `?verfuegbar=a,b` — which connection or fallback plays now |
@@ -722,6 +734,9 @@ returned as `veraltet: true`, errors come as `{fehler}` with 400/502.
 |---|---|---|
 | GET | `/api/media/<type>` | File list (`videos`, `images`, `audio`, `subtitles`) |
 | POST | `/api/upload/<type>` | Multipart upload; for videos with a **media check** in the response |
+| GET/PUT | `/api/umwandlung` | Jobs and progress / `{automatisch: bool}`: convert after upload automatically (off by default) |
+| POST/DELETE | `/api/umwandlung/<name>` | Queue a video / cancel or discard the result |
+| POST | `/api/umwandlung/<name>/uebernehmen` | The result replaces the original, also in layouts, lists and subtitles |
 | DELETE | `/api/media/<type>/<name>` | Remove from all zones (the file stays) |
 | GET | `/media/<type>/<name>` | Serve the file |
 
@@ -743,6 +758,7 @@ returned as `veraltet: true`, errors come as `{fehler}` with 400/502.
 | GET/POST/DELETE | `/api/zugang` | Is a PIN set / set or change it (`{pin, alt?, sitzungsdauer_h?}`) / remove it |
 | POST | `/api/zugang/login` · `/api/zugang/logout` | Session for `/admin` (the page is `/login`) |
 | GET/POST/DELETE | `/api/lizenz` | Edition, licence requirement, locked features, inventory / install a `.lzlizenz` file (form field `datei` or `{text}`) / remove it |
+| POST | `/api/update/pruefen` | Look for a newer release on GitHub (only on request; installs nothing) |
 
 ### Statistics
 
@@ -766,6 +782,7 @@ returned as `veraltet: true`, errors come as `{fehler}` with 400/502.
 | GET/POST | `/api/system/network` | nmcli IP configuration |
 | GET/POST | `/api/system/wifi` | Wi-Fi on/off, scan, connect |
 | POST | `/api/system/reboot` | `sudo reboot` |
+| GET | `/api/betrieb/kiosk` | Is the browser on this device still alive: `{seite, stille_s, haengt}` (asked by `waechter.sh`) |
 
 ---
 
@@ -810,7 +827,8 @@ behaves exactly as before until someone switches something on.
 
 ```bash
 ssh pi@<pi-ip>
-cat /tmp/main.log              # latest errors
+cat /tmp/lz_waechter.log       # restarts by the watchdog
+cat /tmp/lz_main.log           # server (previous run: /tmp/lz_main.log.alt)
 ps -ef | grep main.py          # is the process running?
 ~/lz-media-station/start.sh    # start manually
 ```
@@ -845,9 +863,11 @@ Recreate it with `bash install_pi.sh`.
 
 ### Background start over SSH kills the server on logout
 
-Always use `setsid` instead of `nohup ... &`:
+Always use `setsid` instead of `nohup ... &` — and start the watchdog rather
+than the bare server:
 ```bash
-setsid nohup python3 main.py >/tmp/main.log 2>&1 < /dev/null &
+cd ~/lz-media-station
+setsid nohup bash waechter.sh server >>/tmp/lz_waechter.log 2>&1 < /dev/null &
 ```
 
 ---

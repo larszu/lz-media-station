@@ -25,4 +25,13 @@ contextBridge.exposeInMainWorld('station', {
     onAlarme: (cb) => ipcRenderer.on('alarme:update', (_e, list) => cb(list)),
     screenshot: (id, anfordern) => ipcRenderer.invoke('station:screenshot', id, anfordern),
     adminUrl: (id) => ipcRenderer.invoke('station:adminUrl', id),
+    // Updates: drei getrennte Schritte, jeder auf Knopfdruck.
+    updateStand: () => ipcRenderer.invoke('update:stand'),
+    updatePruefen: () => ipcRenderer.invoke('update:pruefen'),
+    updateLaden: () => ipcRenderer.invoke('update:laden'),
+    updateAbbrechen: () => ipcRenderer.invoke('update:abbrechen'),
+    updateInstallieren: () => ipcRenderer.invoke('update:installieren'),
+    updateSeite: () => ipcRenderer.invoke('update:seite'),
+    onUpdate: (cb) => ipcRenderer.on('update:stand', (_e, z) => cb(z)),
+    beenden: () => ipcRenderer.invoke('app:beenden'),
 });

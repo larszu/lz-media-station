@@ -23,6 +23,7 @@ def lies(*teile):
 MAIN = lies("main.js")
 PRELOAD = lies("preload.js")
 APP = lies("renderer", "app.js")
+UPDATE_UI = lies("renderer", "update.js")
 INDEX = lies("renderer", "index.html")
 
 
@@ -44,7 +45,7 @@ class DieKanaeleSindVerdrahtet(unittest.TestCase):
 
     def test_der_renderer_nutzt_nur_was_der_preload_anbietet(self):
         angeboten = set(re.findall(r"^\s{4}(\w+):", PRELOAD, re.M))
-        benutzt = set(re.findall(r"window\.station\.(\w+)", APP))
+        benutzt = set(re.findall(r"window\.station\.(\w+)", APP + UPDATE_UI))
         self.assertEqual(benutzt - angeboten, set())
 
 
@@ -82,6 +83,30 @@ class DieOberflaeche(unittest.TestCase):
         alarme = set(re.findall(r"text: [^']*'([^']+)'", lies("alarme.js")))
         self.assertTrue(alarme)
         self.assertEqual(sorted(a for a in alarme if a not in wb["texte"]), [])
+
+
+class UpdatesInDreiSchritten(unittest.TestCase):
+    def test_texte_des_dialogs_sind_uebersetzbar(self):
+        import sys
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from test_i18n import GLEICH, uebersetzt
+        wb = json.loads(lies("renderer", "i18n-en.js").split("/*JSON*/")[1])
+        texte = re.findall(r"(?:text: |hinweis: |\? |: |knopf\()['`]([A-ZÄÖÜ][^'`]+)['`]", UPDATE_UI)
+        texte += re.findall(r"(?:Error\(|hinweis: |grund: )'([^']+)'", lies("update.js"))
+        self.assertGreater(len(texte), 20)
+        fehlt = [t for t in (re.sub(r"\$\{[^}]+\}", "1", t) for t in texte)
+                 if t not in GLEICH and not uebersetzt(wb, t)]
+        self.assertEqual(fehlt, [])
+
+    def test_beim_start_wird_nur_nachgesehen(self):
+        start = UPDATE_UI[UPDATE_UI.index("// Beim Start"):]
+        self.assertIn("updatePruefen", start)
+        self.assertNotIn("updateLaden", start)
+        self.assertNotIn("updateInstallieren", start)
+
+    def test_die_installierte_app_fragt_nur_das_eigene_repo(self):
+        self.assertIn("!app.isPackaged && process.env.LZ_UPDATE_API", MAIN)
+        self.assertIn("const REPO = 'larszu/lz-media-station';", lies("update.js"))
 
 
 class DerBauNimmtAllesMit(unittest.TestCase):
