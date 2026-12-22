@@ -16,11 +16,16 @@ und sagt das.
 Registrierung erfolgt wie bei allen `api_*.py` automatisch (`web_ui`): dieses
 Modul liefert `erzeuge_blueprint(controller)`, mehr braucht es nicht.
 """
+import os
+import time
+
 from flask import Blueprint, jsonify, request
 from werkzeug.utils import secure_filename
 
+import cast_diagnose
 import chromecast
 import lizenz
+from config_schema import pruefe_cast
 from web_ui import lan_adresse
 
 
@@ -143,6 +148,12 @@ def erzeuge_blueprint(controller):
                                     "datei/url angegeben"}), 409
             url = f"{basis}/media/{media_type}/{secure_filename(datei)}"
             content_type = _mime(datei)
+            # Merken, ob er sie abholt (`init`) — die Diagnose trennt damit
+            # „kommt nicht an die Station" von „kann die Datei nicht".
+            # Nur bei einer Zahl als Adresse: an einem Namen ist er nicht zu erkennen.
+            name = secure_filename(datei)
+            controller.cast_abruf = {"ip": ip, "datei": name, "geschickt": time.time(), "geholt": None} \
+                if ip.replace(".", "").isdigit() else None
         else:
             content_type = daten.get("content_type") or "video/mp4"
 
@@ -151,6 +162,36 @@ def erzeuge_blueprint(controller):
             app_id=(cast_cfg.get("app_id") or chromecast.STANDARD_EMPFAENGER),
             titel=controller.config.get("system_name") or None)
         return jsonify({"ok": ok, "meldung": meldung, "url": url}), 200 if ok else 502
+
+    @bp.route("/api/cast/diagnose", methods=["POST"])
+    def cast_diagnose_route():
+        """Warum bleibt der Schirm schwarz? Startet und stoppt nichts.
+
+        Body: ip (sonst `cast.geraet_ip`), datei + media_type, modell — der
+        Name aus der Suche, er entscheidet ueber die Codec-Grenzen.
+        POST, weil die Station dabei eine fremde Adresse anruft: das soll
+        niemand ohne PIN ausloesen, wenn eine gesetzt ist."""
+        daten = request.get_json(silent=True) or {}
+        ip = str(daten.get("ip") or (controller.config.get("cast") or {}).get("geraet_ip") or "").strip()
+        try:
+            ip = pruefe_cast({"geraet_ip": ip})["geraet_ip"]
+        except ValueError as e:
+            return jsonify({"error": str(e)}), 400
+        if not ip:
+            return jsonify({"error": "Keine Chromecast-IP angegeben"}), 400
+        datei, pfad = None, None
+        if daten.get("datei"):
+            from web_ui import MEDIA_DIRS
+            datei = secure_filename(str(daten["datei"]))
+            ordner = MEDIA_DIRS.get(daten.get("media_type", "videos"))
+            pfad = os.path.join(ordner, datei) if ordner and datei else ""
+            if not os.path.isfile(pfad):
+                return jsonify({"error": "Datei nicht gefunden"}), 404
+        abruf = getattr(controller, "cast_abruf", None)
+        host, port = _host(controller)
+        return jsonify(cast_diagnose.diagnose(
+            ip, host, port, datei=datei, pfad=pfad, modell=str(daten.get("modell") or ""),
+            abruf=abruf if abruf and abruf["ip"] == ip else None))
 
     @bp.route("/api/cast/stop", methods=["POST"])
     def cast_stop():
@@ -163,3 +204,14 @@ def erzeuge_blueprint(controller):
         return jsonify({"ok": ok, "meldung": meldung}), 200 if ok else 502
 
     return bp
+
+
+def init(app, controller):
+    """Mitschreiben, ob der Chromecast die geschickte Datei abholt."""
+    @app.after_request
+    def cast_abruf(antwort):
+        abruf = getattr(controller, "cast_abruf", None)
+        if abruf and antwort.status_code < 400 and request.remote_addr == abruf["ip"] \
+                and request.path.startswith("/media/") and request.path.endswith("/" + abruf["datei"]):
+            abruf["geholt"] = time.time()
+        return antwort

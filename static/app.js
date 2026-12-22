@@ -1222,6 +1222,7 @@ document.addEventListener('DOMContentLoaded', function () {
    ───────────────────────────────────────────────────────────────────────── */
 
 var castDateien = [];   // [{media_type, name}]
+var castModelle = {};   // ip -> Modell aus der Suche, fuer die Diagnose
 
 async function ladeAbfeuerMedien() {
     var sel = el('cast-datei');
@@ -1328,10 +1329,11 @@ async function ladeCastGeraete() {
             return;
         }
         liste.innerHTML = g.map(function (x) {
+            castModelle[x.ip] = x.modell;
             var modell = x.modell ? ' &middot; ' + esc(x.modell) : '';
             var adresse = x.ip ? (' &mdash; ' + esc(x.ip)) : ' &mdash; (keine IP, bitte eintragen)';
             var btn = x.ip
-                ? '<button class="btn btn-small" data-cast-ip="' + esc(x.ip) + '">W&auml;hlen</button>'
+                ? '<button class="btn btn-small" data-cast-ip="' + esc(x.ip) + '"">W&auml;hlen</button>'
                 : '';
             return '<div class="media-item"><span>' + esc(x.name) + adresse + modell +
                 '</span>' + btn + '</div>';

@@ -308,6 +308,11 @@ def spiele(ip, medien_url, *, content_type="video/mp4", app_id=STANDARD_EMPFAENG
                 # LOAD ist raus; manche Receiver bestaetigen nur verzoegert.
                 return True, "Medien gesendet (keine Bestaetigung abgewartet)"
             if antwort.get("type") == "MEDIA_STATUS":
+                # Ein Codec, den er nicht kann, kommt nicht immer als
+                # LOAD_FAILED, sondern auch als Leerlauf mit Grund ERROR.
+                s = (antwort.get("status") or [{}])[0]
+                if s.get("playerState") == "IDLE" and s.get("idleReason") == "ERROR":
+                    return False, "Chromecast kann die Datei nicht abspielen"
                 return True, "Wiedergabe laeuft auf dem Chromecast"
             return False, f"Chromecast lehnt die Medien ab ({antwort.get('type')})"
     except (OSError, ConnectionError) as e:
@@ -337,8 +342,10 @@ def stoppe(ip):
 
 
 def _transport_id(status, app_id):
+    # NUR die eigene App: direkt nach LAUNCH steht oft noch der Ruheschirm in
+    # der Liste, und der hat auch eine transportId. Ein LOAD dorthin verpufft.
     for app in status.get("status", {}).get("applications", []):
-        if app.get("appId") == app_id or app.get("transportId"):
+        if str(app.get("appId", "")).upper() == app_id.upper():
             return app.get("transportId")
     return None
 

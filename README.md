@@ -599,6 +599,7 @@ player process.)
 | `tv_cec.py` | Switch the TV via HDMI-CEC (never throws) |
 | `displays.py` | Find and drive this computer's screens |
 | `chromecast.py` | Drive a Google Chromecast as an output target — CASTV2 over TLS, stdlib only (never throws) |
+| `cast_diagnose.py` | Chromecast diagnostics: connection, state, station address, whether the file was fetched, codecs |
 | `api_cast.py` | Blueprint for the Chromecast routes (`/api/cast/*`) |
 | `multicast.py` | IPTV channel: the full display (Xvfb + Chromium + ffmpeg, H.264/AAC) or a looped file as RTP/MPEG-TS over multicast, with SAP announcement |
 | `speiseplan.py` | Read a menu from `.xlsx`, `.csv` or `.txt` (stdlib only) |
@@ -777,6 +778,7 @@ returned as `veraltet: true`, errors come as `{fehler}` with 400/502.
 | POST | `/api/displays/play` · `/api/displays/stop` | Open / close display windows |
 | GET | `/api/cast/geraete` | Chromecasts found on the network |
 | POST | `/api/cast/play` · `/api/cast/stop` | Cast current/chosen media (or the `/display` page) to a Chromecast, or stop it |
+| POST | `/api/cast/diagnose` | Why does the TV stay black? `ip`, optional `datei`, `media_type`, `modell`; starts and stops nothing |
 | POST | `/api/multicast/start` · `/api/multicast/stop` | Send the full display (`modus: anzeige`, default, Linux) or a video (`modus: datei`) as a multicast channel (default `rtp://239.10.10.211:1000`, SAP on) or stop it |
 | GET | `/api/widgets/speiseplan` | Menu from `daten/<file>` or `?text=` as days with dishes |
 | GET | `/api/multicast/status` | Multicast channel state |
