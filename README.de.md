@@ -609,6 +609,7 @@ keinen Player-Prozess.)
 | `tv_cec.py` | Fernseher per HDMI-CEC schalten (wirft nie) |
 | `displays.py` | Bildschirme dieses Rechners finden und bespielen |
 | `chromecast.py` | Einen Google Chromecast als Ausgabeziel ansprechen — CASTV2 über TLS, nur Standardbibliothek (wirft nie) |
+| `cast_diagnose.py` | Chromecast-Diagnose: Verbindung, Zustand, Adresse der Station, Abruf und Codecs der Datei |
 | `api_cast.py` | Blueprint für die Chromecast-Routen (`/api/cast/*`) |
 | `multicast.py` | IPTV-Kanal: die ganze Anzeige (Xvfb + Chromium + ffmpeg, H.264/AAC) oder eine Datei endlos als RTP/MPEG-TS per Multicast, mit SAP-Ankündigung |
 | `speiseplan.py` | Speiseplan aus `.xlsx`, `.csv` oder `.txt` lesen (nur Standardbibliothek) |
@@ -788,6 +789,7 @@ Abruf, kommt der letzte Stand als `veraltet: true`, Fehler als `{fehler}` mit
 | POST | `/api/displays/play` · `/api/displays/stop` | Anzeige-Fenster öffnen / schließen |
 | GET | `/api/cast/geraete` | Chromecasts im Netz |
 | POST | `/api/cast/play` · `/api/cast/stop` | Laufende/gewählte Medien (oder die `/display`-Seite) auf einen Chromecast werfen oder stoppen |
+| POST | `/api/cast/diagnose` | Warum bleibt der Fernseher schwarz? `ip`, optional `datei`, `media_type`, `modell`; startet und stoppt nichts |
 | POST | `/api/multicast/start` · `/api/multicast/stop` | Die ganze Anzeige (`modus: anzeige`, Vorgabe, Linux) oder ein Video (`modus: datei`) als Multicast-Kanal senden (Vorgabe `rtp://239.10.10.211:1000`, SAP an) oder stoppen |
 | GET | `/api/widgets/speiseplan` | Speiseplan aus `daten/<datei>` oder `?text=` als Tage mit Gerichten |
 | GET | `/api/multicast/status` | Zustand des Multicast-Kanals |
