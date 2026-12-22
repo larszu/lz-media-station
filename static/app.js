@@ -67,6 +67,9 @@ function verbindeEreignisse() {
             melde('lz-status', d);
         } catch (err) { /* naechstes Ereignis */ }
     });
+    quelle.addEventListener('umwandlung', function (e) {
+        try { melde('lz-umwandlung', JSON.parse(e.data)); } catch (err) { /* naechstes Ereignis */ }
+    });
     quelle.addEventListener('config', function () {
         // Jemand anderes (Manager, zweites Handy) hat geschrieben: Listen
         // und Layouts neu holen, damit hier nichts Veraltetes steht.
@@ -830,7 +833,7 @@ async function saveConfig() {
 /* ---- Upload ---- */
 
 function setupUploads() {
-    document.querySelectorAll('.upload-area').forEach(function (area) {
+    document.querySelectorAll('.upload-area[data-type]').forEach(function (area) {
         var type = area.dataset.type;
         var input = area.querySelector('input[type="file"]');
         area.addEventListener('click', function (e) { if (e.target !== input) input.click(); });

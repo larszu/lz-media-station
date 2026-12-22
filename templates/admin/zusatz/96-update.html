@@ -1,0 +1,16 @@
+<!-- Update der Station: nur nachsehen. Skript: static/module/update.js -->
+<section class="card" id="card-update">
+    <h2>Update</h2>
+    <p class="stat-name" id="update-stand" role="status"><span>Installierte Version:</span> <span>{{ version }}</span></p>
+    <p class="karten-hinweis" id="update-lizenz" hidden>Deine Lizenz deckt diese Version nicht ab. Die installierte Version bleibt voll nutzbar.</p>
+    <div id="update-neu" hidden>
+        <h3>Änderungen</h3>
+        <!-- code: fremder Text, den i18n.js nicht anfassen soll -->
+        <code id="update-aenderungen" style="display:block; margin-bottom:12px; font:inherit; white-space:pre-wrap; overflow-wrap:anywhere"></code>
+        <h3>Installieren</h3>
+        <p class="karten-hinweis">Diesen Befehl auf dem Pi ausführen, danach die Station neu starten. Einstellungen und Medien bleiben erhalten.</p>
+        <pre id="update-befehl" style="white-space:pre-wrap; overflow-wrap:anywhere; user-select:all"></pre>
+        <a class="btn btn-secondary" id="update-seite" style="width:auto; margin-top:0" target="_blank" rel="noopener">Release-Seite öffnen</a>
+    </div>
+    <button class="btn btn-secondary" id="update-pruefen" style="width:auto; margin-top:8px">Auf Updates prüfen</button>
+</section>

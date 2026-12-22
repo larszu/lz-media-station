@@ -25,7 +25,8 @@ Optionale Hardware und Programme:
 | Ultraschallsensor HC-SR04 am GPIO (Echo über Spannungsteiler auf 3,3 V) | Abstandsquelle auf dem Pi, siehe [Abstandsquellen](sensoren.md) |
 | Taster am GPIO | Auslöser statt Messung |
 | USB-Webcam (UVC) oder Pi-Kamera als V4L2-Gerät, dazu `requirements-camera.txt` | Kamera-Abstandsquelle |
-| `ffmpeg` / `ffprobe` | Medien-Check beim Upload, Multicast-Kanal |
+| `ffmpeg` / `ffprobe` | Medien-Check beim Upload, Umwandeln für den Pi, Multicast-Kanal |
+| `pdftoppm` (poppler), LibreOffice | PDF und Präsentationen als Bilder; beide freiwillig |
 | `cec-client` (libCEC) | Fernseher per HDMI-CEC ein- und ausschalten |
 | `avahi-daemon` | Station Manager findet die Station von selbst |
 
@@ -33,9 +34,9 @@ Optionale Hardware und Programme:
 
 | | Anforderung | Quelle |
 |---|---|---|
-| Windows | Windows 10 oder 11, x64 (Installer und portable Fassung) | Electron 31, `station-manager/package.json` |
-| macOS | macOS 10.15 oder neuer, Intel (x64) und Apple Silicon (arm64) als getrennte DMGs | Electron 31, `.github/workflows/release.yml` |
-| Linux | AppImage ist konfiguriert, wird aber nicht veröffentlicht | `station-manager/package.json` |
+| Windows | Windows 10 oder 11, x64 (Installer und portable Fassung) | Electron 45, `station-manager/package.json` |
+| macOS | macOS 13 oder neuer, Intel (x64) und Apple Silicon (arm64) als getrennte DMGs | Electron 45, `.github/workflows/release.yml` |
+| Linux | AppImage, x64 | `station-manager/package.json`, `.github/workflows/release.yml` |
 | RAM, GPU | **nicht geprüft** | |
 | Netz | dasselbe LAN wie die Stationen (mDNS `_lzstation._tcp`) oder Station per Adresse eintragen | [Handbuch](handbuch.md) |
 | Stationen | LZ Media Station ab 2.1.0; Layouts, Programm und Sofortmeldung ab 3.0 | `station-manager/README.md` |
@@ -80,7 +81,11 @@ der Datei fehlt oder die Datei nicht mehr im Installer steckt.
 
 ## Updates
 
-**Station.** Es gibt keine Selbstaktualisierung. Aktualisiert wird mit
+**Station.** Die Karte „Update“ in der Verwaltung sieht auf Knopfdruck bei
+GitHub nach und nennt Version, Datum und Änderungen; sie lädt und installiert
+nichts. Erscheint ein Release nach dem `updatesBis` der Lizenz, sagt die Karte
+das dazu; die installierte Version läuft unverändert weiter. Aktualisiert wird
+mit
 
 ```bash
 bash ~/lz-media-station/install_pi.sh
@@ -96,29 +101,47 @@ Stand wird über HTTPS von GitHub geladen; die Signaturprüfung wirkt, sobald in
 `update-signers` ein Schlüssel steht. Von Hand geht es auch mit `git pull` im
 Programmordner und einem Neustart.
 
-**Station Manager.** Kein automatischer Updater. Neue Fassungen gibt es auf der
-[Release-Seite](https://github.com/larszu/lz-media-station/releases/latest);
-der neue Installer übernimmt gespeicherte Stationen, PINs und Gruppen aus dem
+**Station Manager.** Drei Schritte, jeder auf Knopfdruck: „Auf Updates prüfen“,
+„Herunterladen“, „Installieren“. Beim Start sieht die installierte App einmal
+nach und zeigt bei einer neuen Version den Knopf „Update verfügbar“; das lässt
+sich im selben Dialog abschalten. Geladen wird nur das Paket, das zu System und
+Prozessor passt, in den Ordner „Downloads“. Es muss Größe und SHA-256 haben,
+die GitHub für die Datei nennt, nach dem Laden und noch einmal vor dem Öffnen;
+sonst wird es gelöscht und die installierte Version bleibt.
+
+| System | Schritt „Installieren“ |
+|---|---|
+| Windows, installiert | beendet den Manager und startet das Installationsprogramm |
+| Windows, portabel | zeigt die neue `.exe` im Ordner |
+| macOS | öffnet das DMG; die App in den Ordner „Programme“ ziehen |
+| Linux | macht das AppImage ausführbar und zeigt es im Ordner |
+
+Ein signiertes Update-Manifest gibt es noch nicht: Die Prüfsumme kommt von
+GitHub wie die Datei selbst. Von Hand geht es über die
+[Release-Seite](https://github.com/larszu/lz-media-station/releases/latest).
+Jeder Weg übernimmt gespeicherte Stationen, PINs und Gruppen aus dem
 Benutzerordner `LZ Station Manager`.
 
 ## Absturzverhalten
 
 **Server der Station (`main.py`).** Fehler in einzelnen Regeln, Auslösern,
 Widgets und Beobachtern fängt die Steuerschleife ab und schreibt sie ins Log;
-die Anzeige spielt weiter. Ein unerwarteter Fehler in einer Anfrage beantwortet
-Flask mit seiner Standardseite „Internal Server Error“ (HTTP 500); eine eigene
-Fehlerseite gibt es nicht. Endet der Serverprozess selbst, startet ihn im
-Standardaufbau (`install_pi.sh`, Autostart über `start.sh`) erst die nächste
-Anmeldung oder ein Neustart wieder. Wer den Server sofort neu starten lassen
-will, richtet zusätzlich den systemd-Dienst `lz-media-station.service` ein
-(`Restart=always`, fünf Sekunden Pause; Befehle stehen in der Datei).
+die Anzeige spielt weiter. Ein unerwarteter Fehler in einer Anfrage ergibt
+HTTP 500: Schnittstellen antworten mit JSON, Seiten mit einer eigenen
+Fehlerseite, die sich nach 15 Sekunden neu lädt. Endet der Serverprozess
+selbst, startet ihn auf dem Pi der Wächter (`waechter.sh`, gestartet von
+`start.sh`) nach fünf Sekunden neu; scheitert er immer wieder sofort, wächst
+die Pause bis auf eine Minute. Einzelheiten: [Betrieb](betrieb.md). Unter
+macOS und Windows (`run-local.sh`, `run_windows.bat`) gibt es keinen Wächter.
 
 **Anzeige (`/display`).** Verliert die Anzeige die Verbindung zur Station,
 spielt sie die letzte Szene weiter und zeigt „Verbindung zur Station
 unterbrochen – läuft weiter“. Der Kiosk-Browser läuft ohne Fehlerdialoge
-(`--noerrdialogs`, keine Wiederherstellungsleiste). Stürzt der Browser oder
-sein Tab ab, startet ihn erst `start.sh` (Desktop-Symbol „LZ Media Station
-starten“), die nächste Anmeldung oder ein Neustart wieder.
+(`--noerrdialogs`, keine Wiederherstellungsleiste). Stürzt der Browser ab,
+startet ihn derselbe Wächter neu. Stürzt nur sein Tab ab, merkt es die Station
+daran, dass sich die Anzeige länger als eine Minute nicht meldet, und der
+Wächter startet den Browser neu. Geprüft mit Ersatzprozessen in
+`tests/test_betrieb.py`; auf einem Raspberry Pi **nicht geprüft**.
 
 **Station Manager.** Stürzt das Fenster ab, erscheint die Meldung „Das Fenster
 ist abgestürzt“ mit Ursache und den Knöpfen **Neu laden** und **Beenden**.

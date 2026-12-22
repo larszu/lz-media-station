@@ -1044,6 +1044,81 @@
         }
     };
 
+    /* ---- Live-Quelle (USB-Capture, Webcam) ----
+       Stufe 0 aus #38: der Browser holt das Bild selbst, ohne Dienst und ohne
+       Netz. Das erlaubt er nur auf https und auf localhost — also auf dem
+       Schirm an der Station, nicht auf einem zweiten Rechner im Netz. */
+    WIDGETS.live = {
+        name: 'Live-Quelle (USB)',
+        beschreibung: 'Das Bild eines USB-Capture-Sticks oder einer Webcam an der Station. Ohne Ton.',
+        felder: [
+            { key: 'geraet', label: 'Gerätename oder Teil davon (leer = erstes Gerät)', typ: 'text', default: '' },
+            { key: 'bild', label: 'Bild', typ: 'auswahl', default: 'contain',
+              optionen: [{ wert: 'contain', label: 'Ganz zeigen' }, { wert: 'cover', label: 'Fläche füllen' }] },
+        ],
+        render: function (el, w) {
+            var box = huelle(el, w, 'wg-live');
+            var medien = typeof navigator !== 'undefined' && navigator.mediaDevices;
+            if (!medien || !medien.getUserMedia) {
+                dezent(box, 'Die Live-Quelle läuft nur auf dem Schirm direkt an der Station (localhost)');
+                return { stop: function () {} };
+            }
+            var video = document.createElement('video');
+            video.muted = true;
+            video.autoplay = true;
+            video.playsInline = true;
+            video.style.objectFit = w.bild === 'cover' ? 'cover' : 'contain';
+            box.appendChild(video);
+            var strom = null, timer = null, zu = false;
+            var suche = String(w.geraet || '').trim().toLowerCase();
+
+            function aus() {
+                if (strom) strom.getTracks().forEach(function (t) { t.onended = null; t.stop(); });
+                strom = null;
+                video.srcObject = null;
+            }
+            function spaeter(text) {
+                aus();
+                if (zu) return;
+                dezent(box, text);
+                clearTimeout(timer);
+                timer = setTimeout(verbinde, 5000);
+            }
+            function hole(id) {
+                // 1080p als Wunsch: ohne ihn liefern viele Sticks 640x480.
+                var v = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+                if (id) v.deviceId = { exact: id };
+                return medien.getUserMedia({ video: v, audio: false });
+            }
+            function grund(e) {
+                if (e && e.name === 'NotAllowedError') return 'Der Browser darf nicht auf die Kamera zugreifen';
+                if (e && e.name === 'NotReadableError') return 'Das Gerät wird von einem anderen Programm benutzt';
+                return 'Kein Signal';
+            }
+            async function verbinde() {
+                try {
+                    var neu = await hole(null);
+                    if (suche && !neu.getVideoTracks()[0].label.toLowerCase().includes(suche)) {
+                        // Namen nennt der Browser erst nach der Freigabe.
+                        neu.getTracks().forEach(function (t) { t.stop(); });
+                        var treffer = (await medien.enumerateDevices()).filter(function (d) {
+                            return d.kind === 'videoinput' && d.label.toLowerCase().includes(suche);
+                        })[0];
+                        if (!treffer) { spaeter('Gerät nicht gefunden: ' + w.geraet); return; }
+                        neu = await hole(treffer.deviceId);
+                    }
+                    if (zu) { neu.getTracks().forEach(function (t) { t.stop(); }); return; }
+                    strom = neu;
+                    strom.getVideoTracks()[0].onended = function () { spaeter('Kein Signal'); };   // Stecker gezogen
+                    video.srcObject = strom;
+                    dezent(box, '');
+                } catch (e) { spaeter(grund(e)); }
+            }
+            verbinde();
+            return { stop: function () { zu = true; clearTimeout(timer); aus(); } };
+        }
+    };
+
     /* ---- Videowand (#31) ----
        Ein Video ueber mehrere Schirme. Jeder zeigt seine Kachel und rechnet
        selbst aus, wo das Video gerade sein muss: Stationszeit modulo Laenge.

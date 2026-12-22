@@ -686,6 +686,15 @@
         renderLeinwand(); fuelleGeo(r);
     };
 
+    /** Position und Groesse ohne Raster und Mindestkante (LED-Wand, led-wand.js). */
+    API.geoGenau = function (p) {
+        var r = region(gewaehlt);
+        if (!r) return;
+        ['x', 'y', 'w', 'h'].forEach(function (k) { r[k] = p[k]; });
+        markiere();
+        renderLeinwand(); fuelleGeo(r);
+    };
+
     API.tab = function (art) {
         tabArt = art;
         renderTabs(); renderMedien();

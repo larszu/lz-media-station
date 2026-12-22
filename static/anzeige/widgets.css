@@ -113,6 +113,10 @@
 .wg-speise-preis { white-space: nowrap; opacity: .8; font-variant-numeric: tabular-nums; }
 .wg-speise-tag { padding: .35em 0; border-bottom: 1px solid rgba(127,127,127,.25); }
 
+/* Live-Quelle */
+.wg-live { padding: 0; }
+.wg-live video { width: 100%; height: 100%; display: block; }
+
 /* Videowand: das Video ist so gross wie die ganze Wand, die Region zeigt ihre Kachel. */
 .wg-wand { padding: 0; overflow: hidden; background: #000; }
 .wg-wand video { position: absolute; object-fit: fill; max-width: none; }

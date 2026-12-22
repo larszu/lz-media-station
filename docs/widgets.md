@@ -144,6 +144,28 @@ Viele Seiten verbieten das Einbetten (`X-Frame-Options`,
 eine leere Fläche zu zeigen. Für Webseiten in einer Playlist (mit Standzeit)
 gibt es weiterhin den Eintragstyp `web`.
 
+### `live` — USB-Capture-Stick oder Webcam
+| Feld | Bedeutung |
+|---|---|
+| `geraet` | Gerätename oder ein Teil davon; leer = erstes Gerät |
+| `bild` | `contain` (ganz zeigen) oder `cover` (Fläche füllen) |
+
+Zeigt das Bild eines UVC-Geräts, das an der Station steckt, ohne Ton. Der
+Browser erlaubt das nur auf `localhost`, also auf dem Schirm der Station; eine
+Anzeige auf einem anderen Rechner sagt das in einer Zeile. Zieht jemand den
+Stecker, steht dort „Kein Signal“, und alle 5 Sekunden wird neu verbunden.
+
+Beim ersten Mal fragt Chromium, ob die Seite die Kamera benutzen darf. Auf
+einem Schirm ohne Eingabe gibt man sie vorher frei, mit einer Datei
+`/etc/chromium/policies/managed/lz-kamera.json`, danach Chromium neu starten:
+
+```json
+{ "VideoCaptureAllowedUrls": ["http://localhost:5000"] }
+```
+
+Der Kamera-Sensor der Station und dieses Widget können dasselbe Gerät nicht
+gleichzeitig benutzen.
+
 ### `videowand` — ein Video über mehrere Schirme
 | Feld | Bedeutung |
 |---|---|
