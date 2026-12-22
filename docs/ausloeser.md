@@ -65,6 +65,33 @@ WLAN (ESP) kommen so alle hin.
 Antworten: `200` ausgelöst, `403` falsches Token, `404` keine
 Webhook-Kennung, `409` der Auslöser ist ausgeschaltet.
 
+### Knöpfe in Bitfocus Companion
+
+Companion steuert die Station ohne eigenes Modul, mit der Verbindung
+**Generic: HTTP Requests**. Als *Base URL* `http://<station>:5000` eintragen,
+dann je Knopf eine Aktion: Methode, *URI* (Pfad), *Body* (Inhalt) und als
+*Content Type* `application/json`.
+
+| Knopf | Methode | Pfad | Inhalt |
+|---|---|---|---|
+| Auslöser feuern | POST | `/api/trigger/durchsage` | – |
+| Layout 30 s zeigen | POST | `/api/befehl` | `{"typ": "zeige_layout", "layout_id": "zone-near", "dauer_s": 30}` |
+| Zurück zur Zone | POST | `/api/befehl` | `{"typ": "zeige_layout", "layout_id": null}` |
+| Ein Bild sofort zeigen | POST | `/api/befehl` | `{"typ": "zeige_medien", "media_type": "images", "name": "pause.png"}` |
+| Direkt Gezeigtes beenden | POST | `/api/befehl` | `{"typ": "direkt_stop"}` |
+| Sofortmeldung an | POST | `/api/meldung` | `{"text": "Bitte Platz nehmen", "dauer_s": 60}` |
+| Sofortmeldung aus | DELETE | `/api/meldung` | – |
+| Steuerung an | POST | `/api/start` | – |
+| Steuerung aus | POST | `/api/stop` | – |
+| Festgehaltene Inhalts-Quelle lösen | POST | `/api/inhalt/waehlen` | `{"quelle": null}` |
+
+Die Kennung eines Layouts steht in `GET /api/layouts`. Ist eine [PIN](zugang.md) gesetzt, braucht jede
+Aktion außer Auslösern den Kopf `X-LZ-Pin` (Feld *Header*:
+`{"X-LZ-Pin": "1234"}`); ein Auslöser mit Token den Kopf `X-LZ-Token`.
+
+Für eine Rückmeldung `GET /api/status` abfragen und die Antwort über *JSON
+Response Data Variable* in eine Companion-Variable legen.
+
 ### Ein Beispiel-Satz für ein Foyer
 
 1. **Uhrzeit** Mo–Fr 18:00 → **Schirm schwarz**; 08:00 → **Schirm wieder an**.
