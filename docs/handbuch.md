@@ -383,7 +383,7 @@ selbst für ein Problem hält.
 | **Bildschirme** | Jeder Bildschirm am Gerät; weitere Geräte im selben Netz öffnen die Anzeige im Browser |
 | **Videos** | Am besten MP4 (H.264), Full HD, 25 oder 30 Bilder pro Sekunde |
 | **Netz** | Ein gemeinsames Netz für Handy, Station und Station Manager; Internet nur für Wetter, Nachrichten und Kalender |
-| **Station Manager** | Windows 10 oder 11 (64 Bit), macOS 10.15 oder neuer (Intel und Apple Silicon) |
+| **Station Manager** | Windows 10 oder 11 (64 Bit), macOS 13 oder neuer (Intel und Apple Silicon) |
 | **Zubehör (optional)** | Abstandssensor oder Taster, USB-Webcam, Fernseher mit HDMI-CEC |
 
 Welches Pi-Modell und wie viel Arbeitsspeicher mindestens nötig sind, ist

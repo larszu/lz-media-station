@@ -150,7 +150,7 @@ main {
     width: 32px; height: 32px; border-radius: 0;
     font-size: 1.2rem; line-height: 1; cursor: pointer;
 }
-#add-dialog, #pin-dialog, #alarm-panel {
+#add-dialog, #pin-dialog, #alarm-panel, #update-dialog {
     position: fixed; inset: 0;
     background: var(--overlay);
     display: flex; align-items: center; justify-content: center;
@@ -258,3 +258,13 @@ header .actions { display: flex; gap: 6px; align-items: center; }
 .alarm-liste li.ok { border-left-color: var(--green); }
 .alarm-liste li.stumm { opacity: 0.6; }
 .alarm-liste .zeit { color: var(--muted); margin-right: 8px; font-size: 0.72rem; }
+
+/* Update */
+#update-text { font-size: 0.9rem; margin-bottom: 8px; }
+#update-neues h4 { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+#update-aenderungen { display: block; font: inherit; font-size: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 40vh; overflow-y: auto; padding: 8px; margin-bottom: 12px; background: var(--field-bg); }
+#update-balken { width: 100%; height: 8px; margin-bottom: 12px; accent-color: var(--accent); }
+.modal label.haken { display: flex; gap: 8px; align-items: center; margin: 4px 0 0; }
+.modal label.haken input { width: auto; margin: 0; }
+#btn-update { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.about button { margin-top: 8px; }
