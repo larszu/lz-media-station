@@ -209,7 +209,10 @@ Details, licence and edition, third-party licences ([`THIRD_PARTY_NOTICES.md`](T
 - **Alerts**: polled every 10 s; a station going offline, health turning to *error* or a display dropping out raises a system notification and an entry in the alert list — mutable per station
 - **Admin embedded**: each station's `/admin` opens inside the Manager; "Open in browser" stays available
 - **PIN**: stations with an admin PIN are asked for it once; the Manager sends it as `X-LZ-Pin`
-- Builds for **Windows (NSIS + portable)**, **macOS (Intel + Apple Silicon)**, **Linux (AppImage)**
+- **Install** from [Releases](https://github.com/larszu/lz-media-station/releases/latest), nothing else needed:
+  - Windows 10/11 x64: `LZ.Media.Station.Manager.Setup.<version>.exe` installs for the current user without admin rights; `LZ.Media.Station.Manager.<version>.exe` runs without installing. Until the files are signed, SmartScreen shows "Windows protected your PC": **More info** → **Run anyway** (once).
+  - macOS: `LZ.Media.Station.Manager-<version>-arm64.dmg` (Apple Silicon) or `LZ.Media.Station.Manager-<version>.dmg` (Intel), drag the app to Applications. Until it is notarised by Apple: right-click the app → **Open**, on macOS 15 and later System Settings → Privacy & Security → **Open Anyway** (once).
+  - Linux x64: `LZ.Media.Station.Manager-<version>.AppImage`, make it executable and start it.
 
 ### Extending it
 - `api_*.py` blueprints, `templates/admin/zusatz/`, `static/module/`,
