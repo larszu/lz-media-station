@@ -36,8 +36,11 @@ npm start
 ## Tests
 
 ```bash
-npm test          # node --test test/*.test.js (Alarm-Übergänge)
+npm test             # node --test test/*.test.js (reine Logik)
+npm run test:rauch   # startet die App wirklich, gegen eine Ersatz-Station auf 127.0.0.1
 ```
+
+Der Rauchtest prüft Hauptprozess, Preload, Kachel, PIN-Dialog und die eingebettete Verwaltung. Er sucht nichts im Netz und rührt die Daten einer installierten App nicht an. Linux ohne Bildschirm: `xvfb-run -a npm run test:rauch`. `LZ_RAUCH_MAIN=<…>/app.asar/main.js` prüft statt des Quelltexts ein gepacktes Programm.
 
 Die Verdrahtung Preload ↔ Hauptprozess prüft `tests/test_manager.py` im Wurzelverzeichnis.
 
