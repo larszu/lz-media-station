@@ -1080,7 +1080,7 @@
         name: 'Videowand',
         beschreibung: 'Ein Video in Schleife über mehrere Schirme, alle im selben Takt. Ohne Ton. Jeder Schirm öffnet /display?kachel=1, 2, 3 …',
         felder: [
-            { key: 'datei', label: 'Video', typ: 'datei', accept: 'video/*', ziel: 'videos', default: '' },
+            { key: 'datei', label: 'Videodatei', typ: 'datei', accept: 'video/*', ziel: 'videos', default: '' },
             { key: 'spalten', label: 'Schirme nebeneinander', typ: 'zahl', default: 2, min: 1, max: 8 },
             { key: 'reihen', label: 'Schirme übereinander', typ: 'zahl', default: 2, min: 1, max: 8 },
             { key: 'kachel', label: 'Kachel, wenn die Adresse keine nennt (1 = oben links)', typ: 'zahl', default: 1, min: 1, max: 64 },

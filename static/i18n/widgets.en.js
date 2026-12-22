@@ -197,6 +197,7 @@
   "vom Anbieter untersagt": "forbidden by the provider",
   "(ohne Titel)": "(untitled)",
   "Videowand": "Video wall",
+  "Videodatei": "Video file",
   "Ein Video in Schleife über mehrere Schirme, alle im selben Takt. Ohne Ton. Jeder Schirm öffnet /display?kachel=1, 2, 3 …": "One looping video across several screens, all in step. No sound. Each screen opens /display?kachel=1, 2, 3 …",
   "Schirme nebeneinander": "Screens side by side",
   "Schirme übereinander": "Screens on top of each other",
