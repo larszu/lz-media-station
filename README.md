@@ -108,6 +108,7 @@ Details, licence and edition, third-party licences ([`THIRD_PARTY_NOTICES.md`](T
   audio — with cross-fades, a duration per entry and a **validity period**
   (`from`/`to`, filtered in the core, so expired content never reaches the
   screen) — see [`docs/layouts.md`](docs/layouts.md)
+- **LED wall**: places a region exactly on the window an LED processor cuts from the picture and shows the values for it — [`docs/layouts.md`](docs/layouts.md)
 - **Layout editor with live preview**: draw regions on a canvas (drag,
   resize at the corners, 5 % grid — mouse and one finger on a phone), build
   playlists from the library, configure widgets from a catalogue; next to it

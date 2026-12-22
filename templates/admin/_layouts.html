@@ -122,6 +122,23 @@
                     </div>
                 </div>
 
+                <!-- Region auf das Fenster eines LED-Prozessors legen. Skript: static/module/led-wand.js -->
+                <details id="led-wand" style="margin:12px 0">
+                    <summary>LED-Wand</summary>
+                    <p class="karten-hinweis">Legt die Region genau auf die Pixel, die der LED-Prozessor aus dem Bild schneidet. So wird nichts skaliert.</p>
+                    <div class="settings-grid">
+                        <div class="form-group"><label for="led-b">Wand Breite (Pixel)</label><input type="number" id="led-b" min="1" step="1" value="768"></div>
+                        <div class="form-group"><label for="led-h">Wand H&ouml;he (Pixel)</label><input type="number" id="led-h" min="1" step="1" value="384"></div>
+                        <div class="form-group"><label for="led-ausgabe">Ausgabe der Station</label>
+                            <select id="led-ausgabe"><option value="1920x1080">1920 &times; 1080</option><option value="1280x720">1280 &times; 720</option><option value="3840x2160">3840 &times; 2160</option></select></div>
+                        <div class="form-group"><label for="led-lage">Lage im Bild</label>
+                            <select id="led-lage"><option value="mitte">Zentriert</option><option value="ecke">Oben links</option></select></div>
+                    </div>
+                    <p style="margin:12px 0"><strong id="led-ergebnis" role="status"></strong></p>
+                    <p class="karten-hinweis" id="led-skala" hidden>Die Wand hat mehr Pixel als die Ausgabe. Der LED-Prozessor muss das Fenster hochrechnen.</p>
+                    <button type="button" class="btn btn-small btn-secondary" id="led-uebernehmen">Auf die Region anwenden</button>
+                </details>
+
                 <!-- Playlist der Medien-Region -->
                 <div id="le-playlist-block" class="le-nur-medien">
                     <div class="stat-titel">Playlist dieser Region</div>

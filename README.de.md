@@ -107,6 +107,7 @@ Einzelheiten, Lizenz und Edition, Drittlizenzen ([`THIRD_PARTY_NOTICES.md`](THIR
   Webseite, Ton — mit Überblendung, Standzeit je Eintrag und
   **Gültigkeitszeitraum** (`von`/`bis`, im Kern gefiltert, Abgelaufenes
   erreicht den Schirm nie) — siehe [`docs/layouts.md`](docs/layouts.md)
+- **LED-Wand**: legt eine Region pixelgenau auf das Fenster, das ein LED-Prozessor aus dem Bild schneidet, und nennt die Werte dafür — [`docs/layouts.md`](docs/layouts.md)
 - **Layout-Editor mit Live-Vorschau**: Regionen auf einer Leinwand zeichnen
   (ziehen, an den Ecken skalieren, Raster 5 % — mit der Maus und mit einem
   Finger am Handy), Playlists aus der Bibliothek zusammenstellen, Widgets aus
