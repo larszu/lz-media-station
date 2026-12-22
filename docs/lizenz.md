@@ -69,7 +69,8 @@ Update weiter, auch später bei eingeschalteter Lizenzpflicht und ohne Lizenz:
 Verwaltung → **System** → Karte **Lizenz** → Datei `.lzlizenz` wählen →
 **Lizenz einspielen**. Die Karte zeigt das Ergebnis (Deutsch oder Englisch),
 die Edition und bis wann Updates enthalten sind. Gespeichert wird nur eine
-Datei, die zu dieser Station gehört und echt signiert ist.
+Datei, die zu dieser Station gehört und echt signiert ist. Eine ältere Datei
+ersetzt keine mit späterem „Updates bis“; die Karte sagt das dazu.
 
 Ohne Browser: `POST /api/lizenz` mit der Datei als Formularfeld `datei` oder
 JSON `{"text": "…"}`; `DELETE /api/lizenz` entfernt sie.

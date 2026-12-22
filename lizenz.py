@@ -196,6 +196,21 @@ def sperrtext(funktion):
             f"Neues anlegen braucht LZ Media Station Pro.")
 
 
+def _echt(ergebnis):
+    """Gehoert zu dieser Station und ist echt signiert (auch mit abgelaufenen Updates)."""
+    return bool(ergebnis) and (ergebnis["gueltig"] or ergebnis["grund"] == "updates-abgelaufen")
+
+
+def meldung(ergebnis, sprache="de"):
+    """Text zum Ergebnis von `Lizenz.einspielen()`."""
+    if ergebnis.get("behalten"):
+        bis = ergebnis["lizenz"]["updatesBis"]
+        if sprache == "en":
+            return f"This licence file is older than the installed one. The newer one (updates until {bis}) stays."
+        return f"Diese Lizenzdatei ist älter als die eingespielte. Die neuere (Updates bis {bis}) bleibt."
+    return LZ.meldung(ergebnis, sprache)
+
+
 class Lizenz:
     """Lizenzdatei, Bestand und die Fragen „darf ich?" fuer EINE Station.
 
@@ -244,16 +259,20 @@ class Lizenz:
         return LZ.pruefe_lizenz(text, produkt=PRODUKT, release_datum=self.release_datum,
                                 schluessel=self.schluessel, heute=self.heute())
 
+    def _lies_datei(self):
+        if not self.datei or not os.path.isfile(self.datei):
+            return None
+        try:
+            with open(self.datei, encoding="utf-8") as f:
+                return f.read()
+        except (OSError, UnicodeDecodeError) as e:
+            print(f"[Lizenz] Datei nicht lesbar: {e}")
+            return None
+
     def laden(self, cfg=None, bestehende_installation=True, weitere=None):
         """Beim Start: Lizenzdatei pruefen, Bestand lesen oder einmalig anlegen."""
         with self._lock:
-            text = None
-            if self.datei and os.path.isfile(self.datei):
-                try:
-                    with open(self.datei, encoding="utf-8") as f:
-                        text = f.read()
-                except OSError as e:
-                    print(f"[Lizenz] Datei nicht lesbar: {e}")
+            text = self._lies_datei()
             # Ungueltiges bleibt liegen: eine neuere Fassung mit neuem
             # Schluessel kann es vielleicht lesen.
             self.ergebnis = self._pruefe(text) if text else None
@@ -276,11 +295,20 @@ class Lizenz:
 
     def einspielen(self, text):
         """Eine Lizenzdatei pruefen und — wenn sie zu dieser Station gehoert —
-        speichern. Liefert das Pruefergebnis (fuer `meldung()`)."""
+        speichern. Liefert das Pruefergebnis (fuer `meldung()`).
+
+        Nach einer Verlaengerung hat man zwei Dateien: Die aeltere ersetzt die
+        neuere nicht; dann kommt das Ergebnis der neueren mit `behalten`."""
         text = str(text or "").strip()
         ergebnis = self._pruefe(text)
-        if ergebnis["gueltig"] or ergebnis["grund"] == "updates-abgelaufen":
+        if _echt(ergebnis):
             with self._lock:
+                da = self._lies_datei()
+                bisher = self._pruefe(da) if da else (None if self.datei else self.ergebnis)
+                if _echt(bisher) and bisher["lizenz"]["updatesBis"] > ergebnis["lizenz"]["updatesBis"]:
+                    self.ergebnis = bisher
+                    LZ.setze_lizenz(PRODUKT, bisher)
+                    return {**bisher, "behalten": True}
                 self._schreibe(LIZENZ_DATEINAME, text + "\n")
                 self.ergebnis = ergebnis
                 LZ.setze_lizenz(PRODUKT, ergebnis)

@@ -56,8 +56,8 @@ def erzeuge_blueprint(controller):
         antwort = {
             "ok": bool(ergebnis["gueltig"]),
             "grund": ergebnis["grund"],
-            "meldung": L.LZ.meldung(ergebnis, "de"),
-            "meldung_en": L.LZ.meldung(ergebnis, "en"),
+            "meldung": L.meldung(ergebnis, "de"),
+            "meldung_en": L.meldung(ergebnis, "en"),
             "lizenz": lz.zustand(),
         }
         return jsonify(antwort), (200 if ergebnis["gueltig"] else 422)
