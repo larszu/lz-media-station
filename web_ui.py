@@ -217,7 +217,7 @@ def create_app(controller, anzeigen=None):
 
     @app.route("/admin")
     def admin():
-        return render_template("admin.html", **erweiterungen())
+        return render_template("admin.html", version=lies_version(), **erweiterungen())
 
     @app.route("/display")
     def display():

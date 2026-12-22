@@ -1,4 +1,4 @@
-# Betrieb: Medien-Check und Sicherung
+# Betrieb: Medien-Check, Sicherung, Neustart nach Absturz
 
 ## Medien-Check beim Upload
 
@@ -87,3 +87,40 @@ Stunde.
 Sensor- und Port-Änderungen wirken erst nach einem **Neustart** der Station —
 die Abstandsquelle wird beim Programmstart gebaut. Die Antwort sagt das auch,
 sonst sucht jemand den Fehler in der Verdrahtung.
+
+## Neustart nach einem Absturz
+
+Auf dem Pi startet `start.sh` (Autostart nach der Anmeldung) zwei Wächter aus
+`waechter.sh`. Sie kommen mit dem normalen Update auf die Station, einzurichten
+ist nichts.
+
+| Was passiert | Was der Wächter tut |
+|---|---|
+| Der Server (`main.py`) endet | nach 5 Sekunden neu starten |
+| Chromium endet | nach 5 Sekunden neu starten, sobald der Server antwortet |
+| Nur der Tab stürzt ab, Chromium läuft weiter | nach gut einer Minute ohne Lebenszeichen der Anzeige neu starten |
+| Es scheitert immer wieder sofort | Pause verdoppeln, höchstens 60 Sekunden |
+| Der Server läuft schon (systemd-Dienst, von Hand) | keinen zweiten starten |
+
+**Wer am Gerät arbeitet, wird nicht unterbrochen.** ESC führt von der Anzeige
+in die Verwaltung; dort meldet sich keine Anzeige mehr. Die Station merkt sich
+deshalb, welche Seite der Browser auf diesem Gerät zuletzt geholt hat, und
+hält ihn nur dann für abgestürzt, wenn das die Anzeige war
+(`GET /api/betrieb/kiosk`).
+
+```bash
+tail /tmp/lz_waechter.log                    # wann wurde was neu gestartet
+cat /tmp/lz_main.log.alt                     # Log des Laufs vor dem Neustart
+bash ~/lz-media-station/waechter.sh stop     # alles beenden (Wartung)
+~/lz-media-station/start.sh                  # wieder starten
+```
+
+`pkill -f 'python3 main.py'` beendet den Server nur kurz: der Wächter startet
+ihn wieder. Das ist nach einem `git pull` der schnellste Weg zum neuen Stand.
+
+## Fehlerseite
+
+Geht in einer Anfrage etwas Unerwartetes schief, antworten Schnittstellen mit
+`500` und `{"error": …}`. Seiten zeigen einen kurzen Hinweis und laden sich
+nach 15 Sekunden neu; auf der Anzeige steht nur eine dezente Zeile auf
+Schwarz. Die Ursache steht im Log, nicht in der Antwort.

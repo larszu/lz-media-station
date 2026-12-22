@@ -15,6 +15,9 @@ Environment=PYTHONUNBUFFERED=1
 [Install]
 WantedBy=multi-user.target
 
+# Nur noetig, wenn die Station OHNE grafische Anmeldung laufen soll: im
+# Standardaufbau haelt waechter.sh (ueber start.sh) den Server am Laufen.
+#
 # Installation:
 # sudo cp lz-media-station.service /etc/systemd/system/
 # sudo systemctl daemon-reload

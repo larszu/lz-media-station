@@ -256,11 +256,22 @@
         } else {
             leerSeit = null;
         }
+        // Geladen wird ein langes Video oder ein einzelnes Bild nur EINMAL.
+        // Deshalb zaehlt, was gerade zu sehen oder zu hoeren ist, nicht nur
+        // der letzte Ladevorgang — sonst stuende die Meldung nach 30 s ueber
+        // einwandfrei laufendem Inhalt.
+        if (regionReihe.some(spielt) || (currentAudioFile && !audioEl.paused && !audioEl.error)) touchPlayable();
         if (expectedPlayable && (jetzt - lastPlayableAt) > 30000) {
             zeigeDezent('Inhalt konnte nicht geladen werden – Medien im Admin prüfen');
             return;
         }
         zeigeDezent('');
+    }
+
+    function spielt(r) {
+        if (r.typ === 'widget') return !!r.widget;
+        if (r.gescheitert) return false;
+        return !!r.aktiv || !!(r.audio && r.audio.src && !r.audio.paused && !r.audio.error);
     }
 
     /* ---- Szene anwenden ---- */
@@ -566,6 +577,7 @@
         r.fehler++;
         if (r.fehler >= r.playlist.length) {
             r.fehler = 0;
+            r.gescheitert = true;   // kein Eintrag spielbar: das darf der Waechter melden
             stopSlideshow(r);
             r.timer = setTimeout(function () { r.timer = null; spieleItem(r, r.idx); }, 30000);
             return;
@@ -581,6 +593,7 @@
         r.aktiv = neu;
         touchPlayable();
         r.fehler = 0;
+        r.gescheitert = false;
         if (alt && alt !== neu) {
             setTimeout(function () {
                 if (r.aktiv === alt) return;
@@ -772,7 +785,7 @@
         var el = r.audio;
         el.src = '/media/audio/' + encodeURIComponent(item.name);
         el.loop = r.playlist.length <= 1 && !r.einmal;
-        el.onloadeddata = touchPlayable;
+        el.onloadeddata = function () { r.gescheitert = false; touchPlayable(); };
         el.onerror = function () { fehler(r, item); };
         el.onended = function () { naechstes(r); };
         el.play().catch(function () {});

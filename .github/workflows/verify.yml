@@ -54,3 +54,23 @@ jobs:
       # auf dem Runner ohnehin bereit, dafuer braucht es keine weitere Action.
       - name: Station Manager (node --test)
         run: node --test station-manager/test/*.test.js
+
+  # Der Station Manager als laufendes Programm: Hauptprozess, Preload, Fenster,
+  # PIN-Dialog, eingebettete Verwaltung. Ohne diesen Lauf war jeder
+  # Electron-Sprung ungeprueft (#73).
+  manager:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: station-manager/package-lock.json
+      - run: npm ci
+        working-directory: station-manager
+      # --no-sandbox nur hier: der Runner erlaubt Chromium keine eigenen
+      # Benutzer-Namensraeume. Die ausgelieferte App laeuft mit Sandbox.
+      - name: Rauchtest (Electron)
+        working-directory: station-manager
+        run: xvfb-run -a npx electron --no-sandbox scripts/rauchtest.cjs
