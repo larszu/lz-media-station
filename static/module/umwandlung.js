@@ -15,11 +15,11 @@
     }
 
     function zeile(a) {
-        var info = '', knoepfe = '';
+        var info = '', knoepfe = '', balken = '';
         if (a.stand === 'wartet') { info = '<span class="media-size">Wartet</span>'; knoepfe = knopf('weg', a.name, 'Abbrechen'); }
         if (a.stand === 'laeuft') {
-            info = '<span class="media-size">' + a.prozent + ' %</span>' +
-                '<div class="progress-bar"><div class="progress-fill" style="width:' + a.prozent + '%"></div></div>';
+            info = '<span class="media-size">' + a.prozent + ' %</span>';
+            balken = '<div class="progress-bar" style="flex:1 0 100%; margin:0"><div class="progress-fill" style="width:' + a.prozent + '%"></div></div>';
             knoepfe = knopf('weg', a.name, 'Abbrechen');
         }
         if (a.stand === 'fertig') {
@@ -32,7 +32,7 @@
             knoepfe = knopf('weg', a.name, 'Ausblenden');
         }
         return '<div class="media-item" style="flex-wrap:wrap"><div class="media-info" style="flex:1; min-width:160px"><span class="media-name">' + esc(a.name) + '</span>' + info + '</div>' +
-            '<div class="media-actions" style="flex-wrap:wrap; flex-shrink:1">' + knoepfe + '</div></div>';
+            '<div class="media-actions" style="flex-wrap:wrap; flex-shrink:1">' + knoepfe + '</div>' + balken + '</div>';
     }
 
     function zeige(d) {

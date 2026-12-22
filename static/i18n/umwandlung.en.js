@@ -2,7 +2,7 @@
 (window.LZ_I18N_EN_EXTRA = window.LZ_I18N_EN_EXTRA || []).push(/*JSON*/{
  "texte": {
   "Für den Pi umwandeln": "Convert for the Pi",
-  "Macht aus dem Video H.264 mit höchstens 1920×1080 und 30 Bildern/s. Auf einem Pi dauert das oft länger als das Video selbst.": "Turns the video into H.264 with at most 1920×1080 and 30 frames/s. On a Pi this often takes longer than the video itself.",
+  "Macht aus dem Video H.264 mit höchstens 1920×1080 und 30 Bildern/s. Auf einem Pi kann das lange dauern.": "Turns the video into H.264 with at most 1920×1080 and 30 frames/s. On a Pi this can take a long time.",
   "Umwandeln": "Convert",
   "Neue Videos von selbst umwandeln, wenn der Medien-Check etwas findet": "Convert new videos automatically when the media check finds something",
   "Wartet": "Waiting",
