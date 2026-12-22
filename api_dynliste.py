@@ -17,6 +17,7 @@ from flask import Blueprint, jsonify, request
 
 import dynliste as D
 import zustand
+from umwandlung import ersetze_name
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PFAD = os.path.join(BASE_DIR, "dynliste.json")
@@ -53,6 +54,13 @@ def erzeuge_blueprint(controller):
     bp = Blueprint("dynliste", __name__)
     daten = zustand.lade(PFAD, {"listen": {}, "medien": {}})
     aufloeser = D.Aufloeser()
+
+    def umbenannt(alt, neu):
+        """Ein Medium heisst jetzt anders (Umwandlung `film.mov` -> `film.mp4`)."""
+        if ersetze_name(daten, alt, neu):
+            zustand.speichere(PFAD, daten)
+
+    getattr(controller, "medien_umbenannt", []).append(umbenannt)
 
     def alle_medien():
         import web_ui

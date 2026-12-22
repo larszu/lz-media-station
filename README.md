@@ -184,6 +184,7 @@ Details, licence and edition, third-party licences ([`THIRD_PARTY_NOTICES.md`](T
 - **First content in 3 steps**: an empty station shows a short guide at the top (upload → layout → zone) that disappears with the first content
 - Zone overview with a layout per zone
 - Media library with tabs (videos / images / audio), **drag-and-drop upload** with progress and **media check** (warns about 4K/60 fps/foreign codecs that stutter on the Pi)
+- **Convert videos for the Pi** (optional, `ffmpeg`): H.264, at most 1920×1080 and 30 fps, in the background with progress; the original stays until you replace it — [`docs/betrieb.md`](docs/betrieb.md)
 - **Non-destructive** deletion: removes a file from the zones only, the file stays on the station
 - Live status: distance, active zone, plain-language state of the distance source
 - Works on a phone (one column below 640 px)
@@ -586,6 +587,8 @@ player process.)
 | `statistik.py` | Count visits, evaluate, save atomically |
 | `gesundheit.py` | Health check (pure, the situation is passed in) |
 | `medien_check.py` | Assesses uploaded videos (ffprobe optional) |
+| `umwandlung.py` | Convert videos for the Pi: ffmpeg command, progress, queue with one job at a time |
+| `api_umwandlung.py` | Blueprint: `/api/umwandlung/*`, hook after the upload |
 | `tv_cec.py` | Switch the TV via HDMI-CEC (never throws) |
 | `displays.py` | Find and drive this computer's screens |
 | `chromecast.py` | Drive a Google Chromecast as an output target — CASTV2 over TLS, stdlib only (never throws) |
@@ -721,6 +724,9 @@ returned as `veraltet: true`, errors come as `{fehler}` with 400/502.
 |---|---|---|
 | GET | `/api/media/<type>` | File list (`videos`, `images`, `audio`, `subtitles`) |
 | POST | `/api/upload/<type>` | Multipart upload; for videos with a **media check** in the response |
+| GET/PUT | `/api/umwandlung` | Jobs and progress / `{automatisch: bool}`: convert after upload automatically (off by default) |
+| POST/DELETE | `/api/umwandlung/<name>` | Queue a video / cancel or discard the result |
+| POST | `/api/umwandlung/<name>/uebernehmen` | The result replaces the original, also in layouts, lists and subtitles |
 | DELETE | `/api/media/<type>/<name>` | Remove from all zones (the file stays) |
 | GET | `/media/<type>/<name>` | Serve the file |
 

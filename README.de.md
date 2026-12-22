@@ -188,6 +188,7 @@ Einzelheiten, Lizenz und Edition, Drittlizenzen ([`THIRD_PARTY_NOTICES.md`](THIR
 - **In 3 Schritten zum ersten Inhalt**: eine leere Station zeigt oben eine kurze Anleitung (hochladen → Layout → Zone), die mit dem ersten Inhalt verschwindet
 - Zonen-Übersicht mit einem Layout je Zone
 - Medienbibliothek mit Reitern (Videos / Bilder / Ton), **Hochladen per Drag-and-drop** mit Fortschritt und **Medien-Check** (warnt vor 4K/60 fps/fremden Codecs, die am Pi ruckeln)
+- **Videos für den Pi umwandeln** (optional, `ffmpeg`): H.264, höchstens 1920×1080 und 30 fps, im Hintergrund mit Fortschritt; das Original bleibt, bis du es ersetzt — [`docs/betrieb.md`](docs/betrieb.md)
 - **Nicht zerstörendes** Löschen: nimmt eine Datei nur aus den Zonen, die Datei bleibt auf der Station
 - Live-Status: Abstand, aktive Zone, Zustand der Abstandsquelle in Klartext
 - Funktioniert am Handy (einspaltig unter 640 px)
@@ -596,6 +597,8 @@ keinen Player-Prozess.)
 | `statistik.py` | Besuche zählen, auswerten, atomar speichern |
 | `gesundheit.py` | Zustandsprüfung (rein, Lage wird hereingereicht) |
 | `medien_check.py` | Beurteilt hochgeladene Videos (ffprobe optional) |
+| `umwandlung.py` | Videos für den Pi umwandeln: ffmpeg-Befehl, Fortschritt, Warteschlange mit einem Auftrag zur Zeit |
+| `api_umwandlung.py` | Blueprint: `/api/umwandlung/*`, Hook nach dem Upload |
 | `tv_cec.py` | Fernseher per HDMI-CEC schalten (wirft nie) |
 | `displays.py` | Bildschirme dieses Rechners finden und bespielen |
 | `chromecast.py` | Einen Google Chromecast als Ausgabeziel ansprechen — CASTV2 über TLS, nur Standardbibliothek (wirft nie) |
@@ -732,6 +735,9 @@ Abruf, kommt der letzte Stand als `veraltet: true`, Fehler als `{fehler}` mit
 |---|---|---|
 | GET | `/api/media/<type>` | Dateiliste (`videos`, `images`, `audio`, `subtitles`) |
 | POST | `/api/upload/<type>` | Multipart-Upload; bei Videos mit **Medien-Check** in der Antwort |
+| GET/PUT | `/api/umwandlung` | Aufträge und Fortschritt / `{automatisch: bool}`: nach dem Upload von selbst umwandeln (Vorgabe aus) |
+| POST/DELETE | `/api/umwandlung/<name>` | Video einreihen / abbrechen oder Ergebnis verwerfen |
+| POST | `/api/umwandlung/<name>/uebernehmen` | Ergebnis ersetzt das Original, auch in Layouts, Listen und Untertiteln |
 | DELETE | `/api/media/<type>/<name>` | Aus allen Zonen entfernen (Datei bleibt liegen) |
 | GET | `/media/<type>/<name>` | Datei ausliefern |
 
