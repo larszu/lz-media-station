@@ -332,6 +332,38 @@ class Lizenzdatei(Basis):
         self.assertEqual(lz.zustand()["edition"], "free")
         self.assertIn("2027-01-31", LZ.meldung(e, "de"))
 
+    def test_aeltere_lizenz_ersetzt_keine_neuere(self):
+        lz = self.lizenz(release_datum="2027-03-01")
+        neu = H.testlizenz(updates_bis="2098-12-01")
+        lz.einspielen(neu)
+        datei = Path(self.ordner, L.LIZENZ_DATEINAME)
+        for bis in ("2027-01-31", "2097-12-01"):  # abgelaufen; noch gueltig, aber kuerzer
+            e = lz.einspielen(H.testlizenz(updates_bis=bis, ausgestellt="2026-02-01"))
+            self.assertEqual(lz.zustand()["updates_bis"], "2098-12-01", bis)
+            self.assertTrue(e["behalten"])
+            self.assertEqual(lz.zustand()["edition"], "pro")
+            self.assertEqual(datei.read_text(encoding="utf-8").strip(), neu.strip())
+        # Auch nach dem Neustart, bevor irgendwer `laden()` gerufen hat.
+        neustart = self.lizenz(release_datum="2027-03-01")
+        self.assertTrue(neustart.einspielen(H.testlizenz(updates_bis="2097-12-01"))["behalten"])
+        self.assertEqual(neustart.zustand()["edition"], "pro")
+        # Die Verlaengerung ersetzt weiterhin, eine unlesbare Datei steht nicht im Weg.
+        laenger = H.testlizenz(updates_bis="2099-12-01")
+        self.assertNotIn("behalten", lz.einspielen(laenger))
+        self.assertEqual(datei.read_text(encoding="utf-8").strip(), laenger.strip())
+        datei.write_text("kaputt", encoding="utf-8")
+        self.assertTrue(lz.einspielen(neu)["gueltig"])
+        self.assertEqual(datei.read_text(encoding="utf-8").strip(), neu.strip())
+
+    def test_aeltere_lizenz_ueber_die_api_mit_hinweis(self):
+        self.station()
+        self.k.post("/api/lizenz", json={"text": H.testlizenz(updates_bis="2098-12-01")})
+        a = self.k.post("/api/lizenz", json={"text": H.testlizenz(updates_bis="2097-12-01")})
+        self.assertEqual(a.status_code, 200, a.get_json())
+        self.assertRegex(a.get_json()["meldung"], "älter.*2098-12-01")
+        self.assertRegex(a.get_json()["meldung_en"], "older.*2098-12-01")
+        self.assertEqual(a.get_json()["lizenz"]["updates_bis"], "2098-12-01")
+
     def test_upload_als_datei(self):
         import io
         self.station()
