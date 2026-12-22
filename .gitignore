@@ -47,6 +47,7 @@ config.json
 
 # Erfasste Besuchszahlen (Betriebsdaten der einzelnen Station)
 statistik.json
+ograf.json
 
 # Temporary files
 *.tmp
@@ -102,7 +103,6 @@ geheim.key
 inhalt.json
 raumschild.json
 dynliste.json
-ograf.json
 umwandlung.json
 kiosk.json
 redaktion.json

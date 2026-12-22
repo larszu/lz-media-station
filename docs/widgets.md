@@ -144,6 +144,14 @@ Viele Seiten verbieten das Einbetten (`X-Frame-Options`,
 eine leere Fläche zu zeigen. Für Webseiten in einer Playlist (mit Standzeit)
 gibt es weiterhin den Eintragstyp `web`.
 
+### `ograf` — OGraf-Grafik
+| Feld | Bedeutung |
+|---|---|
+| `grafik` | Kennung (`id`) aus der `*.ograf.json` |
+| `sofort` | Gleich zeigen, sonst erst auf Befehl |
+
+Für Bauchbinden, Spielstände und Tafeln, siehe [Grafiken im OGraf-Format](#grafiken-im-ograf-format).
+
 ### `live` — USB-Capture-Stick oder Webcam
 | Feld | Bedeutung |
 |---|---|
@@ -187,14 +195,6 @@ Einrichten, siehe auch [Gleichtakt](gleichtakt.md#videowand):
 | `einstellungen` | Eine Zeile je `schluessel=wert` |
 | `reload_s` | Neu laden (0 = nie) |
 
-### `ograf` — OGraf-Grafik
-| Feld | Bedeutung |
-|---|---|
-| `grafik` | Kennung (`id`) aus der `*.ograf.json` |
-| `sofort` | Gleich zeigen, sonst erst auf Befehl |
-
-Für Bauchbinden, Spielstände und Tafeln, siehe [Grafiken im OGraf-Format](#grafiken-im-ograf-format).
-
 ### `zaehler` — Countdown / Count-up
 | Feld | Bedeutung |
 |---|---|
@@ -202,6 +202,26 @@ Für Bauchbinden, Spielstände und Tafeln, siehe [Grafiken im OGraf-Format](#gra
 | `modus` | `countdown` (bis) oder `countup` (seit) |
 | `beschriftung`, `danach` | Zeile darüber; Text, wenn der Zeitpunkt erreicht ist |
 | `sekunden` | Sekunden zeigen |
+
+## Eigene Widgets bauen
+
+Ein Ordner `widgets/<name>/` mit `index.html` — fertig. Die Anzeige bettet
+die Seite als Rahmen in die Region ein; sie ist so groß wie die Region.
+`widgets/beispiel/index.html` ist die Vorlage mit allen Hinweisen im Kopf.
+
+- **Einstellungen** kommen als Query-String (`?schluessel=wert&…`) — beim
+  Laden sofort da — und als Nachricht der Anzeige (`postMessage`) mit
+  `{ typ: 'lz-einstellungen', einstellungen, sprache, station, zeit }`, sobald
+  die Seite geladen ist. Ein Widget kann sie mit
+  `parent.postMessage('lz-einstellungen?', '*')` jederzeit neu anfordern.
+  Immer dabei: `sprache`, `station`, in der Vorschau `zeit`.
+- **Dateien** daneben (CSS, Bilder, Skripte) kommen unter
+  `/widgets/<name>/<datei>` heraus — nur aus diesem Ordner; `..` und absolute
+  Pfade enden in 404.
+- `GET /api/widgets/eigene` listet alle Ordner mit `index.html` (Name und
+  `<title>`).
+- Keine Dialoge (`alert`, `confirm`): sie halten den Kiosk an. Nichts laden,
+  was die Station offline nicht hätte.
 
 ## Grafiken im OGraf-Format
 
@@ -233,26 +253,6 @@ Neustart der Station. Steuern lässt sich nur, was in einem Layout steht.
   an die Station gehen darin nicht.
 - Nur Grafiken für Livebetrieb (`supportsRealTime`). `renderRequirements` wertet
   die Station nicht aus.
-
-## Eigene Widgets bauen
-
-Ein Ordner `widgets/<name>/` mit `index.html` — fertig. Die Anzeige bettet
-die Seite als Rahmen in die Region ein; sie ist so groß wie die Region.
-`widgets/beispiel/index.html` ist die Vorlage mit allen Hinweisen im Kopf.
-
-- **Einstellungen** kommen als Query-String (`?schluessel=wert&…`) — beim
-  Laden sofort da — und als Nachricht der Anzeige (`postMessage`) mit
-  `{ typ: 'lz-einstellungen', einstellungen, sprache, station, zeit }`, sobald
-  die Seite geladen ist. Ein Widget kann sie mit
-  `parent.postMessage('lz-einstellungen?', '*')` jederzeit neu anfordern.
-  Immer dabei: `sprache`, `station`, in der Vorschau `zeit`.
-- **Dateien** daneben (CSS, Bilder, Skripte) kommen unter
-  `/widgets/<name>/<datei>` heraus — nur aus diesem Ordner; `..` und absolute
-  Pfade enden in 404.
-- `GET /api/widgets/eigene` listet alle Ordner mit `index.html` (Name und
-  `<title>`).
-- Keine Dialoge (`alert`, `confirm`): sie halten den Kiosk an. Nichts laden,
-  was die Station offline nicht hätte.
 
 ## Datenschutz und Netz
 

@@ -117,10 +117,11 @@ Details, licence and edition, third-party licences ([`THIRD_PARTY_NOTICES.md`](T
   real scene muted
 - **Widgets** in any region: clock (digital/analogue), text slide with
   templates (welcome, signpost, menu, notice, opening hours from the
-  schedule), ticker, weather (Open-Meteo, no key), news (RSS/Atom), calendar
+  schedule), ticker, **OGraf graphics** (EBU format: lower thirds, scores,
+  boards) from `grafiken/`, weather (Open-Meteo, no key), news (RSS/Atom), calendar
   (ICS, also as room occupancy), **menu from Excel, CSV or text** (today or
   the week), QR code (built in, offline), web page with
-  embed check, countdown, live picture of a USB capture stick, **video wall** (one video across several screens in step), **OGraf graphics** (EBU format: lower thirds, scores, boards) from `grafiken/`, and **your own HTML widgets** from `widgets/<name>/`.
+  embed check, countdown, live picture of a USB capture stick, **video wall** (one video across several screens in step), and **your own HTML widgets** from `widgets/<name>/`.
   Feeds and weather go through the core (`/api/widgets/*`, cached); without
   network the last state stays on screen — see [`docs/widgets.md`](docs/widgets.md)
 - **IPTV channel**: the whole display including the weekly schedule as a TV
@@ -546,6 +547,8 @@ player process.)
 | `api_layouts.py` | Blueprint for the layout routes (`/api/layouts`) — the pattern every `api_*.py` extension follows |
 | `widgets.py` | Widget back end (3.0): fetch with cache, RSS/Atom and ICS parsers (standard library only), Open-Meteo, embed check, custom widget folders |
 | `api_widgets.py` | Blueprint for the widget proxies (`/api/widgets/*`) and custom widget files (`/widgets/<name>/<path>`) |
+| `ograf.py` | OGraf graphics: read manifests, defaults, what is on screen, which calls an action means — pure |
+| `api_ograf.py` | Blueprint: `/api/ograf/*`, serves the files of a graphic |
 | `ereignisse.py` | Event bus for Server-Sent Events (pure, no Flask) |
 | `api_anzeige.py` | Pulse of the display pages, screenshot on demand, notification settings (`/api/anzeige/*`, `/api/benachrichtigung/*`) |
 | `wiedergabe_log.py` | Proof of play: SQLite log of every started entry, dedup, retention, CSV |
@@ -593,8 +596,6 @@ player process.)
 | `zeitplan.py` | Opening hours (pure, no clock — hence testable) |
 | `statistik.py` | Count visits, evaluate, save atomically |
 | `gesundheit.py` | Health check (pure, the situation is passed in) |
-| `ograf.py` | OGraf graphics: read manifests, defaults, what is on screen, which calls an action means — pure |
-| `api_ograf.py` | Blueprint: `/api/ograf/*`, serves the files of a graphic |
 | `medien_check.py` | Assesses uploaded videos (ffprobe optional) |
 | `umwandlung.py` | Convert videos for the Pi: ffmpeg command, progress, queue with one job at a time |
 | `api_umwandlung.py` | Blueprint: `/api/umwandlung/*`, hook after the upload |
@@ -720,15 +721,15 @@ All endpoints under `http://<pi-ip>:5000`.
 | Method | Path | Description |
 |---|---|---|
 | GET | `/api/widgets/zeit` | Clock of the station in milliseconds (beat of the video wall) |
-| GET | `/api/ograf` · `/api/ograf/<id>` | OGraf graphics under `grafiken/` with fields, actions and state; unusable ones with the reason |
-| POST | `/api/ograf/<id>/<action>` | `play` `stop` `update` `aktion` — [`docs/widgets.md`](docs/widgets.md) |
-| GET | `/grafiken/<folder>/<path>` | Files of a graphic — only from its folder |
 | GET | `/api/widgets/rss` | `?url=&anzahl=` — RSS 2.0/Atom parsed: `{titel, eintraege[], veraltet}` |
 | GET | `/api/widgets/ics` | `?url=&tage=` — iCalendar events, recurrences (DAILY/WEEKLY) expanded |
 | GET | `/api/widgets/wetter` | `?lat=&lon=&einheit=c\|f` — current weather and 4 days (Open-Meteo) |
 | GET | `/api/widgets/einbettbar` | `?url=` — may the page be shown in a frame? (`X-Frame-Options`, `frame-ancestors`) |
 | GET | `/api/widgets/eigene` | Custom HTML widgets found under `widgets/` |
 | GET | `/widgets/<name>/` · `/widgets/<name>/<path>` | Files of a custom widget — only from its folder |
+| GET | `/api/ograf` · `/api/ograf/<id>` | OGraf graphics under `grafiken/` with fields, actions and state; unusable ones with the reason |
+| POST | `/api/ograf/<id>/<action>` | `play` `stop` `update` `aktion` — [`docs/widgets.md`](docs/widgets.md) |
+| GET | `/grafiken/<folder>/<path>` | Files of a graphic — only from its folder |
 
 All proxies: GET only, `http(s)` only, 1 MB and 5 s at most, no cookies, cached
 per address (default 300 s, `LZ_WIDGET_CACHE_S`); on failure the last state is

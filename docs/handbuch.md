@@ -151,13 +151,13 @@ Wird eine Region auf **Widget** gestellt, erscheint eine Liste:
 | **Uhr** | Uhrzeit und Datum, digital oder analog |
 | **Text** | Eine Textfolie mit Vorlagen: Willkommen, Wegweiser, Speisekarte, Hinweis, Öffnungszeiten |
 | **Laufschrift** | Eigener Text oder die Schlagzeilen eines Nachrichten-Feeds |
+| **Grafik (OGraf)** | Bauchbinde oder Tafel im OGraf-Format; bedient wird sie unter **Abspielen → Grafiken bedienen** (siehe [Widgets](widgets.md#grafiken-im-ograf-format)) |
 | **Wetter** | Aktuell und drei Tage, für einen Ort (ohne Anmeldung) |
 | **Nachrichten** | Die neuesten Meldungen eines RSS-Feeds |
 | **Kalender** | Termine aus einem Online-Kalender, auch als Raumbelegung („Jetzt / Danach“) |
 | **QR-Code** | Ein Code zu einer Adresse, zum Beispiel zum Programm auf dem Handy |
 | **Webseite** | Eine Internetseite, die regelmäßig neu lädt |
 | **Zähler** | Countdown bis zu einem Termin |
-| **Grafik (OGraf)** | Bauchbinde oder Tafel im OGraf-Format; bedient wird sie unter **Abspielen → Grafiken bedienen** (siehe [Widgets](widgets.md#grafiken-im-ograf-format)) |
 | **Eigenes HTML** | Selbst gebaute Anzeigen (für Fortgeschrittene, siehe [Widgets](widgets.md)) |
 
 Wetter, Nachrichten und Kalender brauchen Internet. Fällt es aus, bleibt der
