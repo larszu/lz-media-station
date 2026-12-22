@@ -83,11 +83,20 @@ dann je Knopf eine Aktion: Methode, *URI* (Pfad), *Body* (Inhalt) und als
 | Sofortmeldung aus | DELETE | `/api/meldung` | – |
 | Steuerung an | POST | `/api/start` | – |
 | Steuerung aus | POST | `/api/stop` | – |
+| Timer starten | POST | `/api/timer/timer/start` | – |
+| Timer neu mit 10 Minuten | POST | `/api/timer/timer/start` | `{"dauer_s": 600}` |
+| Timer an/aus (ein Knopf) | POST | `/api/timer/timer/umschalten` | – |
+| Timer: eine Minute mehr | POST | `/api/timer/timer/plus` | `{"sekunden": 60}` |
+| Timer zurücksetzen | POST | `/api/timer/timer/reset` | – |
 | Festgehaltene Inhalts-Quelle lösen | POST | `/api/inhalt/waehlen` | `{"quelle": null}` |
 
 Die Kennung eines Layouts steht in `GET /api/layouts`. Ist eine [PIN](zugang.md) gesetzt, braucht jede
 Aktion außer Auslösern den Kopf `X-LZ-Pin` (Feld *Header*:
 `{"X-LZ-Pin": "1234"}`); ein Auslöser mit Token den Kopf `X-LZ-Token`.
+
+Der Pfad eines [Timers](widgets.md#timer--fernsteuerbarer-timer) nennt seine
+Kennung: `/api/timer/<kennung>/<aktion>`. Die Antwort und `GET
+/api/timer/<kennung>` enthalten in `text` die Zeit, wie sie auf dem Schirm steht.
 
 Für eine Rückmeldung `GET /api/status` abfragen und die Antwort über *JSON
 Response Data Variable* in eine Companion-Variable legen.

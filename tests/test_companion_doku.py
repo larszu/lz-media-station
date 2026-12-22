@@ -29,15 +29,18 @@ class JedeZeileGeht(unittest.TestCase):
         c = main.Controller(json.loads(json.dumps(main.DEFAULT_CONFIG)))
         c.save_config = lambda: None
         c.ausloeser_faden = False
-        with tempfile.TemporaryDirectory() as d, mock.patch.dict(web_ui.MEDIA_DIRS, {"images": d}):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(web_ui.MEDIA_DIRS, {"images": d}), \
+                mock.patch("api_timer.PFAD", str(Path(d, "timer.json"))):
             Path(d, "pause.png").write_bytes(b"x")
             app = web_ui.create_app(c).test_client()
             r = app.put("/api/ausloeser", json=[{
                 "id": "durchsage", "name": "Durchsage", "aktiv": True, "quelle": {"typ": "webhook"},
                 "aktion": {"typ": "zurueck"}}])
             self.assertEqual(r.status_code, 200, r.get_json())
+            c.config["layouts"]["zone-near"]["regionen"].append(
+                {"id": "t", "typ": "widget", "widget": {"typ": "timer"}})
             alle = list(zeilen())
-            self.assertEqual(len(alle), 10)
+            self.assertEqual(len(alle), 15)
             for name, methode, pfad, inhalt in alle:
                 with self.subTest(knopf=name):
                     r = app.open(pfad, method=methode, json=inhalt)

@@ -1044,6 +1044,85 @@
         }
     };
 
+    /* ---- Timer (#54) ----
+       Bedient wird er in der Verwaltung oder ueber /api/timer (Companion). Die
+       Station schickt, wie viel VERGANGEN ist; ab Empfang zaehlt die Anzeige
+       selbst weiter. Rechnung und Schreibweise wie in timer.py. */
+    var TIMER = {
+        text: function (sekunden) {
+            var s = Math.abs(sekunden), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sek = s % 60;
+            function zwei(n) { return (n < 10 ? '0' : '') + n; }
+            return (sekunden < 0 ? '-' : '') + (h ? h + ':' + zwei(m) : m) + ':' + zwei(sek);
+        },
+        /* Stand der Station plus die Sekunden seit Empfang -> was dasteht. */
+        jetzt: function (stand, seit) {
+            var v = stand.vergangen_s + (stand.laeuft ? seit : 0);
+            if (stand.richtung === 'hoch') return { wert: Math.floor(v), abgelaufen: false };
+            return { wert: Math.ceil(stand.dauer_s - v), abgelaufen: v >= stand.dauer_s };
+        }
+    };
+
+    WIDGETS.timer = {
+        name: 'Timer (fernsteuerbar)',
+        beschreibung: 'Redezeit, Pause, Stoppuhr: starten, anhalten und zurücksetzen in der Verwaltung oder per Companion.',
+        felder: [
+            { key: 'timer', label: 'Kennung (a-z, 0-9, -); gleiche Kennung = gleicher Timer', typ: 'text', default: 'timer' },
+            { key: 'beschriftung', label: 'Beschriftung', typ: 'text', default: '' },
+            { key: 'warnung_s', label: 'Gelb ab … Sekunden Rest (0 = nie)', typ: 'zahl', default: 60, min: 0, max: 86400 },
+            { key: 'ueberziehen', label: 'Nach Ablauf weiterzählen (-0:12)', typ: 'bool', default: true },
+        ].concat(FARBFELDER),
+        render: function (el, w) {
+            var box = huelle(el, w, 'wg-timer wg-mitte');
+            var stopGroesse = passeAn(el, w);
+            var tid = w.timer || 'timer';
+            box.innerHTML = '<div class="wg-zaehler-label"></div><div class="wg-timer-zahl"></div>';
+            box.firstChild.textContent = w.beschriftung || '';
+            var zahlEl = box.lastChild, warnung = zahl(w.warnung_s, 60, 0, 86400);
+            var stand = null, empfangen = 0, befehle = 0, zu = false;
+
+            function seit() { return (performance.now() - empfangen) / 1000; }
+            function setze(neu) {
+                // Der Abgleich alle paar Sekunden kommt um die Laufzeit der
+                // Antwort versetzt; ohne Spielraum spraenge die Zahl zurueck.
+                var gleich = stand && stand.laeuft && neu.laeuft && stand.dauer_s === neu.dauer_s && stand.richtung === neu.richtung &&
+                    Math.abs(stand.vergangen_s + seit() - neu.vergangen_s) < 0.25;
+                if (!gleich) { stand = neu; empfangen = performance.now(); }
+                dezent(box, '');
+                zeige();
+            }
+            function zeige() {
+                if (!stand) return;
+                var j = TIMER.jetzt(stand, seit()), runter = stand.richtung !== 'hoch';
+                var t = TIMER.text(runter && w.ueberziehen === false ? Math.max(0, j.wert) : j.wert);
+                if (zahlEl.textContent !== t) zahlEl.textContent = t;
+                zahlEl.classList.toggle('wg-timer-ende', j.abgelaufen);
+                zahlEl.classList.toggle('wg-timer-warnung', runter && !j.abgelaufen && j.wert <= warnung);
+                zahlEl.classList.toggle('wg-dim', !stand.laeuft);
+            }
+            function hole() {
+                var vorher = befehle;
+                fetch('/api/timer/' + encodeURIComponent(tid)).then(function (r) {
+                    return r.json().then(function (d) {
+                        // Kam waehrenddessen ein Befehl, ist diese Antwort veraltet.
+                        if (zu || vorher !== befehle) return;
+                        if (r.ok) setze(d); else dezent(box, d.error);
+                    });
+                }).catch(function () { if (!zu) dezent(box, 'Station nicht erreichbar'); });
+            }
+            function befehl(e) {
+                if (e.detail && e.detail.typ === 'timer' && e.detail.id === tid) { befehle++; setze(e.detail); }
+            }
+            document.addEventListener('lz-befehl', befehl);
+            hole();
+            var abgleich = setInterval(hole, 5000), takt = setInterval(zeige, 100);
+            return { stop: function () {
+                zu = true;
+                document.removeEventListener('lz-befehl', befehl);
+                clearInterval(abgleich); clearInterval(takt); stopGroesse();
+            } };
+        }
+    };
+
     /* ---- Live-Quelle (USB-Capture, Webcam) ----
        Stufe 0 aus #38: der Browser holt das Bild selbst, ohne Dienst und ohne
        Netz. Das erlaubt er nur auf https und auf localhost — also auf dem
@@ -1272,7 +1351,7 @@
         AKTIVE.slice().forEach(function (a) { a.stop(); });
     }
 
-    var LZ_WIDGETS = { render: render, katalog: katalog, stopAll: stopAll, qr: QR, wand: WAND, typen: Object.keys(WIDGETS) };
+    var LZ_WIDGETS = { render: render, katalog: katalog, stopAll: stopAll, qr: QR, wand: WAND, timer: TIMER, typen: Object.keys(WIDGETS) };
 
     if (typeof module !== 'undefined' && module.exports) module.exports = LZ_WIDGETS;
     if (typeof window !== 'undefined') {

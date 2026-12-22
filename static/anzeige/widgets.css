@@ -108,6 +108,11 @@
 .wg-zaehler-fertig { font-size: calc(var(--wg-basis) * 1.8); font-weight: 600; color: var(--wg-akzent); }
 .wg-zaehler-bis { font-size: calc(var(--wg-basis) * 0.6); }
 
+/* Timer: eine Zeile, so gross wie moeglich; sieben Zeichen (-1:02:05) passen. */
+.wg-timer-zahl { font-size: min(calc(var(--wg-basis) * 7), calc(var(--wg-breite) / 5)); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
+.wg-timer-warnung { color: #F2B84B; }
+.wg-timer-ende { color: #FF5A52; }
+
 /* Speiseplan */
 .wg-speise-gericht { display: flex; justify-content: space-between; gap: 1em; padding: .25em 0; }
 .wg-speise-preis { white-space: nowrap; opacity: .8; font-variant-numeric: tabular-nums; }

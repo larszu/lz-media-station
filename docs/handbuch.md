@@ -157,6 +157,7 @@ Wird eine Region auf **Widget** gestellt, erscheint eine Liste:
 | **QR-Code** | Ein Code zu einer Adresse, zum Beispiel zum Programm auf dem Handy |
 | **Webseite** | Eine Internetseite, die regelmäßig neu lädt |
 | **Zähler** | Countdown bis zu einem Termin |
+| **Timer** | Redezeit, Pause oder Stoppuhr; bedient wird er unter **Abspielen → Timer bedienen** |
 | **Eigenes HTML** | Selbst gebaute Anzeigen (für Fortgeschrittene, siehe [Widgets](widgets.md)) |
 
 Wetter, Nachrichten und Kalender brauchen Internet. Fällt es aus, bleibt der
