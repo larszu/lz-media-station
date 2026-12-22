@@ -67,6 +67,9 @@ function verbindeEreignisse() {
             melde('lz-status', d);
         } catch (err) { /* naechstes Ereignis */ }
     });
+    quelle.addEventListener('umwandlung', function (e) {
+        try { melde('lz-umwandlung', JSON.parse(e.data)); } catch (err) { /* naechstes Ereignis */ }
+    });
     quelle.addEventListener('config', function () {
         // Jemand anderes (Manager, zweites Handy) hat geschrieben: Listen
         // und Layouts neu holen, damit hier nichts Veraltetes steht.

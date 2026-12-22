@@ -31,6 +31,30 @@ ausdrücklich keine Entwarnung und wird auch nicht als solche gemeldet.
 sudo apt install ffmpeg     # falls die Prüfung genutzt werden soll
 ```
 
+## Videos für den Pi umwandeln
+
+Unter **Medienbibliothek → Videos → Für den Pi umwandeln** macht die Station
+aus einem Video H.264 (High) mit höchstens 1920×1080 und 30 Bildern/s, Ton als
+AAC, in einer MP4-Datei. Das Seitenverhältnis bleibt, kleinere Videos werden
+nicht vergrößert, aus 50 und 60 fps wird genau jedes zweite Bild.
+
+- **Von Hand**: Video wählen, „Umwandeln“.
+- **Von selbst**: der Schalter darunter reiht nach dem Hochladen jedes Video
+  ein, zu dem der Medien-Check etwas findet. Ab Werk ist er aus.
+
+Es läuft immer nur eine Umwandlung, mit niedriger Priorität; die übrigen
+warten. „Abbrechen“ geht jederzeit. Der Pi 5 hat keinen H.264-Encoder in
+Hardware, es rechnet die CPU: Ein langes Video wandelt ein Rechner schneller um.
+
+**Das Original bleibt**, bis du „Original ersetzen“ drückst. Dann tritt das
+neue Video in allen Layouts, Listen und Untertiteln an seine Stelle, und das
+Original wird gelöscht. `film.mp4` behält den Namen, aus `film.mov` wird
+`film.mp4`. „Verwerfen“ löscht nur das Ergebnis.
+
+Fertige Ergebnisse überstehen einen Neustart der Station, eine laufende
+Umwandlung nicht. Sie beginnt nur, wenn so viel Platz frei ist, wie das
+Original belegt, und 500 MB dazu. Ohne `ffmpeg` fehlt der Abschnitt.
+
 ## Sicherung und Wiederherstellung
 
 Eine Station wird geklont (die nächste Ausstellung, derselbe Aufbau) oder nach

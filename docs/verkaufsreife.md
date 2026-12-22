@@ -25,7 +25,7 @@ Optionale Hardware und Programme:
 | Ultraschallsensor HC-SR04 am GPIO (Echo über Spannungsteiler auf 3,3 V) | Abstandsquelle auf dem Pi, siehe [Abstandsquellen](sensoren.md) |
 | Taster am GPIO | Auslöser statt Messung |
 | USB-Webcam (UVC) oder Pi-Kamera als V4L2-Gerät, dazu `requirements-camera.txt` | Kamera-Abstandsquelle |
-| `ffmpeg` / `ffprobe` | Medien-Check beim Upload, Multicast-Kanal |
+| `ffmpeg` / `ffprobe` | Medien-Check beim Upload, Umwandeln für den Pi, Multicast-Kanal |
 | `cec-client` (libCEC) | Fernseher per HDMI-CEC ein- und ausschalten |
 | `avahi-daemon` | Station Manager findet die Station von selbst |
 

@@ -184,6 +184,11 @@ def create_app(controller, anzeigen=None):
         import threading
         controller.lock = threading.RLock()
 
+    # Haken fuer Erweiterungen: `fn(media_type, name, hinweise)` nach jedem
+    # Upload, `fn(alt, neu)`, wenn ein Medium seinen Namen aendert.
+    controller.nach_upload = []
+    controller.medien_umbenannt = []
+
     def melde_config():
         if hasattr(controller, "melde_config"):
             controller.melde_config()
@@ -624,6 +629,8 @@ def create_app(controller, anzeigen=None):
         hinweise = []
         if media_type == "videos":
             _geprueft, hinweise = medien_check.pruefe_datei(ziel)
+        for fn in controller.nach_upload:   # z. B. api_umwandlung.py
+            fn(media_type, name, hinweise)
         return jsonify({"ok": True, "name": name, "hinweise": hinweise})
 
     # ── Sicherung und Wiederherstellung ───────────────────────────────────

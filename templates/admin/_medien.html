@@ -20,6 +20,21 @@
                 <span class="progress-text">0%</span>
             </div>
         </div>
+        <!-- Umwandeln fuer den Pi. Skript: static/module/umwandlung.js -->
+        <div id="umwandlung" hidden>
+            <h3>F&uuml;r den Pi umwandeln</h3>
+            <p class="karten-hinweis">Macht aus dem Video H.264 mit h&ouml;chstens 1920&times;1080 und 30 Bildern/s. Auf einem Pi kann das lange dauern.</p>
+            <div id="umwandlung-liste" class="media-list"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap">
+                <select id="umwandlung-video" aria-label="Video" style="flex:1; min-width:160px"></select>
+                <button class="btn btn-secondary" id="umwandlung-start" style="width:auto; margin-top:0">Umwandeln</button>
+            </div>
+            <label class="checkbox-label">
+                <input type="checkbox" id="umwandlung-auto">
+                <span>Neue Videos von selbst umwandeln, wenn der Medien-Check etwas findet</span>
+            </label>
+            <div id="umwandlung-feedback" class="feedback" role="status"></div>
+        </div>
     </div>
 
     <div id="tab-images" class="tab-content">
