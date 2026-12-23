@@ -9,6 +9,7 @@ const { Bonjour } = require('bonjour-service');
 const alarme = require('./alarme');
 const absturz = require('./absturz');
 const lizenz = require('./lizenz');
+const { VERKAUFSBUILD } = require('./verkaufsprofil');
 const update = require('./update');
 
 // Bis v2.0.4 hiess die App "LZ Station Manager"; Electron leitet userData
@@ -81,9 +82,12 @@ function melde(s, eintraege) {
     }
 }
 
+function stationenFuerRenderer() {
+    return Array.from(stations.values()).map(s => ({ ...s, ...ordnungFuer(s), verwaltungGesperrt: VERKAUFSBUILD ? lizenz.verwaltungGesperrt(s) : undefined }));
+}
 function emitStations() {
     if (!mainWindow) return;
-    mainWindow.webContents.send('stations:update', Array.from(stations.values()).map(s => ({ ...s, ...ordnungFuer(s) })));
+    mainWindow.webContents.send('stations:update', stationenFuerRenderer());
 }
 
 function upsertStation(s) {
@@ -261,9 +265,23 @@ function createWindow() {
     // mainWindow.webContents.openDevTools({ mode: 'detach' });
 }
 
+// Only the protected edition requires a fresh station-side enforcement report before every write.
+// A missing/unreachable legacy station remains visible; it is not silently treated as a paid entitlement.
+async function frischeLizenz(s) {
+    if (!VERKAUFSBUILD) return s;
+    try {
+        const r = await httpJson(`http://${s.host}:${s.port}/api/identity`, { timeout: 3500 });
+        if (r.status === 200 && r.body && r.body.id === s.id) { s.lizenz = r.body.lizenz || null; return s; }
+    } catch { /* fail closed */ }
+    s.lizenz = null;
+    return s;
+}
+const proGesperrt = () => ({ ok: false, status: 402, body: { error: 'In Pro: Verwaltung benötigt eine geprüfte Station mit gültiger Lizenz oder Bestand.' } });
+async function verwaltungFrei(s) { return !VERKAUFSBUILD || !lizenz.verwaltungGesperrt(await frischeLizenz(s)); }
+
 // ---- IPC handlers ----
 ipcMain.handle('app:version', () => app.getVersion());
-ipcMain.handle('stations:list', () => Array.from(stations.values()));
+ipcMain.handle('stations:list', () => stationenFuerRenderer());
 ipcMain.handle('stations:addManual', async (_e, host, port = 5000) => {
     const ok = await probeHost(host, port);
     if (ok && !manual.find(m => m.host === host && m.port === port)) {
@@ -284,11 +302,12 @@ ipcMain.handle('stations:remove', (_e, id) => {
 });
 ipcMain.handle('stations:rescanManual', async () => {
     for (const m of manual) await probeHost(m.host, m.port);
-    return Array.from(stations.values());
+    return stationenFuerRenderer();
 });
 ipcMain.handle('station:apiCall', async (_e, id, action, method = 'POST', body = null) => {
     const s = stations.get(id);
     if (!s) return { error: 'unknown station' };
+    if (!lizenz.istLesen(method, action) && !(await verwaltungFrei(s))) return proGesperrt();
     try {
         const r = await httpJson(`http://${s.host}:${s.port}/api/${action}`, { method, headers: pinHeaders(s) }, body);
         // 401 mit `zugang`: die Station verlangt eine PIN (oder die gespeicherte
@@ -314,7 +333,7 @@ ipcMain.handle('station:accessInfo', async (_e, id) => {
         return { ok: r.status === 200, gesetzt: !!(r.body && r.body.gesetzt), gespeichert: !!pinFor(s) };
     } catch (e) { return { error: e.message, gespeichert: !!pinFor(s) }; }
 });
-ipcMain.handle('ordnung:setzen', (_e, ids, aenderung) => {
+ipcMain.handle('ordnung:setzen', async (_e, ids, aenderung) => {
     // {gruppe?: string, tagDazu?: string, tagWeg?: string}
     // Gruppen sind Pro (je Station): vorhandene Ordnung bleibt und laesst sich
     // aendern; NEU vergeben nur, wenn die Station es erlaubt (lizenz.js).
@@ -322,7 +341,7 @@ ipcMain.handle('ordnung:setzen', (_e, ids, aenderung) => {
     for (const id of ids) {
         const s = stations.get(id);
         if (!s) continue;
-        if (!lizenz.gruppenErlaubt(s, ordnungFuer(s), aenderung)) { gesperrt.push(s.name || s.host); continue; }
+        if (!lizenz.gruppenErlaubt(await frischeLizenz(s), ordnungFuer(s), aenderung)) { gesperrt.push(s.name || s.host); continue; }
         const k = schluessel(s);
         if (typeof aenderung.gruppe === 'string') {
             const g = aenderung.gruppe.trim().slice(0, 40);
@@ -373,13 +392,13 @@ ipcMain.handle('station:screenshot', async (_e, id, anfordern) => {
                  zeit: b.zeit || null, hinweis };
     } catch (e) { return { error: e.message }; }
 });
-ipcMain.handle('station:adminUrl', (_e, id) => {
+ipcMain.handle('station:adminUrl', async (_e, id) => {
     const s = stations.get(id);
-    return s ? `http://${s.host}:${s.port}/admin` : null;
+    return s && await verwaltungFrei(s) ? `http://${s.host}:${s.port}/admin` : null;
 });
-ipcMain.handle('station:openAdmin', (_e, id) => {
+ipcMain.handle('station:openAdmin', async (_e, id) => {
     const s = stations.get(id);
-    if (s) shell.openExternal(`http://${s.host}:${s.port}/admin`);
+    if (s && await verwaltungFrei(s)) shell.openExternal(`http://${s.host}:${s.port}/admin`);
 });
 ipcMain.handle('media:pickFiles', async (_e, type) => {
     const filters = {
@@ -402,6 +421,7 @@ ipcMain.handle('media:uploadToStations', alsUebertragung(async (_e, ids, type, f
     for (const id of ids) {
         const s = stations.get(id);
         if (!s) { results.push({ id, ok: false, error: 'unknown' }); continue; }
+        if (!(await verwaltungFrei(s))) { results.push({ id, ...proGesperrt() }); continue; }
         for (const file of files) {
             try {
                 await uploadFile(s.host, s.port, type, file, pinHeaders(s));
@@ -420,6 +440,7 @@ ipcMain.handle('config:pushToStations', alsUebertragung(async (_e, ids, partialC
     for (const id of ids) {
         const s = stations.get(id);
         if (!s) { results.push({ id, ok: false, error: 'unknown' }); continue; }
+        if (!(await verwaltungFrei(s))) { results.push({ id, ...proGesperrt() }); continue; }
         try {
             const r = await httpJson(`http://${s.host}:${s.port}/api/config`, { method: 'POST', headers: pinHeaders(s) }, partialConfig);
             results.push({ id, ok: r.status === 200, status: r.status, needsPin: r.status === 401,
@@ -435,6 +456,7 @@ ipcMain.handle('config:pushToStations', alsUebertragung(async (_e, ids, partialC
 const updateQuelle = !app.isPackaged && process.env.LZ_UPDATE_API
     ? { api: process.env.LZ_UPDATE_API, dateien: new URL('download/', process.env.LZ_UPDATE_API).href } : {};
 const updates = update.erzeuge({
+    geschuetzt: VERKAUFSBUILD,
     aktuell: app.getVersion(),
     rechner: {
         plattform: process.platform,
@@ -452,7 +474,7 @@ ipcMain.handle('update:stand', () => ({ ...updates.zustand(), installiert: app.i
 ipcMain.handle('update:pruefen', () => updates.pruefen());
 ipcMain.handle('update:laden', () => updates.laden());
 ipcMain.handle('update:abbrechen', () => updates.abbrechen());
-ipcMain.handle('update:seite', () => shell.openExternal(update.SEITE));
+ipcMain.handle('update:seite', () => VERKAUFSBUILD ? false : shell.openExternal(update.SEITE));
 ipcMain.handle('update:installieren', async () => {
     const f = await updates.freigeben();
     if (!f) return { ok: false };

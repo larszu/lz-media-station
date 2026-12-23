@@ -46,9 +46,11 @@ import os
 import re
 import sys
 import threading
+import tempfile
 
 import layouts as layouts_modul
 from vendor import lz_lizenz as LZ
+from verkaufsprofil import VERKAUFSBUILD
 
 PRODUKT = "lz-media-station"
 KAUFEN_URL = "https://lizenz.zumpelars.de/kaufen/lz-media-station"
@@ -106,7 +108,10 @@ def lies_release_datum(pfad=None):
             text = f.read().strip()
     except OSError:
         return None
-    return text if _DATUM.match(text) else None
+    try:
+        return text if _DATUM.fullmatch(text) and _dt.date.fromisoformat(text).isoformat() == text else None
+    except ValueError:
+        return None
 
 
 RELEASE_DATUM = lies_release_datum() or "2026-12-17"
@@ -219,12 +224,15 @@ class Lizenz:
     def __init__(self, ordner=None, schluessel=None, release_datum=None, heute=None, umgebung=None):
         self.ordner = ordner
         self.schluessel = dict(schluessel or OEFFENTLICHE_SCHLUESSEL)
-        self.release_datum = release_datum or RELEASE_DATUM
+        self.verkaufsbuild = VERKAUFSBUILD
+        self.release_datum = release_datum or (lies_release_datum() if self.verkaufsbuild else RELEASE_DATUM)
+        if self.verkaufsbuild and not self.release_datum:
+            raise RuntimeError("Verkaufsbuild ohne gültiges RELEASE_DATUM — nicht starten")
         self._heute = heute
         self._lock = threading.RLock()
         self.ergebnis = None
         self.bestand = {"erfasst": None, "uebergang": False, "umfang": {}}
-        pflicht = pflicht_aus_umgebung(umgebung)
+        pflicht = True if self.verkaufsbuild else pflicht_aus_umgebung(umgebung)
         if pflicht is not None:
             LZ.setze_lizenzpflicht(PRODUKT, pflicht)
         LZ.setze_lizenz(PRODUKT, None)
@@ -245,13 +253,19 @@ class Lizenz:
         pfad = self._pfad(name)
         if not pfad:
             return
-        os.makedirs(self.ordner, exist_ok=True)
-        tmp = pfad + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            f.write(text)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp, pfad)
+        # A licence is a bearer credential. Use an exclusively created 0600 temporary
+        # file (rather than a predictable .tmp symlink) and atomic replacement.
+        os.makedirs(self.ordner, mode=0o700, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(prefix=".lz-private-", dir=self.ordner)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(text)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, pfad)
+        finally:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
 
     # -- Lizenzdatei ----------------------------------------------------------
 
@@ -284,9 +298,11 @@ class Lizenz:
             if gelesen is None:
                 # Erster Start mit Lizenzpruefung: die vorhandene Konfiguration
                 # IST der Bestand — egal, ob die Lizenzpflicht schon gilt.
-                self.bestand = {"erfasst": self.heute(), "uebergang": bool(bestehende_installation),
+                self.bestand = {"erfasst": self.heute(), "uebergang": bool(bestehende_installation and not self.verkaufsbuild),
                                 "umfang": {}}
-                self.erfasse(umfang, erzwingen=True, speichern=False)
+                # Paid packages never mint a fresh grandfather allowance from arbitrary local/imported configuration.
+                # Existing paid entitlement can still record its actual use; genuine legacy ledger remains intact.
+                self.erfasse(umfang, erzwingen=not self.verkaufsbuild, speichern=False)
                 self._speichere_bestand()
             else:
                 self.bestand = gelesen
@@ -333,6 +349,8 @@ class Lizenz:
         except (OSError, ValueError):
             # Kaputt ist nicht „leer": lieber den Start wie beim ersten Mal.
             return None
+        if not isinstance(roh, dict):
+            return None
         umfang = roh.get("umfang") if isinstance(roh.get("umfang"), dict) else {}
         return {
             "erfasst": roh.get("erfasst") if isinstance(roh.get("erfasst"), str) else self.heute(),
@@ -348,7 +366,7 @@ class Lizenz:
             print(f"[Lizenz] Bestand nicht gespeichert: {e}")
 
     def in_uebergang(self):
-        if not self.bestand.get("uebergang") or not self.bestand.get("erfasst"):
+        if self.verkaufsbuild or not self.bestand.get("uebergang") or not self.bestand.get("erfasst"):
             return False
         try:
             start = _dt.date.fromisoformat(self.bestand["erfasst"])
@@ -418,6 +436,7 @@ class Lizenz:
             "produkt": PRODUKT,
             "edition": "pro" if self.ist_pro() else "free",
             "lizenzpflicht": pflicht,
+            "verkaufsbuild": self.verkaufsbuild,
             "gueltig": bool(e and e.get("gueltig")),
             "grund": e["grund"] if e else "keine",
             "meldung": LZ.meldung(e, "de") if e else None,
@@ -465,7 +484,7 @@ def schnappschuss(controller):
 def kurz(controller):
     """Das Noetigste fuer `/api/identity` (Station Manager)."""
     z = von(controller).zustand()
-    return {k: z[k] for k in ("edition", "lizenzpflicht", "gesperrt", "bestand", "bestand_weiter")}
+    return {k: z[k] for k in ("edition", "lizenzpflicht", "verkaufsbuild", "updates_bis", "release_datum", "gesperrt", "bestand", "bestand_weiter")}
 
 
 def begrenze_schirme(controller, auswahl, schirme=None):

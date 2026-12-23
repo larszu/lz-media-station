@@ -453,3 +453,55 @@ class ReleaseSperre(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GeschuetzterVerkaufsbuild(Basis):
+    """The staged protected profile may not be unlocked by an env flag or a new restore."""
+
+    def setUp(self):
+        super().setUp()
+        from unittest.mock import patch
+        self.profil = patch.object(L, 'VERKAUFSBUILD', True)
+        self.profil.start()
+        self.addCleanup(self.profil.stop)
+
+    def test_paid_ignoriert_runtime_override_und_restore_import(self):
+        l = self.lizenz(umgebung={'LZ_LIZENZPFLICHT':'0'})
+        l.laden(frische_config(), bestehende_installation=False)
+        self.assertTrue(l.zustand()['lizenzpflicht'])
+        self.assertTrue(l.zustand()['verkaufsbuild'])
+        self.station(bestehend=False)
+        vorher=json.dumps(self.c.config, sort_keys=True)
+        self.assertEqual(self.k.post('/api/restore', json=config_3x()).status_code,402)
+        self.assertEqual(json.dumps(self.c.config, sort_keys=True),vorher)
+        self.assertEqual(self.k.post('/api/config',json={'system_name':'Free'}).status_code,200)
+        self.assertEqual(self.k.post('/api/layouts',json={'name':'Neu'}).status_code,402)
+        self.assertEqual(self.k.get('/api/identity').get_json()['lizenz']['verkaufsbuild'],True)
+        self.assertEqual(self.k.post('/api/lizenz',json={'text':H.testlizenz()}).status_code,200)
+        if os.name == 'posix':
+            self.assertEqual(Path(self.ordner,L.LIZENZ_DATEINAME).stat().st_mode & 0o777,0o600)
+        self.assertEqual(self.k.post('/api/restore',json=config_3x()).status_code,200)
+
+    def test_paid_bestand_nicht_aus_roher_config_oder_kaputter_datei(self):
+        for roh in ('{bad', '[]'):
+            Path(self.ordner,L.BESTAND_DATEINAME).write_text(roh)
+            l=self.lizenz(); l.laden(config_3x(),bestehende_installation=True,weitere={'bildschirme-unbegrenzt':5})
+            self.assertFalse(l.in_uebergang()); self.assertFalse(l.bestand['umfang'])
+            self.assertEqual(l.erlaubter_umfang('bildschirme-unbegrenzt'),1)
+            self.assertEqual(l.erlaubter_umfang('layouts'),0)
+
+    def test_paid_alter_bestand_bleibt_abgesichert_und_alte_lizenz_laeuft(self):
+        from unittest.mock import patch
+        with patch.object(L,'VERKAUFSBUILD',False):
+            alt=self.lizenz(umgebung={'LZ_LIZENZPFLICHT':'0'}); alt.laden(config_3x(),bestehende_installation=True,weitere={'bildschirme-unbegrenzt':2})
+        l=self.lizenz(release_datum='2027-01-01');l.laden(config_3x());self.assertEqual(l.erlaubter_umfang('layouts'),2);self.assertEqual(l.erlaubter_umfang('bildschirme-unbegrenzt'),2)
+        self.assertFalse(l.in_uebergang())
+        self.assertTrue(l.einspielen(H.testlizenz())['gueltig']); self.tag='2100-01-01'
+        self.assertTrue(self.lizenz(release_datum='2027-01-01').laden()['gueltig'])
+        self.assertFalse(self.lizenz(release_datum='2100-01-01').laden()['gueltig'])
+        self.assertTrue(self.lizenz(release_datum='2027-01-01').laden()['gueltig'])
+
+    def test_paid_update_keine_oeffentliche_abfrage(self):
+        self.station()
+        self.app.config['UPDATE_HOLE']=lambda: (_ for _ in ()).throw(AssertionError('kein GitHub-Zugriff'))
+        r=self.k.post('/api/update/pruefen').get_json();self.assertEqual(r['stand'],'fehler');self.assertNotIn('seite',r);self.assertNotIn('befehl',r)

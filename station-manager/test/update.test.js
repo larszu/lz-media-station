@@ -200,3 +200,9 @@ test('vorhandene Dateien werden nicht ueberschrieben', async (t) => {
     assert.strictEqual(path.basename(z.pfad), 'LZ.Media.Station.Manager-3.3.0-arm64-2.dmg');
     assert.strictEqual(fs.readFileSync(path.join(ordner, NAME), 'utf8'), 'alt');
 });
+
+test('Geschützter Manager erkennt keine öffentlichen Release-Dateien und kontaktiert GitHub nicht', async () => {
+    const u = U.erzeuge({aktuell:'3.3.0',rechner:MAC,ordner:'/tmp/never',hole:()=>{throw new Error('darf nicht aufgerufen werden');},geschuetzt:true});
+    const z=await u.pruefen(); assert.strictEqual(z.stand,'fehler'); assert.strictEqual(z.seite,null); assert.match(z.grund,/Geschützter Update-Kanal/);
+    assert.strictEqual((await u.laden()).datei,null); assert.strictEqual(await u.freigeben(),null);
+});

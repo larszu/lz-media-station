@@ -38,6 +38,8 @@ jobs:
       # Produktivschluessel, kein Testschluessel, VERSION = Tag und
       # RELEASE_DATUM = Datum dieses Releases. Sonst kein Release.
       - uses: actions/checkout@v5
+      - name: Kein privater Verkaufsbuild im oeffentlichen Release
+        run: python3 scripts/oeffentlicher_build.py
       - name: Lizenzschluessel und Release-Datum pruefen
         run: python3 scripts/lizenz_schluessel.py --tag "$GITHUB_REF_NAME"
       - name: Release-Entwurf anlegen
@@ -81,6 +83,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+
+      - name: Ausschliesslich oeffentliches Legacy-Profil paketieren
+        shell: bash
+        run: |
+          grep -Fxq 'VERKAUFSBUILD = False' verkaufsprofil.py
+          grep -Fxq 'module.exports = Object.freeze({ VERKAUFSBUILD: false, RELEASE_DATUM: null });' station-manager/verkaufsprofil.js
 
       - name: Setup Node.js
         uses: actions/setup-node@v5

@@ -104,8 +104,8 @@ function freierPfad(ordner, name) {
  * @param o.beschaeftigt  () => true, solange eine Uebertragung laeuft
  * @param o.melde     bekommt den Zustand bei jeder Aenderung
  */
-function erzeuge({ aktuell, rechner, ordner, hole, melde = () => {}, beschaeftigt = () => false, api = API, dateien = DATEIEN }) {
-    let z = { stand: 'unbekannt', aktuell, seite: SEITE };
+function erzeuge({ aktuell, rechner, ordner, hole, melde = () => {}, beschaeftigt = () => false, api = API, dateien = DATEIEN, geschuetzt = false }) {
+    let z = { stand: 'unbekannt', aktuell, seite: geschuetzt ? null : SEITE };
     let pfad = null, abbruch = null;
 
     const zustand = () => {
@@ -116,6 +116,7 @@ function erzeuge({ aktuell, rechner, ordner, hole, melde = () => {}, beschaeftig
     const setze = (neu) => { z = { ...z, ...neu }; melde(zustand()); return zustand(); };
 
     async function pruefen() {
+        if (geschuetzt) return setze({ stand: "fehler", grund: "Geschützter Update-Kanal noch nicht verfügbar; bestehende Version bleibt installiert.", seite: null });
         // Ein geladenes oder ladendes Paket bleibt, was es ist.
         if (z.stand === 'laedt' || z.stand === 'geladen') return zustand();
         let r;
