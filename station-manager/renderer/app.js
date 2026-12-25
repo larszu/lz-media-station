@@ -237,7 +237,7 @@ async function apiMitPin(s, action, method, body) {
 let detailStation = null;
 async function oeffneDetail(s) {
     const url = await window.station.adminUrl(s.id);
-    if (!url) return;
+    if (!url) { setFeedback(tr("In Pro: Verwaltung"), "error"); return; }
     detailStation = s;
     el('detail-title').textContent = `${s.name || s.host} — ${s.host}:${s.port}`;
     el('detail-frame').src = url;
@@ -300,6 +300,7 @@ function brauchtAuswahl() {
 
 // Free/Pro der Station (wie station-manager/lizenz.js, hier ohne require).
 function lizenzVerwaltungGesperrt(s) {
+    if (s && typeof s.verwaltungGesperrt === "boolean") return s.verwaltungGesperrt;
     const l = s && s.lizenz;
     return !!(l && (l.gesperrt || []).includes('verwaltung') && !((l.bestand || {}).verwaltung > 0));
 }

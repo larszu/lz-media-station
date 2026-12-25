@@ -567,6 +567,7 @@ keinen Player-Prozess.)
 | `zugang.py` | Zugangsschutz: PIN-Hash (PBKDF2), Fehlversuche, die reine Entscheidung `entscheide()` — die PIN liegt in `zugang.json`, nicht in der Konfiguration |
 | `api_zugang.py` | Anmeldeseite, `/api/zugang/*`, der Türsteher (`before_request`) |
 | `lizenz.py` | Free/Pro (lz-lizenz): Lizenzdatei außerhalb des Programmordners, Bestand (`pro-bestand.json`), `pruefe_wachstum()` vor jedem Speichern — gesperrt wird nur Neuanlegen/Erweitern von Pro |
+| `verkaufsprofil.py` | Paketprofil: öffentlicher Quellstand bleibt offen; geschütztes Staging erzwingt die Lizenzpflicht unabhängig von der Laufzeitumgebung. |
 | `api_lizenz.py` | `/api/lizenz`, die 402-Antwort für gesperrte Pro-Funktionen, der Kopf `X-LZ-Manager` (Funktion `verwaltung`) |
 | `update_check.py` | Gibt es einen neueren Release? Aktuell, verfügbar, offline oder fehlgeschlagen; Lizenzgrenze `updatesBis` — reine Logik |
 | `api_update.py` | Blueprint: `/api/update/pruefen` |

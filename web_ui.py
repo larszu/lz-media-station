@@ -670,8 +670,12 @@ def create_app(controller, anzeigen=None):
             neu[zone] = heile_zone(neu.get(zone))
         neu = heile_config(neu)
         with controller.lock:
+            vorher = lizenz.schnappschuss(controller)
             controller.config.clear()
             controller.config.update(neu)
+            # A protected build may restore existing/grandfathered content, not mint unlimited new Pro capacity.
+            if lizenz.von(controller).verkaufsbuild:
+                lizenz.geschuetzt(controller, vorher)
             controller.save_config()
         melde_config()
         # Die Quelle wird beim Programmstart gebaut; ein geaenderter Sensortyp

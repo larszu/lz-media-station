@@ -557,6 +557,7 @@ player process.)
 | `zugang.py` | Access protection: PIN hash (PBKDF2), rate limit, the pure decision `entscheide()` — the PIN lives in `zugang.json`, not in the config |
 | `api_zugang.py` | Login page, `/api/zugang/*`, the `before_request` gatekeeper |
 | `lizenz.py` | Free/Pro (lz-lizenz): licence file outside the program folder, inventory (`pro-bestand.json`), `pruefe_wachstum()` before every save — only creating/extending Pro is locked |
+| `verkaufsprofil.py` | Package profile: public source remains open; protected staging forces licensing independently of runtime environment. |
 | `api_lizenz.py` | `/api/lizenz`, the 402 answer for locked Pro features, the `X-LZ-Manager` header (feature `verwaltung`) |
 | `update_check.py` | Is there a newer release? Up to date, available, offline or failed; licence limit `updatesBis` — pure |
 | `api_update.py` | Blueprint: `/api/update/pruefen` |

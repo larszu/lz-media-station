@@ -15,7 +15,7 @@
         switch (z.stand) {
         case 'aktuell': return { text: `Version ${z.aktuell} ist aktuell.`, los: knopf('Erneut prüfen', pruefen) };
         case 'offline': return { text: 'Keine Verbindung zu GitHub. Die App läuft ohne Update normal weiter.', los: knopf('Erneut prüfen', pruefen) };
-        case 'fehler': return { text: `Die Prüfung ist fehlgeschlagen: ${z.grund}`, los: knopf('Erneut prüfen', pruefen), seite: true };
+        case 'fehler': return { text: `Die Prüfung ist fehlgeschlagen: ${z.grund}`, los: knopf('Erneut prüfen', pruefen), seite: !!z.seite };
         case 'verfuegbar': return {
             text: z.datum ? `Version ${z.version} vom ${z.datum} ist verfügbar, installiert ist ${z.aktuell}.`
                           : `Version ${z.version} ist verfügbar, installiert ist ${z.aktuell}.`,

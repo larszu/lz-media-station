@@ -24,6 +24,15 @@ cat <<'BANNER'
 ========================================================
 BANNER
 
+# The public Git installer must never replace a protected package with a public checkout.
+# Run before apt, moves, service changes or git reset; target also covers old directory.
+for ort in "$(dirname "${BASH_SOURCE[0]}")" "$APP_DIR" "$ALT_DIR"; do
+    if grep -Eq '^VERKAUFSBUILD[[:space:]]*=[[:space:]]*True([[:space:]]|$)' "$ort/verkaufsprofil.py" 2>/dev/null; then
+        err "Geschützter Verkaufsbuild: nur einen geprüften geschützten Installer verwenden. Nichts geändert."
+        exit 1
+    fi
+done
+
 # 1) Pakete
 log "Installiere Systempakete (Python, Chromium, git)..."
 sudo apt update -qq

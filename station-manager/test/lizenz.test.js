@@ -39,3 +39,20 @@ test('Verwaltung: Bestand haelt die Station verwaltbar', () => {
     const bestand = { lizenz: { ...free.lizenz, bestand: { verwaltung: 1 } } };
     assert.strictEqual(verwaltungGesperrt(bestand), false);
 });
+
+test('Geschützter Manager: keine Zahlung aus alten, unvollständigen oder ausgeschalteten Stationen ableiten', () => {
+    const mk = (l) => ({lizenz:{verkaufsbuild:true,lizenzpflicht:true,edition:'free',updates_bis:null,gesperrt:['gruppen','verwaltung'],bestand:{},...l}});
+    for (const s of [alt, pro, mk({lizenzpflicht:false}), mk({verkaufsbuild:false}), mk({gesperrt:null}), mk({bestand:null})]) {
+        assert.strictEqual(verwaltungGesperrt(s,true,'2027-01-01'),true);
+        assert.strictEqual(gruppenErlaubt(s,{}, {gruppe:'Neu'},true,'2027-01-01'),false);
+        assert.strictEqual(gruppenErlaubt(s,{gruppe:'Alt'}, {gruppe:''},true,'2027-01-01'),true);
+    }
+    assert.strictEqual(verwaltungGesperrt(mk({bestand:{verwaltung:1}}),true,'2027-01-01'),false);
+    assert.strictEqual(verwaltungGesperrt(mk({edition:'pro',gesperrt:[],updates_bis:'2027-01-01'}),true,'2027-01-01'),false);
+    assert.strictEqual(gruppenErlaubt(mk({edition:'pro',gesperrt:[],updates_bis:'2027-01-01'}),{}, {gruppe:'Neu'},true,'2027-01-01'),true);
+    assert.strictEqual(verwaltungGesperrt(mk({edition:'pro',gesperrt:[],updates_bis:'2026-12-31'}),true,'2027-01-01'),true);
+    assert.strictEqual(gruppenErlaubt(mk({edition:'pro',gesperrt:[],updates_bis:'2026-12-31'}),{}, {gruppe:'Neu'},true,'2027-01-01'),false);
+    const {istLesen}=require('../lizenz');
+    assert.ok(istLesen('GET','config')); assert.ok(istLesen('POST','lizenz')); assert.ok(istLesen('POST','anzeige/screenshot/anfordern'));
+    assert.ok(!istLesen('POST','lizenz/../config')); assert.ok(!istLesen('POST','config'));
+});
