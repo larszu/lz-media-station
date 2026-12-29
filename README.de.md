@@ -1,5 +1,7 @@
 # LZ Media Station
 
+[Produktseite](https://media-station.zumpelars.de/) · [Downloads](https://media-station.zumpelars.de/#preise) · Derzeit kostenlos. Eine Pro-Version ist geplant. Die Downloads enthalten den Station Manager.
+
 **Deutsch** · [English](README.md)
 
 > **Digital Signage, das auf Menschen reagiert.** Layouts mit Regionen, ein
