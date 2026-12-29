@@ -1,5 +1,7 @@
 # LZ Media Station
 
+[Product page](https://media-station.zumpelars.de/en/) · [Downloads](https://media-station.zumpelars.de/en/#preise) · Currently free. A Pro edition is planned. The downloads are for the Station Manager.
+
 [Deutsch](README.de.md) · **English**
 
 > **Digital signage that reacts to people.** Layouts with regions, a weekly
