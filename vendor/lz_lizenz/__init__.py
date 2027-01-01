@@ -69,7 +69,7 @@ def _lese_inhalt(text):
         return None
     if not isinstance(i, dict):
         return None
-    if i.get("v") != 1 or type(i.get("v")) is not int:
+    if i.get("v") not in (1, 2) or type(i.get("v")) is not int:
         return None
     if not isinstance(i.get("id"), str) or not re.match(r"^L-[A-Z0-9]{4,32}$", i["id"]):
         return None
@@ -83,7 +83,16 @@ def _lese_inhalt(text):
         return None
     if i["updatesBis"] < i["ausgestellt"]:
         return None
-    return {k: i[k] for k in ("v", "id", "produkt", "edition", "kaeufer", "ausgestellt", "updatesBis")}
+    if i["v"] == 1 and "nutzungBis" in i:
+        return None
+    if i["v"] == 2:
+        if not _ist_datum(i.get("nutzungBis")) or i["nutzungBis"] < i["ausgestellt"]:
+            return None
+        try:
+            _dt.date.fromisoformat(i["nutzungBis"])
+        except ValueError:
+            return None
+    return {k: i[k] for k in ("v", "id", "produkt", "edition", "kaeufer", "ausgestellt", "updatesBis", "nutzungBis") if k in i}
 
 
 def pruefe_lizenz(text, produkt, release_datum, schluessel, heute=None):
@@ -117,10 +126,15 @@ def pruefe_lizenz(text, produkt, release_datum, schluessel, heute=None):
         inhalt = None
     if inhalt is None:
         return _free("daten")
-    heute = heute or _dt.date.today().isoformat()
+    heute = heute or _dt.datetime.now(_dt.timezone.utc).date().isoformat()
     neuere = heute > inhalt["updatesBis"]
     if inhalt["produkt"] != produkt:
         return _free("produkt", lizenz=inhalt)
+    if inhalt["v"] == 2:
+        if heute < max(inhalt["ausgestellt"], release_datum):
+            return _free("uhrzeit", lizenz=inhalt)
+        if heute > inhalt["nutzungBis"]:
+            return _free("nutzung-abgelaufen", lizenz=inhalt)
     if release_datum > inhalt["updatesBis"]:
         return _free("updates-abgelaufen", lizenz=inhalt, verlaengerungFuerNeuere=True)
     return {"gueltig": True, "grund": "ok", "edition": "pro", "verlaengerungFuerNeuere": neuere, "lizenz": inhalt}
@@ -221,6 +235,8 @@ def meldung(e, sprache="de"):
         texte = {
             "ok": ("Pro is active. Your update period ended on %s; this version stays Pro, newer versions need a renewal." % bis)
             if e.get("verlaengerungFuerNeuere") else ("Pro is active. Updates until %s." % bis),
+            "uhrzeit": "Check your system date.",
+            "nutzung-abgelaufen": "Pro licence expired.",
             "updates-abgelaufen": "Your licence covers versions released until %s. This version is newer – renew updates or use an older version." % bis,
             "produkt": "This licence belongs to another product.",
             "signatur": "The licence file has been modified or is damaged.",
@@ -230,6 +246,8 @@ def meldung(e, sprache="de"):
     texte = {
         "ok": ("Pro ist aktiv. Der Update-Zeitraum endete am %s; diese Version bleibt Pro, für neuere Versionen brauchst du eine Verlängerung." % bis)
         if e.get("verlaengerungFuerNeuere") else ("Pro ist aktiv. Updates bis %s." % bis),
+        "uhrzeit": "Bitte Systemdatum prüfen.",
+        "nutzung-abgelaufen": "Die Pro-Laufzeit ist abgelaufen.",
         "updates-abgelaufen": "Deine Lizenz gilt für Versionen bis %s. Diese Version ist neuer – verlängere die Updates oder nutze eine ältere Version." % bis,
         "produkt": "Diese Lizenz gehört zu einem anderen Produkt.",
         "signatur": "Die Lizenzdatei ist verändert oder beschädigt.",
